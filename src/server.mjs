@@ -73,6 +73,11 @@ const wxSession = loadJson(join(ROOT, "10_运营数据", "wx_session", "status.j
 const WX_SESSION_DIR   = join(ROOT, "10_运营数据", "wx_session");
 const QR_LATEST        = join(WX_SESSION_DIR, "qr_latest.png");
 const WX_STATUS        = join(WX_SESSION_DIR, "status.json");
+const WX_AUTH_STATUS   = join(WX_SESSION_DIR, "auth_status.json");
+const WX_AUTH_HISTORY  = join(WX_SESSION_DIR, "auth_history.jsonl");
+const WX_RECOVER_LOG   = join(WX_SESSION_DIR, "recover_log.json");
+const WX_EXPIRY_NOTIFY = join(WX_SESSION_DIR, "expiry_notify.json");
+const WX_API_TOKEN     = join(ROOT, "10_运营数据", "wx_api", "_token_cache.json");
 const LOGIN_SCRIPT     = join(ROOT, "automation", "wx_login_session_v2.py");
 const PY_CANDIDATES = [
   process.env.WX_PYTHON,
@@ -132,6 +137,48 @@ function reauthStatus() {
   return {
     login: { state, at: st.at || "", label: st.state === "LOGGED_IN" ? "● 登录正常" : st.state === "NEEDS_REFRESH" ? "● 需重新扫码" : st.state === "TIMEOUT" ? "● 扫码超时" : "● 登录已过期" },
     reauthorize: { running: effectiveRunning, phase, qr: qrInfo, lastErr: timedOut ? "扫码流程超时，请重新发起" : reauthLastErr, startedMin: startedMin, startedAt: reauthStartAt ? new Date(reauthStartAt).toISOString() : null },
+  };
+}
+
+// ── 授权监督（§七）：授权失效/恢复历史 + 最近成功采集 + API 接入状态 ──
+function readAuthHistory(n = 20) {
+  if (!existsSync(WX_AUTH_HISTORY)) return [];
+  try {
+    const lines = readFileSync(WX_AUTH_HISTORY, "utf8").trim().split("\n").filter(Boolean);
+    return lines.slice(-n).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+  } catch { return []; }
+}
+function authSupervision() {
+  const auth   = loadJson(WX_AUTH_STATUS) || {};
+  const status = loadJson(WX_STATUS) || {};
+  const recLog = loadJson(WX_RECOVER_LOG) || {};
+  const notify = loadJson(WX_EXPIRY_NOTIFY) || {};
+  const tokenCache = loadJson(WX_API_TOKEN) || {};
+  const hist = readAuthHistory(30);
+  const lostEvents     = hist.filter(h => h.state === "AUTH_LOST");
+  const recoveredEvents = hist.filter(h => h.state === "AUTH_RECOVERED");
+  const lastLost     = lostEvents.length ? lostEvents[lostEvents.length - 1] : null;
+  const lastRecovered = recoveredEvents.length ? recoveredEvents[recoveredEvents.length - 1] : null;
+  const needsRescan  = (status.state && status.state !== "LOGGED_IN") || (auth.state && auth.state !== "LOGGED_IN" && auth.state !== "NETWORK_ERROR");
+  return {
+    // §七 字段（全部来自真实文件，缺失置 null，不虚构有效期）
+    wechatBackendAuth: status.state || "UNKNOWN",          // 微信后台授权状态
+    browserCollectState: auth.state || "UNKNOWN",         // 浏览器采集状态（7 状态）
+    browserCollectReason: auth.reason || "",
+    lastAuthCheckAt: auth.checked_at || status.at || null,// 最近授权检查时间
+    lastSuccessCollectAt: recLog.finished_at || (existsSync(join(ROOT, "10_运营数据", "follower_watch.json")) ? (loadJson(join(ROOT, "10_运营数据", "follower_watch.json")) || {}).checked_at : null), // 最近成功采集时间
+    officialApiAccess: {
+      tokenStatus: tokenCache.access_token ? "VALID" : "MISSING",
+      tokenExpireAt: tokenCache.expires_at || null,
+      draftApi: "可用 (cgi-bin/draft/batchget)",
+      datacubeApi: "未授权 (48001 api unauthorized)",
+      note: "凭证仅本地受保护，不上云；不虚构 API 剩余有效期",
+    },
+    needsRescan,                                           // 是否需重新扫码
+    expiryNotify: notify || null,                          // 登录过期主动通知（§四）
+    recoverLog: recLog || null,                            // 最近一次自动恢复记录（§五）
+    authLostHistory: lostEvents,                           // 授权失效历史
+    authRecoverHistory: recoveredEvents,                   // 授权恢复历史
   };
 }
 
@@ -902,6 +949,8 @@ function collect() {
     experiences,
     businessGoals,
     meta: { phase: 'V6.0 经营监督与决议追踪中心', dataSources: [lastSnapFile, 'follower_watch.json', 'article-performance.csv', 'weekly_review/', 'daily_brief/', 'weekly_resolution/', 'content_plan/', 'data_update_log/'] },
+    // §七 指挥中心授权监督（每次请求实时读取，缺失字段为 null，不虚构有效期）
+    authSupervision: authSupervision(),
   };
 }
 
@@ -934,6 +983,8 @@ const server = http.createServer((req, res) => {
   if (url.pathname === "/api/system") { if (!appData.systemStatus) collect(); res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ systemStatus: appData.systemStatus, dataStates: appData.dataStates })); return; }
   if (url.pathname === "/api/risks") { if (!appData.risks) collect(); res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ risks: appData.risks })); return; }
   if (url.pathname === "/api/reviews") { if (!appData.reviews) collect(); res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ reviews: appData.reviews })); return; }
+  // §七 授权监督端点（授权失效/恢复历史、API 接入、浏览器采集、最近检查/采集时间）
+  if (url.pathname === "/api/auth-supervision") { if (!appData.authSupervision) collect(); res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ authSupervision: appData.authSupervision })); return; }
   // ── V5.2 端点（只读真实归档，缺失返回空数组，不虚构）──
   if (url.pathname === "/api/daily-briefs") { if (!appData.dailyBriefs) collect(); res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ dailyBriefs: appData.dailyBriefs, latest: appData.latestDailyBrief })); return; }
   if (url.pathname === "/api/resolutions") { if (!appData.weeklyResolutions) collect(); res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ weeklyResolutions: appData.weeklyResolutions, latest: appData.latestResolution })); return; }

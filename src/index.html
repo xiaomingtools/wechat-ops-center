@@ -985,8 +985,50 @@ function renderSystem(){
     ${['followers','readers30d','revenue','wxLogin','sync'].map(k=>{ const x=ds[k]||{};
       const v = k==='revenue' ? (x.value==null?'未接入':x.value) : (k==='sync'?fmtDt(x.value):x.value);
       return `<tr><td>${esc(k)}</td><td><b>${v??'--'}</b></td><td>${stateBadge(x.state)}</td><td class="muted">${esc(x.source||'--')}</td><td class="muted">${x.asOf?fmtDt(x.asOf):'--'}</td></tr>`;}).join('')}
-  </tbody></table></div>`;
+  </tbody></table></div>
+
+  ${renderAuthSupervision(D.authSupervision)}
+  `;
   document.getElementById('page-system').innerHTML=html;
+}
+
+/* §七 指挥中心授权监督面板：展示授权失效/恢复历史、API 接入、浏览器采集状态、最近检查/采集时间 */
+function renderAuthSupervision(A){
+  A=A||{};
+  const apiOk=A.officialApiAccess?.tokenStatus==='VALID';
+  const stBadge=s=>s==='VALID'?'b-ok':(s==='MISSING'?'b-warn':'b-mute');
+  const needBadge=A.needsRescan?'b-warn':'b-ok';
+  const lost=A.authLostHistory||[]; const rec=A.authRecoverHistory||[];
+  const histRows=[...lost, ...rec].sort((a,b)=> (a.at||'')<(b.at||'')?1:-1).slice(0,8);
+  return `
+  ${card('授权监督中心','§七 指挥中心授权监督：只读真实记录，缺失置空不虚构有效期')}
+  <div class="grid4" style="margin-bottom:12px">
+    <div class="kpi"><div class="kpi-num">${A.wechatBackendAuth||'--'}</div><div class="kpi-label">微信后台授权状态</div></div>
+    <div class="kpi"><div class="kpi-num">${A.browserCollectState||'--'}</div><div class="kpi-label">浏览器采集状态</div></div>
+    <div class="kpi"><div class="kpi-num">${A.needsRescan?'需要':'正常'}</div><div class="kpi-label">是否需重新扫码</div></div>
+    <div class="kpi"><div class="kpi-num">${apiOk?'已连接':'缺凭证'}</div><div class="kpi-label">官方 API 令牌</div></div>
+  </div>
+  <div class="tbl-wrap"><table class="t"><thead><tr><th>项</th><th>值 / 状态</th></tr></thead><tbody>
+    <tr><td>最近授权检查时间</td><td class="muted">${A.lastAuthCheckAt?fmtDt(A.lastAuthCheckAt):'--'}</td></tr>
+    <tr><td>浏览器采集原因</td><td class="muted">${esc(A.browserCollectReason||'--')}</td></tr>
+    <tr><td>最近成功采集时间</td><td class="muted">${A.lastSuccessCollectAt?fmtDt(A.lastSuccessCollectAt):'--'}</td></tr>
+    <tr><td>官方 API · 草稿接口</td><td class="muted">${esc(A.officialApiAccess?.draftApi||'--')}</td></tr>
+    <tr><td>官方 API · 数据接口</td><td class="muted">${esc(A.officialApiAccess?.datacubeApi||'--')}</td></tr>
+    <tr><td>授权失效次数</td><td><span class="badge ${lost.length?'b-warn':'b-ok'}">${lost.length}</span></td></tr>
+    <tr><td>授权恢复次数</td><td><span class="badge b-ok">${rec.length}</span></td></tr>
+  </tbody></table></div>
+  <div style="margin-top:12px">
+    <div style="font-size:13px;font-weight:700;margin-bottom:8px">授权失效 / 恢复历史（最近 ${Math.min(histRows.length,8)} 条）</div>
+    ${histRows.length?`<div class="tbl-wrap"><table class="t"><thead><tr><th>时间</th><th>事件</th><th>说明</th></tr></thead><tbody>
+      ${histRows.map(h=>{
+        const isLost=h.state==='AUTH_LOST';
+        return `<tr><td class="muted" style="white-space:nowrap">${h.at?fmtDt(h.at):'--'}</td>
+        <td><span class="badge ${isLost?'b-crit':'b-ok'}">${isLost?'失效':'恢复'}</span></td>
+        <td class="muted">${esc(h.reason||h.state||'')}</td></tr>`;}).join('')}
+    </tbody></table></div>`:`<div class="note">暂无授权失效/恢复记录</div>`}
+  </div>
+  ${A.recoverLog?`<div class="note" style="margin-top:10px">最近自动恢复：${esc(A.recoverLog.recovered?'成功':'失败')}（${esc(A.recoverLog.finished_at||'--')}）· 步骤 ${A.recoverLog.steps?.length||0} 项全部完成=${A.recoverLog.all_steps_ok?'是':'否'}</div>`:''}
+  ${A.expiryNotify?`<div class="note" style="margin-top:6px;color:var(--crit)">登录过期主动通知：${esc(A.expiryNotify.reason||'登录过期需扫码')}（检测到 ${esc(A.expiryNotify.detected_at||'--')}）</div>`:''}`;
 }
 
 /* ═══ 9 外观设置 ═══ */
