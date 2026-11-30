@@ -89,8 +89,13 @@ let reauthProc = null;        // 当前扫码进程
 let reauthStartAt = null;     // 启动时间（用于 30 分钟超时自判）
 let reauthLastErr = "";
 
-function startReauth() {
-  if (reauthProc && reauthProc.exitCode === null) return; // 已有在跑
+function startReauth(force = false) {
+  if (reauthProc && reauthProc.exitCode === null) {
+    if (!force) return; // 已有在跑且未强制刷新 → 复用
+    // 强制刷新：杀掉旧扫码进程，重新发起以获取新二维码
+    try { reauthProc.kill(); } catch {}
+    reauthProc = null; reauthStartAt = null;
+  }
   const py = PY_CANDIDATES.find(p => existsSync(p)) || PY_CANDIDATES[0];
   try { reauthProc = spawn(py, [LOGIN_SCRIPT], {
     cwd: ROOT, detached: true, stdio: ["ignore", "pipe", "pipe"],
@@ -120,7 +125,9 @@ function reauthStatus() {
     try {
       const m = statSync(QR_LATEST).mtimeMs;
       const ageMin = Math.round((Date.now() - m) / 60000);
-      return { exists: true, path: "/qr-image", mtimeMs: m, ageMin, fresh: ageMin <= 5 };
+      // 微信登录二维码约 120-180s 失效，3 分钟阈值比 5 分钟更贴近真实有效期，
+      // 前端据此判断「码是否仍有效 / 该触发刷新」，避免展示已失效的码。
+      return { exists: true, path: "/qr-image", mtimeMs: m, ageMin, fresh: ageMin <= 3 };
     } catch { return { exists: true, path: "/qr-image", mtimeMs: null, fresh: false }; }
   })();
   const startedMin = reauthStartAt ? Math.round((Date.now() - reauthStartAt) / 60000) : null;
@@ -993,10 +1000,11 @@ const server = http.createServer((req, res) => {
 
   // ── 重新授权端点（登录态过期时，看板发起/查看扫码流程）──
   // GET  /api/reauthorize → 当前登录态 + 重新授权状态 + 二维码信息
-  // POST /api/reauthorize → 发起有头 Playwright 扫码（后台进程，返回 reauthStatus）
+  // POST /api/reauthorize?force=1 → 发起/强制刷新有头 Playwright 扫码（force 时杀掉旧进程重起拿新码）
   if (url.pathname === "/api/reauthorize") {
     if (req.method === "POST") {
-      try { startReauth(); } catch (e) { reauthLastErr = String(e && e.message || e).slice(0, 300); }
+      const force = new URL(req.url, "http://localhost").searchParams.get("force") === "1";
+      try { startReauth(force); } catch (e) { reauthLastErr = String(e && e.message || e).slice(0, 300); }
       res.writeHead(200, { "content-type": "application/json" });
       res.end(JSON.stringify(reauthStatus()));
       return;

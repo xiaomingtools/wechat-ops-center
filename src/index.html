@@ -1116,7 +1116,7 @@ async function loadReviews(){
 }
 
 /* ── 重新授权（登录态过期时看板弹出）── */
-let reauthPoll=null, reauthPhase='', reauthQrTs=0;
+let reauthPoll=null, reauthPhase='', reauthQrTs=0, reauthQrFresh=false;
 function reauthNeeded(){
   const o=D.overview||{};
   // 仅登录态过期才提示（核心场景）；登录正常时数据过期属于其他原因，不在此横幅处理
@@ -1142,20 +1142,24 @@ function updateReauthBanner(){
   }
   if(!reauthNeeded()){ el.classList.remove('show'); el.innerHTML=''; return; }
   const qrOn=reauthPhase==='WAITING_SCAN';
+  // 二维码有效期提示：fresh=false 说明本地码可能已失效（>3 分钟），需引导刷新，避免扫失效码
+  const qrStale=qrOn && !reauthQrFresh;
   el.classList.add('show'); el.classList.remove('logged');
   el.innerHTML=`
   <div class="rh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>微信后台登录态已过期 · 后台数据需重新扫码</div>
   <div class="body">
     <div class="qbox">
-      ${qrOn?`<img id="reauthQr" class="qr" src="/qr-image?t=${reauthQrTs}" alt="扫码二维码">`:'<div style="width:200px;height:200px;border-radius:10px;border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--dim)">等待发起扫码</div>'}
-      <div class="qlbl">${qrOn?'请用公众号绑定手机微信扫码':'点击下方按钮发起扫码'}</div>
+      ${qrOn?`<img id="reauthQr" class="qr" src="/qr-image?t=${reauthQrTs}" alt="扫码二维码">
+        ${qrStale?'<div class="qlbl" style="color:var(--crit);font-weight:700">⚠ 二维码可能已失效，点「刷新二维码」获取有效码</div>':''}
+      `:'<div style="width:200px;height:200px;border-radius:10px;border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--dim)">等待发起扫码</div>'}
+      <div class="qlbl">${qrOn?(qrStale?'':'二维码有效，请用公众号绑定手机微信扫码'):'点击下方按钮发起扫码'}</div>
     </div>
     <div class="info">
       <div class="step"><b>①</b> 点击右侧「发起重新授权」，本机将打开浏览器展示微信登录二维码</div>
-      <div class="step"><b>②</b> 用绑定该公众号的微信扫码确认登录</div>
+      <div class="step"><b>②</b> 用绑定该公众号的微信扫码确认登录（二维码约 3 分钟失效，若提示失效请点「刷新二维码」）</div>
       <div class="step"><b>③</b> 登录成功后本看板 30 秒内自动恢复最新数据（看板只查看，不启动其他任务）</div>
       <div class="act">
-        <button id="reauthGo">${reauthPhase==='WAITING_SCAN'?'刷新二维码并检查':'发起重新授权'}</button>
+        <button id="reauthGo">${qrOn?'刷新二维码并检查':'发起重新授权'}</button>
         <button class="ghost" onclick="closeReauth()">暂不处理</button>
       </div>
     </div>
@@ -1166,17 +1170,21 @@ async function checkReauth(){
   try{
     const r=await fetch('/api/reauthorize',{cache:'no-store'}); if(!r.ok) return;
     const d=await r.json(); reauthPhase=d.reauthorize?.phase||'unknown';
-    // WAITING_SCAN：二维码已在本地刷新（mtime 在 5 分钟内），强制刷新 <img>
+    reauthQrFresh=!!(d.reauthorize?.qr?.fresh);
+    // WAITING_SCAN：二维码已在本地刷新（mtime 在 3 分钟内），强制刷新 <img>
     if(reauthPhase==='WAITING_SCAN' && d.reauthorize?.qr?.fresh) reauthQrTs=Date.now();
     updateReauthBanner();
   }catch(e){ /* 本地 :3001 才有该端点；云数据兜底时静默跳过 */ }
 }
 async function reauthGo(){
   try{
-    const r=await fetch('/api/reauthorize',{method:'POST',cache:'no-store'});
+    // 已是 WAITING_SCAN 且点「刷新二维码」→ force=1 强制重起扫码拿新码；首次发起则普通 POST
+    const force=(reauthPhase==='WAITING_SCAN')?'?force=1':'';
+    const r=await fetch('/api/reauthorize'+force,{method:'POST',cache:'no-store'});
     if(!r.ok) throw new Error('reauthorize '+r.status);
     const d=await r.json(); reauthPhase=d.reauthorize?.phase||'STARTING';
-    // 若扫码脚本已把新二维码写入且 mtime 在 5 分钟内，立即展示；否则保持 placeholder
+    reauthQrFresh=!!(d.reauthorize?.qr?.fresh);
+    // 若扫码脚本已把新二维码写入且 mtime 在 3 分钟内，立即展示；否则保持 placeholder
     if(d.reauthorize?.qr?.fresh) reauthQrTs=Date.now();
     updateReauthBanner();
   }catch(e){ reauthPhase='EXPIRED'; updateReauthBanner(); return; }
@@ -1186,6 +1194,7 @@ async function reauthGo(){
       const r=await fetch('/api/reauthorize',{cache:'no-store'}); const d=await r.json();
       const p=d.reauthorize?.phase;
       reauthPhase=p||'unknown';
+      reauthQrFresh=!!(d.reauthorize?.qr?.fresh);
       // 二维码刷新了，强制重新拉一次
       if(p==='WAITING_SCAN' && d.reauthorize?.qr?.fresh) reauthQrTs=Date.now();
       if(p==='LOGGED_IN'){ clearInterval(reauthPoll); reauthPoll=null; fetchData(); updateReauthBanner(); return; }

@@ -1074,7 +1074,7 @@ async function loadReviews(){
 }
 
 /* ── 重新授权（登录态过期时看板弹出）── */
-let reauthPoll=null, reauthPhase='', reauthQrTs=0;
+let reauthPoll=null, reauthPhase='', reauthQrTs=0, reauthQrFresh=false;
 function reauthNeeded(){
   const o=D.overview||{};
   // 仅登录态过期才提示（核心场景）；登录正常时数据过期属于其他原因，不在此横幅处理
@@ -1099,42 +1099,77 @@ function updateReauthBanner(){
     return;
   }
   if(!reauthNeeded()){ el.classList.remove('show'); el.innerHTML=''; return; }
-  const qrOn=reauthPhase==='WAITING_SCAN';
+  // 区分运行环境：本地 :3001 有 /api/reauthorize 后端（可真扫码）；云端 Vercel 纯静态、弹不出本机窗口 → 诚实引导
+  const inLocal = location.port === '3001' || location.hostname === 'localhost';
+  const qrOn = inLocal && reauthPhase==='WAITING_SCAN';
+  const qrStale = qrOn && !reauthQrFresh;   // 本地码可能已失效（>3分钟）
   el.classList.add('show'); el.classList.remove('logged');
-  el.innerHTML=`
+  if(inLocal){
+    el.innerHTML=`
   <div class="rh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>微信后台登录态已过期 · 后台数据需重新扫码</div>
   <div class="body">
     <div class="qbox">
-      ${qrOn?`<img id="reauthQr" class="qr" src="/qr-image?t=${reauthQrTs}" alt="扫码二维码">`:'<div style="width:200px;height:200px;border-radius:10px;border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--dim)">等待发起扫码</div>'}
-      <div class="qlbl">${qrOn?'请用公众号绑定手机微信扫码':'点击下方按钮发起扫码'}</div>
+      ${qrOn?`<img id="reauthQr" class="qr" src="/qr-image?t=${reauthQrTs}" alt="扫码二维码">
+        ${qrStale?'<div class="qlbl" style="color:var(--crit);font-weight:700">⚠ 二维码可能已失效，点「刷新二维码」获取有效码</div>':''}
+      `:'<div style="width:200px;height:200px;border-radius:10px;border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--dim)">等待发起扫码</div>'}
+      <div class="qlbl">${qrOn?(qrStale?'':'二维码有效，请用公众号绑定手机微信扫码'):'点击下方按钮发起扫码'}</div>
     </div>
     <div class="info">
       <div class="step"><b>①</b> 点击右侧「发起重新授权」，本机将打开浏览器展示微信登录二维码</div>
-      <div class="step"><b>②</b> 用绑定该公众号的微信扫码确认登录</div>
-      <div class="step"><b>③</b> 登录成功后本看板 30 秒内自动恢复最新数据（看板只查看，不启动其他任务）</div>
+      <div class="step"><b>②</b> 用绑定该公众号的微信扫码确认登录（二维码约 3 分钟失效，若提示失效请点「刷新二维码」）</div>
+      <div class="step"><b>③</b> 登录成功后本机看板 30 秒内自动恢复最新数据（看板只查看，不启动其他任务）</div>
       <div class="act">
-        <button id="reauthGo">${reauthPhase==='WAITING_SCAN'?'刷新二维码并检查':'发起重新授权'}</button>
+        <button id="reauthGo">${qrOn?'刷新二维码并检查':'发起重新授权'}</button>
         <button class="ghost" onclick="closeReauth()">暂不处理</button>
       </div>
     </div>
   </div>`;
-  document.getElementById('reauthGo').onclick=reauthGo;
+    document.getElementById('reauthGo').onclick=reauthGo;
+  } else {
+    // 云端：弹不出本机扫码窗口 → 诚实引导「需在本机操作」+ 一键命令 + 说明数据影响
+    el.innerHTML=`
+  <div class="rh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>微信后台登录态已过期 · 需回本机重新扫码</div>
+  <div class="body">
+    <div class="qbox">
+      <div style="width:200px;height:200px;border-radius:10px;border:1px dashed var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--dim);gap:8px;text-align:center;padding:12px">
+        <div style="font-size:26px">🏠</div>
+        <div>当前为云端看板<br>无法在本机弹出扫码窗口</div>
+        <div style="color:var(--warn);font-weight:700">需回家/开机后在本机操作</div>
+      </div>
+    </div>
+    <div class="info">
+      <div class="step"><b>①</b> 登录过期后，本机后台数据（粉丝/阅读/渠道等）暂停更新，云端看板将显示旧数据</div>
+      <div class="step"><b>②</b> 系统已发邮件告警到你的手机（agent-mail），提醒你尽快处理</div>
+      <div class="step"><b>③</b> 回到本机后，打开本机看板 <code style="background:var(--bg);padding:2px 6px;border-radius:5px;font-size:11.5px">http://localhost:3001/</code>，点「发起重新授权」用手机微信扫码</div>
+      <div class="step"><b>④</b> 或本机直接运行一键命令：<code style="background:var(--bg);padding:2px 6px;border-radius:5px;font-size:11.5px" id="reauthCmd">python automation/wx_login_session_v2.py</code></div>
+      <div class="act">
+        <button class="ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText('python automation/wx_login_session_v2.py').then(function(){this.textContent='已复制命令 ✓'}.bind(this))">复制本机扫码命令</button>
+        <button class="ghost" onclick="closeReauth()">暂不处理</button>
+      </div>
+      <div style="font-size:11px;color:var(--dim);margin-top:6px">本机扫码成功后，09:00/12:00/23:00 自动任务将补采数据并同步到云端，本看板自动恢复最新数据。</div>
+    </div>
+  </div>`;
+  }
 }
 async function checkReauth(){
   try{
     const r=await fetch('/api/reauthorize',{cache:'no-store'}); if(!r.ok) return;
     const d=await r.json(); reauthPhase=d.reauthorize?.phase||'unknown';
-    // WAITING_SCAN：二维码已在本地刷新（mtime 在 5 分钟内），强制刷新 <img>
+    reauthQrFresh=!!(d.reauthorize?.qr?.fresh);
+    // WAITING_SCAN：二维码已在本地刷新（mtime 在 3 分钟内），强制刷新 <img>
     if(reauthPhase==='WAITING_SCAN' && d.reauthorize?.qr?.fresh) reauthQrTs=Date.now();
     updateReauthBanner();
   }catch(e){ /* 本地 :3001 才有该端点；云数据兜底时静默跳过 */ }
 }
 async function reauthGo(){
   try{
-    const r=await fetch('/api/reauthorize',{method:'POST',cache:'no-store'});
+    // 已是 WAITING_SCAN 且点「刷新二维码」→ force=1 强制重起扫码拿新码
+    const force=(reauthPhase==='WAITING_SCAN')?'?force=1':'';
+    const r=await fetch('/api/reauthorize'+force,{method:'POST',cache:'no-store'});
     if(!r.ok) throw new Error('reauthorize '+r.status);
     const d=await r.json(); reauthPhase=d.reauthorize?.phase||'STARTING';
-    // 若扫码脚本已把新二维码写入且 mtime 在 5 分钟内，立即展示；否则保持 placeholder
+    reauthQrFresh=!!(d.reauthorize?.qr?.fresh);
+    // 若扫码脚本已把新二维码写入且 mtime 在 3 分钟内，立即展示；否则保持 placeholder
     if(d.reauthorize?.qr?.fresh) reauthQrTs=Date.now();
     updateReauthBanner();
   }catch(e){ reauthPhase='EXPIRED'; updateReauthBanner(); return; }
@@ -1144,10 +1179,11 @@ async function reauthGo(){
       const r=await fetch('/api/reauthorize',{cache:'no-store'}); const d=await r.json();
       const p=d.reauthorize?.phase;
       reauthPhase=p||'unknown';
+      reauthQrFresh=!!(d.reauthorize?.qr?.fresh);
       // 二维码刷新了，强制重新拉一次
       if(p==='WAITING_SCAN' && d.reauthorize?.qr?.fresh) reauthQrTs=Date.now();
       if(p==='LOGGED_IN'){ clearInterval(reauthPoll); reauthPoll=null; fetchData(); updateReauthBanner(); return; }
-      if(p==='TIMED_OUT'){ clearInterval(reauthPoll); reauthPoll=null; reauthQrTs=0; updateReauthBanner(); return; }
+      if(p==='TIMED_OUT'){ clearInterval(reauthPoll); reauthPoll=null; reauthQrTs=0; reauthQrFresh=false; updateReauthBanner(); return; }
       updateReauthBanner();
     }catch(e){}
   },20000);
