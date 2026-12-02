@@ -127,6 +127,34 @@ function weekPublishes(articles, start, end) {
   return items;
 }
 
+// ─── D10: 分类表现 + 文章 Top/Flop (基于 articleLifecycle 真实台账) ───
+// 口径：仅统计 reads30d 非 null（已匹配到后台 30 天 Top）的文章；
+//       null = 待补采/待观察，不记 0、不参与任何对比/排序。
+function buildCategoryAndTopFlop(app) {
+  const lc = Array.isArray(app.articleLifecycle) ? app.articleLifecycle : [];
+  const real = lc.filter(a => a && a.reads30d != null);
+  const pending = lc.length - real.length;
+  const byCat = {};
+  real.forEach(a => {
+    const c = a.category || '未分类';
+    const g = byCat[c] = byCat[c] || { n: 0, sum: 0, best: null };
+    g.n++; g.sum += a.reads30d;
+    if (!g.best || a.reads30d > g.best.reads30d) g.best = a;
+  });
+  const catRows = Object.entries(byCat)
+    .map(([category, g]) => ({
+      category, n: g.n, total: g.sum,
+      avg: Math.round(g.sum / g.n * 10) / 10,
+      best: g.best
+    }))
+    .sort((a, b) => b.total - a.total || b.n - a.n);
+  const sorted = [...real].sort((a, b) => b.reads30d - a.reads30d);
+  const top = sorted.slice(0, 5);
+  const flop = sorted.slice(-3).reverse(); // 最低 3 篇（升序展示）
+  return { lcCount: lc.length, realCount: real.length, pending, catRows, top, flop };
+}
+
+
 // ─── 生成 markdown ───────────────────────────────────────
 function buildMarkdown(app, w) {
   const o = app.overview;
@@ -182,8 +210,46 @@ function buildMarkdown(app, w) {
   Object.entries(ch).forEach(([k, v]) => lines.push(`| ${k} | ${v}% |`));
   lines.push('');
 
-  // 四、诊断
-  lines.push('## 四、诊断');
+  // D10 四、分类表现对比（基于 articleLifecycle 真实台账，仅含已匹配 30 天 Top 的文章）
+  const cf = buildCategoryAndTopFlop(app);
+  lines.push('## 四、分类表现对比');
+  lines.push('');
+  if (cf.catRows.length) {
+    lines.push(`> 口径：仅统计已匹配后台「近 30 天」真实阅读（reads30d）的 ${cf.realCount}/${cf.lcCount} 篇；未匹配 ${cf.pending} 篇标记「待补采/待观察」，不参与对比。`);
+    lines.push('');
+    lines.push('| 分类 | 已匹配篇数 | 30天阅读合计 | 篇均 | 该分类最佳 |');
+    lines.push('|---|---|---|---|---|');
+    cf.catRows.forEach(r => lines.push(
+      `| ${r.category} | ${r.n} | ${r.total} | ${r.avg} | ${r.best ? `${r.best.reads30d} 阅读 · ${r.best.title.slice(0, 14)}` : '—'} |`
+    ));
+    const bestCat = cf.catRows[0];
+    lines.push('');
+    lines.push(`**分类结论**：30 天真实阅读表现最强的分类是 **${bestCat.category}**（合计 ${bestCat.total}、${bestCat.n} 篇已匹配，篇均 ${bestCat.avg}）。`);
+  } else {
+    lines.push('暂无已匹配后台「近 30 天」真实阅读的文章，分类表现待补采后生成（不虚构对比）。');
+  }
+  lines.push('');
+
+  // D10 五、文章 Top / Flop（30 天真实阅读）
+  lines.push('## 五、文章 Top / Flop（30 天真实阅读）');
+  lines.push('');
+  if (cf.top.length) {
+    lines.push('**Top（已匹配真实阅读，降序）**');
+    lines.push('');
+    cf.top.forEach((a, i) => lines.push(`${i + 1}. ${a.reads30d} 阅读 · ${a.matchSource} · ${a.title.slice(0, 28)}`));
+    lines.push('');
+  }
+  if (cf.flop.length) {
+    lines.push('**Flop（已匹配真实阅读最低 3 篇，升序；仅 30 天 Top 榜内比较，不代表全部文章）**');
+    lines.push('');
+    cf.flop.forEach(a => lines.push(`- ${a.reads30d} 阅读 · ${a.title.slice(0, 28)}`));
+    lines.push('');
+  }
+  lines.push(`> 其余 ${cf.pending} 篇未进后台 30 天 Top 榜或未匹配，reads30d 为 null，标记「待补采/待观察」，不记 0。`);
+  lines.push('');
+
+  // 六、诊断
+  lines.push('## 六、诊断');
   lines.push('');
   lines.push(`整体：${app.diagnostics?.summary || '—'}`);
   lines.push('');
@@ -193,8 +259,8 @@ function buildMarkdown(app, w) {
   });
   lines.push('');
 
-  // 五、后续更新建议
-  lines.push('## 五、后续更新建议');
+  // 七、后续更新建议
+  lines.push('## 七、后续更新建议');
   lines.push('');
   const recs = buildRecommendations(o, app.topArticles, w);
   recs.forEach(r => {
@@ -204,8 +270,8 @@ function buildMarkdown(app, w) {
     lines.push('');
   });
 
-  // 六、下周行动清单
-  lines.push('## 六、下周行动清单');
+  // 八、下周行动清单
+  lines.push('## 八、下周行动清单');
   lines.push('');
   const actions = recs.filter(r => r.priority === 'high').slice(0, 3);
   if (actions.length) {

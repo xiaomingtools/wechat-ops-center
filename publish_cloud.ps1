@@ -13,6 +13,10 @@ $ROOT     = $PSScriptRoot
 $LocalAPI = "http://localhost:3001/api/app"
 $OutFile  = Join-Path $ROOT "data\appdata.json"
 $BRANCH   = "main"
+# D4: refresh net_sync_status.json after cloud verify so the 18:00 observation check
+#     no longer trusts a stale SYNCED that publish_cloud itself never updated.
+$NetStatus = Join-Path $PSScriptRoot "..\10_运营数据\wx_session\net_sync_status.json"
+$CloudRaw  = "https://raw.githubusercontent.com/xiaomingtools/wechat-ops-center/main/data/appdata.json"
 
 Set-Location $ROOT
 
@@ -152,6 +156,15 @@ if ($LASTEXITCODE -eq 0) {
 } else {
   Write-Error "cloud data verify failed, sync may be incomplete"
   exit 1
+}
+
+# ---- D4. refresh net_sync_status.json (re-verifies cloud raw, self-contained) ----
+Write-Host "[d4] refreshing net_sync_status.json ..." -ForegroundColor Yellow
+node (Join-Path $PSScriptRoot "write_net_status.js")
+if ($LASTEXITCODE -eq 0) {
+  Write-Host "      net_sync_status.json updated (SYNCED)" -ForegroundColor Green
+} else {
+  Write-Host "      net_sync_status.json refresh reported non-SYNCED (local data preserved)" -ForegroundColor Yellow
 }
 
 Write-Host "[done] sync complete" -ForegroundColor Green

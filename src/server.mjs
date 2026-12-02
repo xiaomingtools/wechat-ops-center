@@ -1,8 +1,9 @@
 // ============================================================
-// 经营指挥中心 V6.0 · 经营监督与决议追踪中心
+// 经营指挥中心 V6.1 · 数据质量与经营监督管理中心
 // 数据源：manifest / web_tutorials / daily_drafts / wechat_backend / weekly_review
 //         + V5.2 每日简报 / 周度决议 / 内容计划 / 数据更新台账
 //         + V6.0 经营日历 / 文章生命周期 / 经营实验 / 经验沉淀 / 经营目标追踪
+//         + V6.1 数据实时重读(loadAll) / 渠道真实映射 / 统计口径说明 / 目标 null 语义
 // ============================================================
 import http from "node:http";
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
@@ -28,42 +29,87 @@ function isPublished(webReceipt, draft) {
 }
 
 // ─── 数据采集 ────────────────────────────────────────────────
-const man      = loadJson(join(ROOT, "00_总控", "WEBSITE_TUTORIAL_MANIFEST.json")) || {};
-const entries  = (man.entries || []).slice().sort((a, b) => a.business_date > b.business_date ? 1 : -1);
-
-const webRec  = {};
-for (const f of listRe(join(ROOT, "10_运营数据", "web_tutorials"), /^\d{4}-\d{2}-\d{2}\.json$/)) {
-  const j = loadJson(join(ROOT, "10_运营数据", "web_tutorials", f));
-  if (!j) continue;
-  const m = f.match(/^(\d{4}-\d{2}-\d{2})\.json$/);
-  if (m) webRec[m[1]] = j;
-}
-
-const draftMap = {};
-const blocked  = [];
-for (const f of listRe(join(ROOT, "10_运营数据", "daily_drafts"), /\.json$/)) {
-  const j = loadJson(join(ROOT, "10_运营数据", "daily_drafts", f));
-  if (!j) continue;
-  const m = f.match(/^(\d{4}-\d{2}-\d{2})\.json$/);
-  if (m) { draftMap[m[1]] = j; continue; }
-  if ((/_blocked_|_site_down|category-rejection/i).test(f) && !/resolved|repurposed|backup/i.test(f)) {
-    blocked.push({ date: f.slice(0, 10), file: f, ...j });
-  }
-}
-
+// V6.1: 数据源改为每次请求实时重读（loadAll），修复历史 bug：
+//   ① 快照/粉丝/回执文件在进程启动时读一次，服务不重启则看板停留在旧快照
+//      （总览 12-02 / 系统监控 12-01 错位的根因）；
+//   ② 渠道占比恒 0（searchPct/recommendPct 此前读周报里不存在的字段，
+//      现改读快照 content_analysis_30d.channels 的真实渠道结构）。
+// 顶层仅保留路径常量与空初值；全部加载在 loadAll() 内完成。
 const snapDir = join(ROOT, "10_运营数据", "wechat_backend");
-const snapFiles = listRe(snapDir, /^snapshot-\d{4}-\d{2}-\d{2}\.json$/);
-const wxSnap   = snapFiles.length > 0 ? loadJson(join(snapDir, snapFiles[snapFiles.length - 1])) || {} : {};
-const wxHome   = wxSnap.home || {};
-const wxContent = wxSnap.content_analysis_30d || {};
-const wxUserDaily = wxSnap.user_analysis_daily || [];
+const wrDir   = join(ROOT, "10_运营数据", "weekly_review");
+let man       = {};
+let entries   = [];
+let webRec    = {};
+let draftMap  = {};
+let blocked   = [];
+let snapFiles = [];
+let wxSnap    = {};
+let wxHome    = {};
+let wxContent = {};
+let wxUserDaily = [];
+let wrFiles   = [];
+let latestWr  = {};
+let follower  = {};
+let wxSession = {};
+// 归档目录文件清单与文章台账：顶层占位，loadAll() 每次请求重读填充
+let dbFiles   = [];
+let wrsFiles  = [];
+let cpFiles   = [];
+let dulFiles  = [];
+let perfRows  = [];
 
-const wrDir     = join(ROOT, "10_运营数据", "weekly_review");
-const wrFiles   = listRe(wrDir, /^20\d{2}-\d{2}-\d{2}\.json$/);
-const latestWr  = wrFiles.length > 0 ? loadJson(join(wrDir, wrFiles[wrFiles.length - 1])) || {} : {};
+function loadAll() {
+  man      = loadJson(join(ROOT, "00_总控", "WEBSITE_TUTORIAL_MANIFEST.json")) || {};
+  entries  = (man.entries || []).slice().sort((a, b) => a.business_date > b.business_date ? 1 : -1);
 
-const follower  = loadJson(join(ROOT, "10_运营数据", "follower_watch.json")) || {};
-const wxSession = loadJson(join(ROOT, "10_运营数据", "wx_session", "status.json")) || {};
+  webRec = {};
+  for (const f of listRe(join(ROOT, "10_运营数据", "web_tutorials"), /^\d{4}-\d{2}-\d{2}\.json$/)) {
+    const j = loadJson(join(ROOT, "10_运营数据", "web_tutorials", f));
+    if (!j) continue;
+    const m = f.match(/^(\d{4}-\d{2}-\d{2})\.json$/);
+    if (m) webRec[m[1]] = j;
+  }
+
+  draftMap = {}; blocked = [];
+  for (const f of listRe(join(ROOT, "10_运营数据", "daily_drafts"), /\.json$/)) {
+    const j = loadJson(join(ROOT, "10_运营数据", "daily_drafts", f));
+    if (!j) continue;
+    const m = f.match(/^(\d{4}-\d{2}-\d{2})\.json$/);
+    if (m) { draftMap[m[1]] = j; continue; }
+    if ((/_blocked_|_site_down|category-rejection/i).test(f) && !/resolved|repurposed|backup/i.test(f)) {
+      blocked.push({ date: f.slice(0, 10), file: f, ...j });
+    }
+  }
+
+  snapFiles = listRe(snapDir, /^snapshot-\d{4}-\d{2}-\d{2}\.json$/);
+  wxSnap    = snapFiles.length > 0 ? loadJson(join(snapDir, snapFiles[snapFiles.length - 1])) || {} : {};
+  wxHome    = wxSnap.home || {};
+  wxContent = wxSnap.content_analysis_30d || {};
+  wxUserDaily = wxSnap.user_analysis_daily || [];
+
+  wrFiles   = listRe(wrDir, /^20\d{2}-\d{2}-\d{2}\.json$/);
+  latestWr  = wrFiles.length > 0 ? loadJson(join(wrDir, wrFiles[wrFiles.length - 1])) || {} : {};
+
+  follower  = loadJson(join(ROOT, "10_运营数据", "follower_watch.json")) || {};
+  wxSession = loadJson(join(ROOT, "10_运营数据", "wx_session", "status.json")) || {};
+
+  dbFiles   = listRe(dbDir,  /^\d{4}-\d{2}-\d{2}\.json$/);
+  wrsFiles  = listRe(wrsDir, /^\d{4}-\d{2}-\d{2}\.json$/);
+  cpFiles   = listRe(cpDir,  /^\d{4}-\d{2}-\d{2}\.json$/);
+  dulFiles  = listRe(dulDir, /(^|\.)\d{4}-\d{2}-\d{2}/);
+
+  perfRows = [];
+  try {
+    const lines = readFileSync(join(ROOT, "10_运营数据", "article-performance.csv"), "utf8").trim().split("\n").slice(1);
+    const headers = lines[0] ? lines[0].split(",").map(h => h.trim()) : [];
+    perfRows = lines.filter(l => l.trim()).map(line => {
+      const vals = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+      const row = {};
+      headers.forEach((h, i) => row[h] = (vals[i] || "").trim());
+      return row;
+    });
+  } catch {}
+}
 
 // ── 重新授权（登录态过期时看板发起）────────────────────────
 // 扫码脚本：automation/wx_login_session_v2.py（有头 Playwright，二维码截图写
@@ -194,35 +240,28 @@ const dbDir   = join(ROOT, "10_运营数据", "daily_brief");
 const wrsDir  = join(ROOT, "10_运营数据", "weekly_resolution");
 const cpDir   = join(ROOT, "10_运营数据", "content_plan");
 const dulDir  = join(ROOT, "10_运营数据", "data_update_log");
-const dbFiles  = listRe(dbDir,  /^\d{4}-\d{2}-\d{2}\.json$/);
-const wrsFiles = listRe(wrsDir, /^\d{4}-\d{2}-\d{2}\.json$/);
-const cpFiles  = listRe(cpDir,  /^\d{4}-\d{2}-\d{2}\.json$/);
-const dulFiles = listRe(dulDir, /(^|\.)\d{4}-\d{2}-\d{2}/);
+// dbFiles/wrsFiles/cpFiles/dulFiles/perfRows 为顶层 let 占位，由 loadAll() 每次请求重读填充
 function loadArchiveList(files, dir) {
   return files.map(f => loadJson(join(dir, f))).filter(Boolean);
 }
 
-let perfRows = [];
-try {
-  const lines = readFileSync(join(ROOT, "10_运营数据", "article-performance.csv"), "utf8").trim().split("\n").slice(1);
-  const headers = lines[0] ? lines[0].split(",").map(h => h.trim()) : [];
-  perfRows = lines.filter(l => l.trim()).map(line => {
-    const vals = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
-    const row = {};
-    headers.forEach((h, i) => row[h] = (vals[i] || "").trim());
-    return row;
-  });
-} catch {}
-
 // ─── build ──────────────────────────────────────────────────
 function collect() {
+  // V6.1: 每次请求实时重读全部数据文件（快照/粉丝/回执/归档/台账），
+  // 修复历史 bug：数据在进程启动时读一次，服务不重启则看板停留在旧快照。
+  loadAll();
+  // V6.1 统计口径（§4）：数值工具统一放顶部，缺失/UNAVAILABLE → null（不记零），供全模块共用。
+  const numv = v => { if (v === null || v === undefined || v === '' || String(v).toUpperCase() === 'UNAVAILABLE') return null; const n = Number(v); return isFinite(n) ? n : null; };
   // 每次请求重读微信登录态文件，使 /api/app、/api/data 的 overview.wxLoginState 实时反映
   // 重新扫码结果（前端在 wxLoginState !== LOGGED_IN 时弹出重新授权横幅，并轮询此值确认恢复）。
   const liveWxSession = loadJson(WX_STATUS) || {};
   // 流量主官方门槛（提升为 collect() 顶部常量，供 annualPlan / businessGoals / revenue 等跨段引用；
   // 此前 const 声明在 P2 段内却被更早的 annualPlan 引用，产生 TDZ 运行时 ReferenceError，现统一上提至函数顶部）
-  const TM_COMMISSION = 100;   // 官方：返佣商品/短剧推广能力门槛（微信官方运营专员口径）
-  const TM_PROGRAMMATIC = 500; // 官方：程序化广告（流量主核心收益）门槛
+  // V6.1 (D3): 流量主门槛数字来源 = 2026-11 微信官方运营专员口径，非当前账号实际资格核实结果。
+  // 管理约束 §4：官方开通条件以实际账号权限及最新官方政策为准，看板只标注来源与"待核实"状态，不擅自断言适用于当前账号。
+  const TM_COMMISSION = 100;   // 来源：2026-11 官方运营专员口径（返佣商品/短剧推广能力门槛），未核实最新官方政策
+  const TM_PROGRAMMATIC = 500; // 来源：同上（程序化广告/流量主核心收益门槛），未核实最新官方政策
+  const TM_GATE_NOTE = '门槛数字来源：2026-11 微信官方运营专员口径；当前账号实际资格需以微信后台"流量主"入口实时提示为准（未核实最新官方政策，不作为账号资格断言）';
 
   const today    = new Date().toISOString().slice(0, 10);
   const todayObj = new Date(today);
@@ -248,9 +287,18 @@ function collect() {
   const wrThisWeek      = latestWr.reads?.this_week || 0;
   const wrPrevWeek      = latestWr.reads?.prev_week || 0;
   const wrWoW           = latestWr.reads?.wow_pct || 0;
-  const wrChannels      = latestWr.channels?.this_week || {};
-  const searchPct       = parseFloat(wrChannels["搜一搜"]) || 0;
-  const recommendPct    = parseFloat(wrChannels["推荐"]) || 0;
+  // V6.1 修复（D2）：渠道占比改读快照 content_analysis_30d.channels 的真实渠道结构。
+  // 旧 bug：读周报 JSON 的 channels.this_week（该字段不存在）→ searchPct/recommendPct 恒 0，
+  // 且 0 被当成真实占比参与目标完成度计算。现：字段缺失 → null（"待补采"），不参与占比目标计算。
+  const snapChannels   = wxContent.channels || {};
+  const channelPctOf   = k => { const v = snapChannels[k]; if (v === null || v === undefined || v === '') return null; const n = parseFloat(String(v).replace('%', '')); return isFinite(n) ? n : null; };
+  const hasChannelData = Object.keys(snapChannels).length > 0;
+  const searchPct      = hasChannelData ? (channelPctOf('搜一搜') ?? 0) : null;   // null = 快照无渠道数据（未补采）
+  const recommendPct   = hasChannelData ? (channelPctOf('推荐') ?? 0) : null;
+  const wrChannels     = hasChannelData ? snapChannels : {};
+  const channelsNote   = hasChannelData
+    ? `渠道为近30天窗口真实数据（快照 ${snapFiles[snapFiles.length - 1] || '未知'}，后台内容分析"流量来源"）`
+    : '最近快照无渠道数据（未补采或页面无数据）：占比显示为"待补采"，不计入目标完成度';
 
   const todayEntry  = findEntry(today);
   const tmrwEntry   = findEntry(tomorrow);
@@ -296,9 +344,11 @@ function collect() {
       webStatus: wr.outcome === 'PUBLISHED' ? 'PUBLISHED' : (pub ? 'VERIFIED' : 'PENDING'),
       draftStatus: dr?.status || 'pending',
       websiteUrl: `https://aitoolyan.com/guides/ai-tutorial-${e.business_date}`,
-      sitePV: parseInt(perfRow?.site_pv) || 0,
-      wechatReads: parseInt(perfRow?.wechat_reads) || 0,
-      shares: parseInt(perfRow?.wechat_shares) || 0,
+      sitePV: numv(perfRow?.site_pv),
+      // V6.1 (D11/§4)：阅读/分享缺失 → null（前端显示"—"），不再 parseInt||0 把缺失伪装成 0。
+      // 9 月台账对本批次 11 月后文章无数据，真实 30 天阅读见「文章经营数据台账」模块。
+      wechatReads: numv(perfRow?.wechat_reads),
+      shares: numv(perfRow?.wechat_shares),
       images: wr.images ?? dr?.expected_images ?? 0,
     };
   }).reverse();
@@ -350,8 +400,9 @@ function collect() {
   if (followers <= 15) findings.push({ type: 'critical', icon: '👤', title: '粉丝增长停滞', msg: `当前粉丝仅 ${followers} 人，近一周新增 0 人，距离目标 100 人差距巨大`, action: '检查内容质量和分发渠道' });
   else if (followerPct < 30) findings.push({ type: 'warning', icon: '👤', title: '粉丝增长缓慢', msg: `进度 ${followerPct}%，距目标还有 ${(100 - followers)} 人`, action: '加强朋友圈分享和社群推广' });
 
-  if (searchPct > 30) findings.push({ type: 'info', icon: '🔍', title: '搜索流量占比较高', msg: `搜一搜贡献 ${searchPct}% 阅读，SEO 优化效果显著`, action: '' });
-  else if (searchPct < 10 && totalArticles > 5) findings.push({ type: 'warning', icon: '🔍', title: '搜索流量偏低', msg: `搜一搜仅占 ${searchPct}%，标题关键词覆盖不足`, action: '优化标题含高频搜索词' });
+  if (searchPct !== null && searchPct > 30) findings.push({ type: 'info', icon: '🔍', title: '搜索流量占比较高', msg: `搜一搜贡献 ${searchPct}% 阅读，SEO 优化效果显著`, action: '' });
+  else if (searchPct !== null && searchPct < 10 && totalArticles > 5) findings.push({ type: 'warning', icon: '🔍', title: '搜索流量偏低', msg: `搜一搜仅占 ${searchPct}%，标题关键词覆盖不足`, action: '优化标题含高频搜索词' });
+  else if (searchPct === null) findings.push({ type: 'info', icon: '🔍', title: '渠道数据待补采', msg: '最近快照无渠道占比数据，搜索/推荐流量暂无法统计（不计入目标完成度）', action: '重新采集后台内容分析页' });
 
   const publishGap = new Set(entries.slice(-7).filter(e => isPublished(webRec[e.business_date], draftMap[e.business_date])).map(e => e.business_date)).size;
   if (publishGap >= 5) findings.push({ type: 'info', icon: '✅', title: '发布频次健康', msg: `近7天发布 ${publishGap} 篇，保持每日更新节奏`, action: '' });
@@ -368,7 +419,7 @@ function collect() {
   if (topTypes.includes('截图') || topTypes.includes('Word') || topTypes.includes('Excel')) strategies.push({ icon: '🎯', title: '实用技巧类内容更受欢迎', desc: 'Top 10 文章中多为电脑技能/办公软件教程，建议加大此类内容比例' });
   if (topTypes.includes('周报') || topTypes.includes('会议')) strategies.push({ icon: '💼', title: '办公提效是稳定受众需求', desc: '周报、会议纪要类文章长期稳定获得阅读量，可形成系列专题' });
   if (topTypes.includes('ChatGPT') || topTypes.includes('Gemini')) strategies.push({ icon: '🤖', title: '主流 AI 工具持续有搜索热度', desc: 'ChatGPT、Gemini 相关内容仍有效，可围绕新功能持续产出' });
-  strategies.push({ icon: '🔍', title: '强化 SEO 标题优化', desc: `搜一搜占重要流量来源（${searchPct}%），标题需包含用户常搜关键词如"怎么""方法""解决"` });
+  strategies.push({ icon: '🔍', title: '强化 SEO 标题优化', desc: `搜一搜${searchPct !== null ? `当前占 ${searchPct}%，` : '占比待补采，'}标题需包含用户常搜关键词如"怎么""方法""解决"` });
   strategies.push({ icon: '🚀', title: '突破粉丝瓶颈', desc: `当前仅 ${followers} 人，建议在每篇文章末尾增加引导关注的互动话术` });
   strategies.push({ icon: '⏰', title: '最佳发布时间参考', desc: '周二至周四上午 8:00-9:00 是公众号打开高峰，重磅内容安排在此时段群发' });
 
@@ -386,8 +437,8 @@ function collect() {
     },
     monthlyTargets: [],   // 由 WorkBuddy 提供后填入；无真实目标数据时保持空，不写死假 actual
     keyMilestones: [
-      { date: '粉丝达 ' + TM_COMMISSION, milestone: '可开通返佣商品/短剧推广（微信官方门槛）', status: followers >= TM_COMMISSION ? '已达成' : '进行中' },
-      { date: '粉丝达 ' + TM_PROGRAMMATIC, milestone: '可开通程序化广告（流量主核心收益，微信官方门槛）', status: followers >= TM_PROGRAMMATIC ? '已达成' : '进行中' },
+      { date: '粉丝达 ' + TM_COMMISSION, milestone: '可开通返佣商品/短剧推广（官方运营专员口径门槛，' + TM_GATE_NOTE + '）', status: followers >= TM_COMMISSION ? '已达成' : '进行中' },
+      { date: '粉丝达 ' + TM_PROGRAMMATIC, milestone: '可开通程序化广告（流量主核心收益，官方运营专员口径门槛，' + TM_GATE_NOTE + '）', status: followers >= TM_PROGRAMMATIC ? '已达成' : '进行中' },
     ],
   };
 
@@ -546,7 +597,7 @@ function collect() {
   const dayAgeCST = (dateStr) => { if (!dateStr) return null; const todayCST = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); let d = 0; if (dateStr === todayCST) d = 0; else { const t = new Date(todayCST); const y = new Date(dateStr); d = Math.round((t - y) / 86400000); } return d; };
   const isUpdatedToday = (iso, dateStr) => { const h = hoursCST(iso); if (iso && h != null && h <= 48) return true; const d = dayAgeCST(dateStr || ''); return d === 0; };
   const systemStatus = {
-    version: 'V6.0',
+    version: 'V6.1',
     localService: 'RUNNING',
     cloudService: 'ONLINE',
     dataInterface: 'OK',
@@ -628,8 +679,9 @@ function collect() {
   const lastDb = dbFiles.length > 0 ? dbFiles[dbFiles.length - 1].replace('.json', '') : '';
   
   // 各数据类别独立状态（粉丝/阅读/文章/搜索/推荐/分享/工作记录）
-  const buildCategoryState = (categoryName, lastCollectAt, lastSuccessfulAt, lastCheckAt, lastSyncAt, dataDate, isComplete, failureReason = '') => ({
+  const buildCategoryState = (categoryName, lastCollectAt, lastSuccessfulAt, lastCheckAt, lastSyncAt, dataDate, isComplete, failureReason = '', source = '') => ({
     category: categoryName,
+    source: source || '',
     dataDate: dataDate || '',
     lastCollectAt: lastCollectAt || '',
     lastSuccessfulCollectAt: lastSuccessfulAt || '',
@@ -649,7 +701,8 @@ function collect() {
     follower.checked_at || '',
     follower.checked_at ? follower.checked_at.slice(0, 10) : '',
     followerFresh,
-    followerFresh ? '' : '粉丝数据已过期(>48h 且非今日)'
+    followerFresh ? '' : '粉丝数据已过期(>48h 且非今日)',
+    'follower_watch.json'
   );
 
   // 阅读数据（快照 content_analysis_30d）—— 独立判新鲜度（基于快照 captured_at）
@@ -662,7 +715,8 @@ function collect() {
     lastSnapCapture || '',
     lastSnapCapture ? lastSnapCapture.slice(0, 10) : '',
     readersFresh,
-    readersFresh ? '' : '后台阅读快照已过期(>48h 且非今日，需重新扫码采集)'
+    readersFresh ? '' : '后台阅读快照已过期(>48h 且非今日，需重新扫码采集)',
+    'wechat_backend 快照 content_analysis_30d'
   );
 
   // 文章表现（web_tutorials + daily_drafts）—— 内容台账，随每日生产更新（今日有记录即视为更新）
@@ -675,7 +729,8 @@ function collect() {
     follower.checked_at || '',
     lastSnapDate || today,
     entries.length > 0,
-    ''
+    '',
+    'web_tutorials + daily_drafts（内容台账）'
   );
 
   // 搜索/推荐流量（快照 channels）
@@ -687,7 +742,8 @@ function collect() {
     lastSnapCapture || '',
     lastSnapCapture ? lastSnapCapture.slice(0, 10) : '',
     !!(readersFresh && Object.keys(wxContent.channels || {}).length > 0),
-    (readersFresh && Object.keys(wxContent.channels || {}).length === 0) ? '暂无渠道数据' : (readersFresh ? '' : '后台渠道快照已过期(>48h 且非今日)')
+    (readersFresh && Object.keys(wxContent.channels || {}).length === 0) ? '暂无渠道数据' : (readersFresh ? '' : '后台渠道快照已过期(>48h 且非今日)'),
+    'wechat_backend 快照 content_analysis_30d.channels'
   );
 
   // 分享及互动（快照）
@@ -699,7 +755,8 @@ function collect() {
     lastSnapCapture || '',
     lastSnapCapture ? lastSnapCapture.slice(0, 10) : '',
     readersFresh,
-    readersFresh ? '' : '后台分享快照已过期(>48h 且非今日)'
+    readersFresh ? '' : '后台分享快照已过期(>48h 且非今日)',
+    'wechat_backend 快照（分享/互动）'
   );
 
   // 工作记录（今日有生产/发布回执即视为更新）
@@ -711,7 +768,8 @@ function collect() {
     follower.checked_at || '',
     today,
     entries.length > 0,
-    ''
+    '',
+    '数据更新台账 data_update_log（工作记录）'
   );
 
   const dataCategories = [followersState, readersState, articlesState, channelsState, sharesState, workState];
@@ -734,13 +792,30 @@ function collect() {
     dates.sort();
     return dates[dates.length - 1] || lastSnapDate || lastDb || '';
   })();
+  // D4：数据版本谱系（本地 vs 云端）。
+  //  本地版本 = lastSnapDate（本地数据截至日）；
+  //  云端版本 = net_sync_status.json（wx_network_retry / publish_cloud 写入的最近一次同步记录，离线读、不依赖网络）。
+  //  两者不一致仅提示"云端可能滞后"，不阻断渲染；文件缺失/损坏安全降级为空。
+  let cloudSyncInfo = {};
+  try {
+    cloudSyncInfo = loadJson(join(WX_SESSION_DIR, "net_sync_status.json")) || {};
+  } catch (e) { cloudSyncInfo = {}; }
+  const localVersion = lastSnapDate || '';
+  const cloudVersion = cloudSyncInfo.finished_at ? (cloudSyncInfo.finished_at.slice(0, 10)) : '';
+  const cloudVersionNote = cloudSyncInfo.final_state
+    ? `云端最近同步 final_state=${cloudSyncInfo.final_state}（${cloudSyncInfo.finished_at || '—'}）`
+    : '云端同步状态未知（net_sync_status.json 缺失或未生成）';
+
   const dataBrief = {
     latestDataDate,
     categories: dataCategories,
     overallStatus,
     lastSystemCheckAt: nowIso,
     nextPlannedUpdate: nextPlannedUpdateISO(),
-    collectFailureReason: failureReasons || ''
+    collectFailureReason: failureReasons || '',
+    localVersion,
+    cloudVersion,
+    cloudVersionNote
   };
 
   function nextPlannedUpdateISO() {
@@ -803,65 +878,127 @@ function collect() {
     };
   }).sort((a, b) => a.date > b.date ? -1 : 1);
 
-  // ── V6.0 文章生命周期档案（基于真实台账 article-performance.csv + 发布回执；历史无分阶段快照的阶段标"待观察"，不虚构）
-  // 匹配规则与现有 articles 映射一致：CSV.publish_date_site === entry.business_date，或标题前缀命中（manifest 无 article_id 字段）
-  const numv = v => { if (v === null || v === undefined || v === '' || String(v).toUpperCase() === 'UNAVAILABLE') return null; const n = Number(v); return isFinite(n) ? n : null; };
+  // ── V6.1 文章经营数据台账（§5）──
+  // 数据优先级：① 后台 30 天窗口 Top（快照 content_analysis_30d.top_articles，Playwright 只读真实值）
+  //            ② 历史台账 article-performance.csv（仅 9 月 P01–P35；本批次 manifest 全为 11 月后文章，天然隔离，不会错配）
+  // 匹配键：manifest business_date 与 后台 published（群发日）一对一贪心分配（日期±1 天 + 标题显著词），
+  //          每个 Top 条目只归一篇 manifest 文章（避免阅读数被多篇复制）；记录匹配可信度；
+  //          匹不上 → reads30d=null（未进 30 天 Top 榜/窗口外），不标 0、不虚构。
   const findPerf = e => perfRows.find(r =>
     (r.publish_date_site && r.publish_date_site === e.business_date) ||
     (e.title && r.title && r.title.trim() && e.title.includes(r.title.trim().slice(0, 6)))
   ) || {};
+  const normDate = s => { if (!s) return null; const m = String(s).match(/(\d{4})[-\/](\d{2})[-\/](\d{2})/); return m ? `${m[1]}-${m[2]}-${m[3]}` : null; };
+  const STOP = new Set(['ai','the','the','和','与','的','了','呢','吗','先','别','再','怎么','如何','这','那','个']);
+  const titleWords = t => String(t || '').toLowerCase().split(/[\s？?！!。，,、:：.·()（）《》""]+/).filter(w => w.length >= 2 && !STOP.has(w));
   const pubEntries = entries.filter(e => isPublished(webRec[e.business_date], draftMap[e.business_date]));
-  const readsAll = pubEntries.map(e => numv(findPerf(e).wechat_reads) || 0);
-  const percentile = v => { if (!readsAll.length) return null; const s = readsAll.slice().sort((a, b) => a - b); return Math.round(s.filter(x => x <= v).length / s.length * 100); };
+  const snapCollectAt = wxSnap.captured_at || null;
+  // ── §5 一对一匹配（快照 30 天 Top ↔ manifest 文章）──
+  // 规则：日期容差 ±1 天（生产日/发布日错位），标题显著词重叠作可信度依据；
+  // 贪心一对一分配（按 重叠×2−日期差 降序抢占），每个 Top 条目只归一篇 manifest 文章，
+  // 避免同一阅读数被多篇复制；匹不上 → null（未进 Top 榜/窗口外），不标 0、不虚构。
+  const snapTopItems = (wxContent.top_articles || []).map(t => ({ ...t, _td: normDate(t.published) })).filter(t => t._td);
+  const entryToTop = new Map();
+  const unassignedTops = [];
+  {
+    const pairs = [];
+    for (const e of pubEntries) {
+      const ed = normDate(e.business_date);
+      if (!ed) continue;
+      const eSet = new Set(titleWords(e.title));
+      for (const t of snapTopItems) {
+        const diff = Math.abs((new Date(ed) - new Date(t._td)) / 86400000);
+        if (diff > 1) continue;
+        const overlap = titleWords(t.title).filter(w => eSet.has(w)).length;
+        pairs.push({ e, t, diff, overlap, score: overlap * 2 - diff });
+      }
+    }
+    pairs.sort((a, b) => (b.score - a.score) || (a.diff - b.diff));
+    const usedE = new Set(), usedT = new Set();
+    for (const p of pairs) {
+      if (usedE.has(p.e) || usedT.has(p.t)) continue;
+      p._conf = (p.diff === 0 && p.overlap >= 1) ? 'high' : (p.diff === 0 ? 'medium' : 'low');
+      entryToTop.set(p.e, p.t);
+      usedE.add(p.e); usedT.add(p.t);
+    }
+    snapTopItems.forEach(t => { if (![...usedT.values()].includes(t)) unassignedTops.push(t); });
+  }
+  const findSnapTop = e => entryToTop.get(e) || null;
+  // 阅读百分位：基于 30 天窗口真实 Top 阅读数分布（仅有真实 30d 值参与，null 不进入分母）
+  const reads30dAll = (() => {
+    const vals = pubEntries.map(e => { const s = findSnapTop(e); return s ? numv(s.reads) : null; }).filter(v => v !== null);
+    return vals.sort((a, b) => a - b);
+  })();
+  const percentile = v => {
+    if (!reads30dAll.length) return null;
+    return Math.round(reads30dAll.filter(x => x <= v).length / reads30dAll.length * 100);
+  };
   const articleLifecycle = pubEntries.map(e => {
     const perf = findPerf(e);
     const hasPerf = Object.keys(perf).length > 0;
-    const reads = numv(perf.wechat_reads);
-    const searchR = numv(perf.search_reads), recR = numv(perf.recommend_reads);
-    const follow = numv(perf.wechat_follows_from_article);
+    const csvReads = numv(perf.wechat_reads);               // 9 月历史台账值（本批次不命中，仅历史文章有）
+    // 30 天窗口真实阅读：优先快照 Top（后台真实值）；匹配不上 → null
+    const snap = findSnapTop(e);
+    const reads30d = snap ? (numv(snap.reads)) : null;
+    const matchSource = snap ? '后台30天Top' : (hasPerf ? '历史台账(9月)' : '无');
+    const matchConfidence = snap ? snap._conf : 'none';
     const st = s => s == null ? '待观察' : `${s}`;
+    const follow = numv(perf.wechat_follows_from_article);
     const shareR = numv(perf.share_reads), newFollows = numv(perf.new_follows);
+    const reads = reads30d !== null ? reads30d : csvReads;   // 展示值：30天真实 > 历史台账 > null
     const tags = [];
-    if ((reads || 0) >= 30) tags.push('高阅读');
-    if ((searchR || 0) > 0) tags.push('高搜索价值');
+    if ((reads30d || 0) >= 30) tags.push('高阅读');
+    if ((reads30d || 0) >= 20) tags.push('长尾流量候选');
     if ((numv(perf.wechat_shares) || 0) > 0) tags.push('高传播');
-    if ((reads || 0) >= 20) tags.push('长尾流量候选');
     if ((follow || 0) > 0) tags.push('高关注转化');
-    if ((reads || 0) <= 5 && hasPerf) tags.push('表现待观察');
+    if ((reads30d || 0) <= 5 && snap) tags.push('表现待观察');
     return {
       articleId: e.topic_id || e.business_date, title: e.title, category: e.category_code || '',
       publishDate: e.business_date,
-      wechatPublishDate: perf.publish_date_wechat || null,
+      wechatPublishDate: snap?.published ? normDate(snap.published) : (perf.publish_date_wechat || null),
       readsTotal: reads,
-      hasPerfRecord: hasPerf,
+      reads30d, matchSource, matchConfidence,
+      lastCollectAt: snapCollectAt,
+      hasPerfRecord: snap ? true : hasPerf,
       shares: numv(perf.wechat_shares),
       likes: numv(perf.wechat_likes),
       comments: numv(perf.wechat_comments),
-      searchReads: searchR, recommendReads: recR,
+      searchReads: numv(perf.search_reads), recommendReads: numv(perf.recommend_reads),
       shareReads: shareR,
       followsFromArticle: follow, newFollows,
       avgReadTime: perf.avg_read_time && perf.avg_read_time !== 'UNAVAILABLE' ? perf.avg_read_time : null,
       completeRate: numv(perf.complete_rate),
-      // 生命周期分阶段：24h/30d 来自真实台账回填；3/7/90d 历史无逐阶段快照 → 待观察（不虚构）
+      // 对应选题/运营决议编号：周级决议（R01–R05）未绑定到单篇文章（content_plan 为周计划），如实标注
+      resolutionRef: null,
+      resolutionNote: '周级运营决议（R01–R05）未绑定到单篇；篇级归因待 WorkBuddy 在生产回执补录后回填',
+      // 生命周期分阶段：30天=后台真实 Top 值（可匹配时）；24h/3/7/90天无逐阶段快照 → 待观察（不倒推、不虚构）
       stages: [
-        { label: '发布后24小时', value: st(reads), source: hasPerf ? '真实台账' : '待补采', note: '' },
-        { label: '发布后3天', value: '待观察', source: '无历史分阶段快照', note: '当前数据源不含逐阶段阅读序列，待 Playwright 登录态补采后填充' },
+        { label: '发布后24小时', value: '待观察', source: snap ? '无24h快照' : '待补采', note: '需 24h 逐篇采集，当前数据源无' },
+        { label: '发布后3天', value: '待观察', source: '无历史分阶段快照', note: '当前数据源不含逐阶段阅读序列，后续定时任务积累后填充' },
         { label: '发布后7天', value: '待观察', source: '无历史分阶段快照', note: '' },
-        { label: '发布后30天', value: st(reads), source: hasPerf ? '30天内容分析口径' : '待补采', note: '' },
+        { label: '发布后30天', value: st(reads30d), source: snap ? `后台30天Top(可信度${matchConfidence})` : (hasPerf ? '历史台账(9月)' : '未进30天Top'), note: snap ? '' : '30天窗口内未进 Top 榜或窗口外，阅读数不可得，不标 0' },
         { label: '发布后90天', value: '待观察', source: '暂无数据', note: '' },
       ],
-      rankPct: percentile(reads || 0),
+      rankPct: percentile(reads30d || 0),
       tags,
     };
-  }).sort((a, b) => (b.readsTotal || 0) - (a.readsTotal || 0));
+  }).sort((a, b) => ((b.reads30d ?? 0) - (a.reads30d ?? 0)) || ((b.readsTotal ?? 0) - (a.readsTotal ?? 0)));
+  // V6.1 (D8)：把匹配到的真实 30 天阅读回填到「内容资产」主表 wechatReads（仅 matchSource=后台30天Top 且 reads30d 非空），
+  // 让主表直接展示真实阅读；未匹配文章保持 null（前端显示"—"）。诚实标注来源，不虚构。
+  const readsBackfill = new Map(
+    articleLifecycle.filter(a => a.matchSource === '后台30天Top' && a.reads30d != null).map(a => [a.publishDate, a.reads30d])
+  );
+  articles.forEach(a => { if (readsBackfill.has(a.date)) { a.wechatReads = readsBackfill.get(a.date); a.readsSource = '后台30天Top'; } });
   const lifecycleHighlights = {
-    highReads: articleLifecycle.filter(a => (a.readsTotal || 0) >= 30).slice(0, 5),
+    highReads: articleLifecycle.filter(a => (a.reads30d || 0) >= 30).slice(0, 5),
     highSearch: articleLifecycle.filter(a => (a.searchReads || 0) > 0).slice(0, 5),
     highShare: articleLifecycle.filter(a => (a.shares || 0) > 0).slice(0, 5),
-    evergreen: articleLifecycle.filter(a => (a.readsTotal || 0) >= 20 && a.category).slice(0, 5),
-    lowPerform: articleLifecycle.filter(a => (a.readsTotal || 0) <= 5 && a.hasPerfRecord).slice(0, 5),
-    pendingCount: articleLifecycle.filter(a => !a.hasPerfRecord).length,
-    watchNote: '生命周期 3/7/90 天分阶段数据需历史快照支持，当前标注"待观察"，不据此过早判定成功或失败；无台账记录的文章标记为待补采。',
+    evergreen: articleLifecycle.filter(a => (a.reads30d || 0) >= 20 && a.category).slice(0, 5),
+    lowPerform: articleLifecycle.filter(a => (a.reads30d || 0) <= 5 && a.hasPerfRecord && a.matchSource === '后台30天Top').slice(0, 5),
+    matchedCount: articleLifecycle.filter(a => a.matchSource === '后台30天Top').length,
+    pendingCount: articleLifecycle.filter(a => a.matchSource !== '后台30天Top').length,
+    unassignedTops: unassignedTops.map(t => ({ title: t.title, published: t._td, reads: t.reads, pct: t.pct, reason: '后台 Top 条目无对应 manifest 文章（可能为历史老文或非本账号台账范围）' })),
+    collectNote: `阅读数来源：后台 30 天内容分析 Top（快照 ${snapFiles[snapFiles.length - 1] || '未知'}，采集于 ${snapCollectAt || '未知'}）。一对一匹配（日期±1天+标题显著词），匹配可信度 high/medium/low 如实记录；未进 Top 榜或未匹配的文章 reads30d 为 null（不可得），不标 0；历史 9 月台账（article-performance.csv）与本批次 11 月后文章隔离，不参与匹配。`,
   };
 
   // ── V6.0 经营实验档案 + 经验沉淀（只提取真实决议/验收记录，不保存 AI 推测为经验；证据不足标待验证）
@@ -900,27 +1037,58 @@ function collect() {
     goals: [
       { id: 'g-follower', name: '累计粉丝（阶段目标）', target: followerTarget, current: followers, pct: followerPct, gap: Math.max(0, followerTarget - followers), cycle: '阶段', deadline: '—', status: followers >= followerTarget ? '已达成' : '进行中', deviation: `本周净增 ${userGrowth.weeklyNet}，距官方返佣门槛(${TM_COMMISSION})差 ${Math.max(0, TM_COMMISSION - followers)}` },
       { id: 'g-content', name: '已发布内容（累计产出）', target: publishedCount, current: publishedCount, pct: 100, gap: 0, cycle: '累计', deadline: '—', status: '持续', deviation: `待发布 ${pendingDrafts} 篇，通关率 ${passRate}%` },
-      { id: 'g-search', name: '搜一搜占比（流量结构）', target: 30, current: searchPct, pct: Math.min(100, Math.round(searchPct / 30 * 100)), gap: Math.max(0, 30 - searchPct), cycle: '周', deadline: '—', status: searchPct >= 30 ? '已达成' : '进行中', deviation: `当前 ${searchPct}%（推荐 ${recommendPct}%）` },
-      { id: 'g-tm', name: '流量主·返佣能力门槛', target: TM_COMMISSION, current: followers, pct: Math.min(100, Math.round(followers / TM_COMMISSION * 100)), gap: Math.max(0, TM_COMMISSION - followers), cycle: '长期', deadline: '—', status: followers >= TM_COMMISSION ? '已达成' : '进行中', deviation: '官方门槛，达成后可开通返佣商品/短剧推广' },
-      { id: 'g-tmp', name: '流量主·程序化广告门槛', target: TM_PROGRAMMATIC, current: followers, pct: Math.min(100, Math.round(followers / TM_PROGRAMMATIC * 100)), gap: Math.max(0, TM_PROGRAMMATIC - followers), cycle: '长期', deadline: '—', status: followers >= TM_PROGRAMMATIC ? '已达成' : '进行中', deviation: '官方门槛，达成后可开通程序化广告（核心收益）' },
+      { id: 'g-search', name: '搜一搜占比（流量结构）', target: 30, current: searchPct, pct: searchPct === null ? null : Math.min(100, Math.round(searchPct / 30 * 100)), gap: searchPct === null ? null : Math.max(0, 30 - searchPct), cycle: '30天窗口', deadline: '—', status: searchPct === null ? '待补采' : (searchPct >= 30 ? '已达成' : '进行中'), deviation: searchPct === null ? '渠道占比字段缺失（快照无渠道数据），不计入目标完成度' : `当前 ${searchPct}%（推荐 ${recommendPct ?? '—'}%）` },
+      { id: 'g-tm', name: '流量主·返佣能力门槛', target: TM_COMMISSION, current: followers, pct: Math.min(100, Math.round(followers / TM_COMMISSION * 100)), gap: Math.max(0, TM_COMMISSION - followers), cycle: '长期', deadline: '—', status: followers >= TM_COMMISSION ? '已达成' : '进行中', deviation: '门槛数字为官方运营专员口径（' + TM_GATE_NOTE + '）；达成后需以微信后台实际开通入口核实当前账号资格' },
+      { id: 'g-tmp', name: '流量主·程序化广告门槛', target: TM_PROGRAMMATIC, current: followers, pct: Math.min(100, Math.round(followers / TM_PROGRAMMATIC * 100)), gap: Math.max(0, TM_PROGRAMMATIC - followers), cycle: '长期', deadline: '—', status: followers >= TM_PROGRAMMATIC ? '已达成' : '进行中', deviation: '门槛数字为官方运营专员口径（' + TM_GATE_NOTE + '）；达成后需以微信后台实际开通入口核实当前账号资格' },
     ],
     history: reviews.map(r => ({ period: r.name, window: r.window, reads: r.reads?.this_week ?? null, wow: r.reads?.wow_pct ?? null })),
   };
 
 
+  // wxLoginState 取「会话状态」与「真实探测」中更保守（更易过期）的一个：
+  // - 会话 status.json 可能因扫码后未及时刷新而停留在旧 LOGGED_IN；
+  // - wx_auth_check.py 每小时真实探测写 auth_status.json（7 态），是登录态的真实依据。
+  // 若会话=LOGGED_IN 但真实探测=非 LOGGED_IN 且非 NETWORK_ERROR（网络异常不算过期），
+  // 则以真实探测为准 → 横幅才会如实弹出「需重新扫码」。NETWORK_ERROR 不覆盖（避免网络抖动误判过期）。
+  const liveAuthProbe = loadJson(WX_AUTH_STATUS) || {};
+  const probeState = liveAuthProbe.state || '';
+  let effWxLoginState = liveWxSession.state || 'UNKNOWN';
+  const probeIsNetwork = (probeState === 'NETWORK_ERROR');
+  if (probeState === 'LOGGED_IN') {
+    // 真实探测已确认登录 → 以探测为准，覆盖会话文件可能停留的 WAITING_SCAN/TIMEOUT/LOGIN_EXPIRED
+    // （会话文件 status.json 由扫码脚本写，登录成功后若脚本未及时写回 LOGGED_IN 会滞后）
+    effWxLoginState = 'LOGGED_IN';
+  } else if (!probeIsNetwork && probeState && probeState !== 'LOGGED_IN' && effWxLoginState === 'LOGGED_IN') {
+    // 会话=LOGGED_IN 但真实探测非登录且非网络异常 → 以探测为准（覆盖会话旧值）
+    effWxLoginState = probeState; // LOGIN_EXPIRED / PLATFORM_LIMITED / BROWSER_ERROR / UNKNOWN 等
+  }
+  // 其余情况（会话非LOGGED_IN 且 探测非LOGGED_IN）：保留会话态（如 WAITING_SCAN=扫码进行中，是真实中间态）
+  const loginLabelOf = (s) => s === 'LOGGED_IN' ? '● 登录正常' : s === 'NEEDS_REFRESH' ? '● 需重新扫码' : s === 'LOGIN_EXPIRED' ? '● 登录已过期' : s === 'WAITING_SCAN' ? '● 扫码进行中' : '● 状态未知';
   appData = {
     generated_at: nowIso,
     account: man.account || "AI工具研究所",
     overview: {
       totalArticles, publishedCount, pendingDrafts, followers, followerTarget, followerPct,
-      wxLoginState: liveWxSession.state || 'UNKNOWN',
-      wxLoginLabel: liveWxSession.state === 'LOGGED_IN' ? '● 登录正常' : liveWxSession.state === 'NEEDS_REFRESH' ? '● 需重新扫码' : '● 状态未知',
+      wxLoginState: effWxLoginState,
+      wxLoginLabel: loginLabelOf(effWxLoginState),
+      wxLoginProbe: { session: liveWxSession.state || 'UNKNOWN', probe: probeState || 'UNKNOWN',
+                       note: probeState && probeState !== 'LOGGED_IN' && probeState !== 'NETWORK_ERROR' ? '以真实探测为准（会话文件可能未刷新）' : '会话与探测一致' },
       alertCount: blocked.length, passRate,
       yesterdayReads, yesterdayChange, totalReaders30d,
       wrThisWeek, wrPrevWeek, wrWoW, searchPct, recommendPct,
+      channelDataAvailable: hasChannelData,
+      channelsNote,
       latestCheck: follower.checked_at || '',
       dataFreshness: dataStale, dataAgeHours: dataAgeH,
       dataBrief,
+      // V6.1 统计口径说明（§4：明确数字含义，避免总览/监控/目标互相误读）
+      statsNote: {
+        articles: `总 ${totalArticles} 篇 = 已发布 ${publishedCount} + 待发布/进行中 ${totalArticles - publishedCount}；待发布草稿 ${pendingDrafts} 篇（已上传核验、等用户人工发表）。已发布判定基于真实回执（web_tutorials outcome=PUBLISHED 或 daily_drafts 全检通过）。`,
+        alerts: `「告警 ${blocked.length}」= 发布被拦截记录（daily_drafts 中 _blocked_/_site_down/category-rejection 未解决项）；与「风险预警」相互独立——风险预警是系统对数据/状态的健康诊断（当前 ${risks.length} 项），二者口径不同，不互相替代。`,
+        channels: `搜索/推荐占比 = 后台内容分析「近30天流量来源」真实值；${hasChannelData ? `来源快照 ${snapFiles[snapFiles.length - 1] || '未知'}` : '最近快照无渠道数据 → 显示"待补采"，不参与占比目标完成度计算'}。占比随 30 天窗口滑动，非固定值。`,
+        freshness: `「数据新鲜度 正常/过期」仅指后台快照的采集时效（>48h=过期），≠ 今日所有数据类别都已更新；各类别独立状态见「数据更新状态」卡与「数据状态分级」表。`,
+        readers30d: `「30天读者 ${totalReaders30d}」= 后台近30天内容分析总读者（滑动窗口），非累计，随窗口滚动自然增减。`,
+      },
     },
     thisWeekPlan: {
       today:   todayEntry ? { date: todayEntry.business_date, title: todayEntry.title, status: isPublished(webRec[today], draftMap[today]) ? '已发布' : '进行中' } : null,
@@ -955,7 +1123,7 @@ function collect() {
     experiments,
     experiences,
     businessGoals,
-    meta: { phase: 'V6.0 经营监督与决议追踪中心', dataSources: [lastSnapFile, 'follower_watch.json', 'article-performance.csv', 'weekly_review/', 'daily_brief/', 'weekly_resolution/', 'content_plan/', 'data_update_log/'] },
+    meta: { phase: 'V6.1 数据质量与经营监督管理中心', version: 'V6.1', dataSources: [lastSnapFile, 'follower_watch.json', 'article-performance.csv', 'weekly_review/', 'daily_brief/', 'weekly_resolution/', 'content_plan/', 'data_update_log/'] },
     // §七 指挥中心授权监督（每次请求实时读取，缺失字段为 null，不虚构有效期）
     authSupervision: authSupervision(),
   };

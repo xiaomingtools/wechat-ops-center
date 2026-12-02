@@ -64,6 +64,21 @@ function buildBrief(app, w) {
   const latestArt = (app.publishHistory || app.articles || [])[0] || null;
   const risks = (app.risks || []).filter(r => r.level !== 'info');
 
+  // D9 数据缺失/待补采说明（只列真实缺口，不虚构；渠道为 30 天滚动窗口，不做周环比）
+  const life = app.lifecycle || {};
+  const lcH = life.highlights || {};
+  const allArticles = app.articles || [];
+  const readsBackfilled = allArticles.filter(a => a.readsBackfill && a.readsBackfill != null).length;
+  const pendingArticles = allArticles.filter(a => (a.reads30d == null && !a.readsBackfill)).length;
+  const channelAvailable = o.channelDataAvailable === true;
+  const channelHasData = o.searchPct != null || o.recommendPct != null;
+  const gaps = [];
+  if (!channelHasData) gaps.push('渠道占比（搜一搜/推荐）：后台 30 天内容分析暂无渠道数据，标记「待补采」');
+  if (lcH.pendingCount != null && lcH.pendingCount > 0) gaps.push(`单篇 30 天阅读：${lcH.pendingCount} 篇未匹配到后台 Top 数据，标记「待补采/待观察」`);
+  if (lcH.unassignedTops != null && lcH.unassignedTops > 0) gaps.push(`后台 Top 文章中 ${lcH.unassignedTops} 篇为 9 月老文，无 manifest 对应，归「未分配 Top」`);
+  gaps.push('单篇分阶段数据（24h/3d/7d/90d）：无逐时点采集记录，统一标记「待观察」');
+  gaps.push('渠道占比口径：后台「近 30 天」滚动窗口，非周环比；不做跨周变化对比（避免虚构）');
+
   // 最新周度运营决议与内容计划（用于简报展示）
   const latestRes = app.latestResolution;
   const latestPlan = app.latestContentPlan;
@@ -144,12 +159,6 @@ function buildBrief(app, w) {
   lines.push(`- 数据更新状态：${latestDb.overallStatus || latestDb.dataStatus || '未知'}（最近采集 ${latestDb.lastCollectAt || latestDb.lastSuccessfulCollectAt || '—'}）`);
   lines.push('');
 
-  lines.push('## 五、当前主要问题');
-  lines.push('');
-  if (risks.length) risks.forEach(r => lines.push(`- [${r.level}] ${r.title}：${r.desc}`));
-  else lines.push('- 暂无需关注的经营异常');
-  lines.push('');
-
   // 最新周度运营决议摘要
   if (latestRes) {
     lines.push('## 五、本周运营决议摘要');
@@ -204,6 +213,27 @@ function buildBrief(app, w) {
   lines.push(`1. 内容日更：优先清空 ${o.pendingDrafts ?? 0} 篇待发布草稿`);
   lines.push(`2. 粉丝增长：引导关注互动话术 + 朋友圈/社群转发`);
   lines.push(`3. 搜索流量：标题埋入高频关键词，提升搜一搜占比`);
+  lines.push('');
+
+  // D9：流量来源变化（诚实标注口径，不虚构周环比）
+  lines.push('## 十、流量来源变化');
+  lines.push('');
+  if (channelHasData) {
+    const ch = app.wrChannels && Object.keys(app.wrChannels).length ? app.wrChannels : {};
+    const parts = Object.entries(ch).map(([k, v]) => `${k} ${v}%`);
+    lines.push(`- 后台「近 30 天」渠道占比：${o.searchPct ?? '—'}%（搜一搜）/ ${o.recommendPct ?? '—'}%（推荐）${parts.length ? '，其他：' + parts.join('、') : ''}`);
+    lines.push('- 口径说明：渠道占比来自后台内容分析 30 天滚动窗口，**非周环比**；本期不做跨周变化对比，避免虚构周环比。');
+  } else {
+    lines.push('- 渠道占比（搜一搜/推荐）：后台 30 天内容分析暂无渠道数据，标记「**待补采**」（见第十一章缺口说明）。');
+  }
+  lines.push(`- 单篇 30 天阅读台账：已匹配回填 ${readsBackfilled} 篇真实后台 Top 数据，${pendingArticles} 篇待补采；分阶段 24h/3d/7d/90d 暂无逐时点采集，标记「待观察」。`);
+  lines.push('');
+
+  // D9：数据缺失 / 待补采说明
+  lines.push('## 十一、数据缺失与待补采说明');
+  lines.push('');
+  if (gaps.length) gaps.forEach(g => lines.push(`- ${g}`));
+  else lines.push('- 本期各项数据源均已采集，无缺口。');
   lines.push('');
 
   lines.push('---');

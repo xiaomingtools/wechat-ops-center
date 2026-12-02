@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>经营指挥中心 · V6</title>
+<title>经营指挥中心 · V6.1</title>
 <style>
 /* ═══ 主题变量体系（统一在此管理，避免硬编码散落）═══ */
 :root{
@@ -37,6 +37,13 @@ body{background:var(--bg);color:var(--title);font-family:-apple-system,"PingFang
 .topbar .r{display:flex;align-items:center;gap:12px}
 .stale-tip{font-size:11px;color:var(--warn);display:none}
 .stale-tip.show{display:inline}
+
+/* ── 常驻授权状态胶囊（顶栏，任何时候可见扫码入口）── */
+.auth-chip{font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:20px;cursor:pointer;user-select:none;white-space:nowrap;transition:filter .15s;border:1px solid var(--border);background:var(--card);color:var(--sub)}
+.auth-chip:hover{filter:brightness(1.05)}
+.auth-chip.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent);background:color-mix(in srgb,var(--ok) 8%,var(--card))}
+.auth-chip.bad{color:#fff;border-color:transparent;background:var(--crit);animation:authPulse 1.6s ease-in-out infinite}
+@keyframes authPulse{0%,100%{opacity:1}50%{opacity:.62}}
 
 /* ── 重新授权横幅（登录态过期时弹出）── */
 .reauth{display:none;margin:10px 16px 0;background:color-mix(in srgb,var(--crit) 6%,var(--card));border:1px solid color-mix(in srgb,var(--crit) 32%,transparent);border-left:4px solid var(--crit);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
@@ -204,13 +211,14 @@ canvas{width:100%!important;height:180px!important;display:block}
     <span id="staleTip" class="stale-tip">数据已过期，请重新采集</span>
   </div>
   <div class="r">
-    <span class="phase-chip">V6.0 经营监督与决议追踪中心</span>
+    <span class="phase-chip">V6.1 数据质量与经营监督管理中心</span>
+    <span id="wxAuthChip" class="auth-chip" title="点击可发起/查看微信后台重新授权（扫码）">● 授权状态加载中</span>
     <span id="clockDisplay" style="font-weight:700;color:var(--title)">--:--</span>
   </div>
 </div>
 
 <div class="header">
-  <h1>经营指挥中心 <span class="tag" id="verTag">V6</span></h1>
+  <h1>经营指挥中心 <span class="tag" id="verTag">V6.1</span></h1>
   <div class="sub">
     <span id="accountName">AI工具研究所 · 内容运营中心</span>
     <span class="muted" id="lastUpdated"></span>
@@ -403,6 +411,7 @@ async function fetchData(){
     document.getElementById('staleTip').classList.toggle('show', D.overview?.dataFreshness==='过期');
     renderAll();
     updateReauthBanner();
+    updateAuthChip();
     if(D.overview?.wxLoginState && D.overview.wxLoginState!=='LOGGED_IN'){ checkReauth(); }
   }catch(e2){
     document.getElementById('connDot').className='dot off';
@@ -517,16 +526,16 @@ function renderData(){
   <div class="note">关注来源：${esc(ug.sourceNote||'暂无数据')}</div>
   <div class="chart-wrap" style="margin-top:14px"><canvas id="userChart"></canvas><div class="chl" id="userLabels"></div></div>
 
-  ${card('流量分析中心','渠道占比（近一周）')}
-  <div class="note">真实数据源：周度复盘渠道统计；缺失维度标注"暂无"，不虚构。</div>
+  ${card('流量分析中心','渠道占比（后台近30天窗口）')}
+  <div class="note">${esc(D.overview?.channelsNote||'真实数据源：后台内容分析"近30天流量来源"；占比随30天窗口滑动，缺失时标注"待补采"，不参与占比目标完成度计算。')}</div>
   <div class="chart-wrap" style="margin:10px 0"><canvas id="chanChart"></canvas></div>
   <div class="tbl-wrap"><table class="t"><thead><tr><th>渠道</th><th>占比</th></tr></thead><tbody>
-    ${Object.entries(D.wrChannels||{}).map(([k,v])=>`<tr><td>${esc(k)}</td><td><b style="color:var(--brand)">${v}%</b></td></tr>`).join('') || '<tr><td colspan="2" class="muted">暂无渠道数据</td></tr>'}
+    ${ (D.overview?.channelDataAvailable===false) ? '<tr><td colspan="2" class="muted">待补采：最近快照无渠道数据（不计入目标完成度）</td></tr>' : (Object.entries(D.wrChannels||{}).map(([k,v])=>`<tr><td>${esc(k)}</td><td><b style="color:var(--brand)">${v}%</b></td></tr>`).join('') || '<tr><td colspan="2" class="muted">暂无渠道数据</td></tr>') }
   </tbody></table></div>
 
-  ${card('经营目标中心','由 WorkBuddy 提供，看板仅展示')}
-  <div class="tbl-wrap"><table class="t"><thead><tr><th>目标</th><th>目标值</th><th>当前</th><th>完成率</th></tr></thead><tbody>
-    ${ (D.annualPlan?.monthlyTargets||[]).map(m=>`<tr><td>${esc(m.month)} · ${esc(m.note||'')}</td><td>${esc(m.goal)}</td><td>${esc(m.actual)}</td><td>${m.goal==='100'&&m.actual==='12'?'12%':'—'}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">暂无目标数据</td></tr>' }
+  ${card('经营目标中心','由 WorkBuddy 提供，看板仅展示；完成率按真实当前值计算，字段缺失显示"—"且不判为目标未完成')}
+  <div class="tbl-wrap"><table class="t"><thead><tr><th>目标</th><th>目标值</th><th>当前</th><th>完成率</th><th>说明</th></tr></thead><tbody>
+    ${ (D.businessGoals?.goals||[]).map(g=>`<tr><td>${esc(g.name)}</td><td>${esc(g.target)}</td><td>${esc(g.current??'—')}</td><td>${g.pct===null||g.pct===undefined?'—':g.pct+'%'}</td><td class="muted" style="font-size:11px">${esc(g.status==='待补采'?'数据缺失，不计入目标完成度':(g.deviation||''))}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">暂无目标数据</td></tr>' }
   </tbody></table></div>
   <div class="note">里程碑：${(D.annualPlan?.keyMilestones||[]).map(m=>`${esc(m.milestone)}(${esc(m.status)})`).join(' · ')}</div>
 
@@ -571,26 +580,29 @@ function renderContent(){
 function renderLifecycleBlock(){
   const al=D.articleLifecycle||[];
   const hl=D.lifecycleHighlights||{};
-  if(!al.length) return card('文章生命周期档案','暂无', emptyState('暂无已发布文章的生命周期档案'));
-  const val=(v)=>v==null?'待观察':v;
+  if(!al.length) return card('文章经营数据台账','暂无', emptyState('暂无已发布文章的经营数据台账'));
+  const val=(v)=>v==null?'—':v;
   const tagCls=t=>t==='高阅读'||t==='高搜索价值'?'b-ok':t==='高传播'||t==='高关注转化'?'b-info':'b-mute';
+  const confBadge=c=>c==='high'?'<span class="badge b-ok">匹配·高</span>':c==='medium'?'<span class="badge b-info">匹配·中</span>':c==='low'?'<span class="badge b-mute">匹配·低</span>':'<span class="badge b-mute">未匹配</span>';
   return `
-  ${card('文章生命周期档案',al.length+' 篇已发布','分阶段表现 · 数据不足标"待观察"')}
-  <div class="note" style="margin-bottom:10px">${esc(hl.watchNote||'')} · 无台账记录待补采 ${hl.pendingCount??'—'} 篇。</div>
-  <div class="tbl-wrap"><table class="t"><thead><tr><th>文章</th><th>发布</th><th>累计阅读</th><th>搜索/推荐</th><th>分享</th><th>关注转化</th><th>24h/3d/7d/30d/90d</th><th>标签</th></tr></thead><tbody>
+  ${card('文章经营数据台账',al.length+' 篇已发布 · 已接真实阅读 '+ (hl.matchedCount??0)+' 篇','§5 后台30天真实 Top 一对一匹配 · 未匹配/窗口外如实置空，不标0')}
+  <div class="note" style="margin-bottom:10px">${esc(hl.collectNote||'')}</div>
+  <div class="tbl-wrap"><table class="t"><thead><tr><th>文章</th><th>发布</th><th>30天阅读</th><th>匹配</th><th>24h/3d/7d/30d/90d</th><th>标签</th></tr></thead><tbody>
     ${al.slice(0,40).map(a=>`<tr>
-      <td style="max-width:220px">${esc(a.title)}</td>
+      <td style="max-width:240px">${esc(a.title)}</td>
       <td class="muted">${fmtDate(a.publishDate)}</td>
-      <td><b>${val(a.readsTotal)}</b></td>
-      <td class="muted">${val(a.searchReads)}/${val(a.recommendReads)}</td>
-      <td class="muted">${val(a.shares)}</td>
-      <td class="muted">${val(a.followsFromArticle)}</td>
+      <td><b>${val(a.reads30d)}</b></td>
+      <td style="font-size:11px">${confBadge(a.matchConfidence)}</td>
       <td class="muted" style="font-size:11px">${(a.stages||[]).map(s=>s.value).join(' / ')}</td>
-      <td style="max-width:160px">${(a.tags||[]).map(t=>`<span class="badge ${tagCls(t)}">${esc(t)}</span>`).join(' ')||'—'}</td>
+      <td style="max-width:140px">${(a.tags||[]).map(t=>`<span class="badge ${tagCls(t)}">${esc(t)}</span>`).join(' ')||'—'}</td>
     </tr>`).join('')}
   </tbody></table></div>
-  ${(()=>{ const hi=[['高阅读价值',hl.highReads],['高搜索价值',hl.highSearch],['高传播价值',hl.highShare],['长尾流量候选',hl.evergreen],['表现待观察',hl.lowPerform]].filter(x=>(x[1]||[]).length);
-    return hi.length?`<div class="grid2" style="margin-top:12px">${hi.map(([name,list])=>`<div><div class="card-h" style="font-size:12px">${esc(name)}</div>${list.map(a=>`<div class="li-m">· ${esc(a.title)}（${a.readsTotal??'--'} 阅读）</div>`).join('')}</div>`).join('')}</div>`:''; })()}
+  ${(()=>{ const hi=[['高阅读价值',hl.highReads],['长尾流量候选',hl.evergreen],['表现待观察',hl.lowPerform]].filter(x=>(x[1]||[]).length);
+    const un=(hl.unassignedTops||[]);
+    return (hi.length||un.length)?`<div class="grid2" style="margin-top:12px">
+      ${hi.map(([name,list])=>`<div><div class="card-h" style="font-size:12px">${esc(name)}</div>${list.map(a=>`<div class="li-m">· ${esc(a.title)}（${a.reads30d??'--'} 阅读·30天）</div>`).join('')}</div>`).join('')}
+      ${un.length?`<div><div class="card-h" style="font-size:12px">后台 Top 未匹配条目（不属本台账/历史老文）</div>${un.map(t=>`<div class="li-m">· ${esc(t.title)}（${t.reads} 阅读·${t.published||'未知日'}）</div>`).join('')}</div>`:''}
+    </div>`:''; })()}
   `;
 }
 function toggleCat(c){ _catFilter = _catFilter===c?'':c;
@@ -602,15 +614,16 @@ function filterContent(){
     let a=(D.articles||[]).slice();
     if(_catFilter) a=a.filter(x=>x.category===_catFilter);
     if(_artSearch) a=a.filter(x=>(x.title||'').toLowerCase().includes(_artSearch.toLowerCase()));
-    if(_artSorted) a.sort((x,y)=>(y.wechatReads||0)-(x.wechatReads||0));
+    if(_artSorted) a.sort((x,y)=>((y.wechatReads??-1)-(x.wechatReads??-1)));
     return a;
   })();
   const stMap={PUBLISHED:['st-pass','已发布'],VERIFIED:['st-pending','已校验'],PENDING:['st-block','待发布']};
+  const num0=v=>v==null?'<span class="muted">—</span>':v;  // §4：缺失(null)显示"—"，不伪装成 0
   document.getElementById('artList').innerHTML = `<div class="tbl-wrap"><table class="t" onclick="event.target.closest('th[data-sort]')?(_artSorted=!_artSorted,filterContent()):0">
     <thead><tr><th data-sort="1">日期</th><th>标题</th><th data-sort="1">阅读</th><th data-sort="1">分享</th><th>状态</th></tr></thead>
     <tbody>${list.slice(0,60).map(a=>{ const st=stMap[a.webStatus]||['st-mute',a.webStatus];
-      return `<tr><td class="muted">${fmtDate(a.date)}</td><td style="max-width:280px">${esc(a.title)}</td><td>${a.wechatReads||0}</td><td>${a.shares||0}</td><td><span class="st ${st[0]}">${st[1]}</span></td></tr>`;}).join('') || '<tr><td colspan="5" class="muted">无匹配文章</td></tr>'}
-  </tbody></table></div>`;
+      return `<tr><td class="muted">${fmtDate(a.date)}</td><td style="max-width:280px">${esc(a.title)}</td><td>${num0(a.wechatReads)}</td><td>${num0(a.shares)}</td><td><span class="st ${st[0]}">${st[1]}</span></td></tr>`;}).join('') || '<tr><td colspan="5" class="muted">无匹配文章</td></tr>'}
+  </tbody></table></div><div class="note" style="margin-top:6px">阅读列：已匹配文章展示后台 30 天真实 Top（完整逐篇见「文章经营数据台账」模块），未匹配/无台账显示"—"；分享数 11 月后文章无数据源，显示"—"。缺失不记为零。</div>`;
 }
 
 /* ═══ 4 工作监督 ═══ */
@@ -985,8 +998,50 @@ function renderSystem(){
     ${['followers','readers30d','revenue','wxLogin','sync'].map(k=>{ const x=ds[k]||{};
       const v = k==='revenue' ? (x.value==null?'未接入':x.value) : (k==='sync'?fmtDt(x.value):x.value);
       return `<tr><td>${esc(k)}</td><td><b>${v??'--'}</b></td><td>${stateBadge(x.state)}</td><td class="muted">${esc(x.source||'--')}</td><td class="muted">${x.asOf?fmtDt(x.asOf):'--'}</td></tr>`;}).join('')}
-  </tbody></table></div>`;
+  </tbody></table></div>
+
+  ${renderAuthSupervision(D.authSupervision)}
+  `;
   document.getElementById('page-system').innerHTML=html;
+}
+
+/* §七 指挥中心授权监督面板：展示授权失效/恢复历史、API 接入、浏览器采集状态、最近检查/采集时间 */
+function renderAuthSupervision(A){
+  A=A||{};
+  const apiOk=A.officialApiAccess?.tokenStatus==='VALID';
+  const stBadge=s=>s==='VALID'?'b-ok':(s==='MISSING'?'b-warn':'b-mute');
+  const needBadge=A.needsRescan?'b-warn':'b-ok';
+  const lost=A.authLostHistory||[]; const rec=A.authRecoverHistory||[];
+  const histRows=[...lost, ...rec].sort((a,b)=> (a.at||'')<(b.at||'')?1:-1).slice(0,8);
+  return `
+  ${card('授权监督中心','§七 指挥中心授权监督：只读真实记录，缺失置空不虚构有效期')}
+  <div class="grid4" style="margin-bottom:12px">
+    <div class="kpi"><div class="kpi-num">${A.wechatBackendAuth||'--'}</div><div class="kpi-label">微信后台授权状态</div></div>
+    <div class="kpi"><div class="kpi-num">${A.browserCollectState||'--'}</div><div class="kpi-label">浏览器采集状态</div></div>
+    <div class="kpi"><div class="kpi-num">${A.needsRescan?'需要':'正常'}</div><div class="kpi-label">是否需重新扫码</div></div>
+    <div class="kpi"><div class="kpi-num">${apiOk?'已连接':'缺凭证'}</div><div class="kpi-label">官方 API 令牌</div></div>
+  </div>
+  <div class="tbl-wrap"><table class="t"><thead><tr><th>项</th><th>值 / 状态</th></tr></thead><tbody>
+    <tr><td>最近授权检查时间</td><td class="muted">${A.lastAuthCheckAt?fmtDt(A.lastAuthCheckAt):'--'}</td></tr>
+    <tr><td>浏览器采集原因</td><td class="muted">${esc(A.browserCollectReason||'--')}</td></tr>
+    <tr><td>最近成功采集时间</td><td class="muted">${A.lastSuccessCollectAt?fmtDt(A.lastSuccessCollectAt):'--'}</td></tr>
+    <tr><td>官方 API · 草稿接口</td><td class="muted">${esc(A.officialApiAccess?.draftApi||'--')}</td></tr>
+    <tr><td>官方 API · 数据接口</td><td class="muted">${esc(A.officialApiAccess?.datacubeApi||'--')}</td></tr>
+    <tr><td>授权失效次数</td><td><span class="badge ${lost.length?'b-warn':'b-ok'}">${lost.length}</span></td></tr>
+    <tr><td>授权恢复次数</td><td><span class="badge b-ok">${rec.length}</span></td></tr>
+  </tbody></table></div>
+  <div style="margin-top:12px">
+    <div style="font-size:13px;font-weight:700;margin-bottom:8px">授权失效 / 恢复历史（最近 ${Math.min(histRows.length,8)} 条）</div>
+    ${histRows.length?`<div class="tbl-wrap"><table class="t"><thead><tr><th>时间</th><th>事件</th><th>说明</th></tr></thead><tbody>
+      ${histRows.map(h=>{
+        const isLost=h.state==='AUTH_LOST';
+        return `<tr><td class="muted" style="white-space:nowrap">${h.at?fmtDt(h.at):'--'}</td>
+        <td><span class="badge ${isLost?'b-crit':'b-ok'}">${isLost?'失效':'恢复'}</span></td>
+        <td class="muted">${esc(h.reason||h.state||'')}</td></tr>`;}).join('')}
+    </tbody></table></div>`:`<div class="note">暂无授权失效/恢复记录</div>`}
+  </div>
+  ${A.recoverLog?`<div class="note" style="margin-top:10px">最近自动恢复：${esc(A.recoverLog.recovered?'成功':'失败')}（${esc(A.recoverLog.finished_at||'--')}）· 步骤 ${A.recoverLog.steps?.length||0} 项全部完成=${A.recoverLog.all_steps_ok?'是':'否'}</div>`:''}
+  ${A.expiryNotify?`<div class="note" style="margin-top:6px;color:var(--crit)">登录过期主动通知：${esc(A.expiryNotify.reason||'登录过期需扫码')}（检测到 ${esc(A.expiryNotify.detected_at||'--')}）</div>`:''}`;
 }
 
 /* ═══ 9 外观设置 ═══ */
@@ -1189,6 +1244,36 @@ async function reauthGo(){
   },20000);
 }
 function closeReauth(){ const el=document.getElementById('reauthBanner'); el.classList.remove('show'); el.innerHTML=''; }
+
+/* ── 常驻授权状态胶囊（顶栏）：任何时候可见扫码入口 ── */
+function updateAuthChip(){
+  const chip=document.getElementById('wxAuthChip'); if(!chip) return;
+  const o=D.overview||{};
+  const st=o.wxLoginState;
+  const inLocal = location.port==='3001' || location.hostname==='localhost';
+  if(st==='LOGGED_IN'){
+    chip.className='auth-chip ok';
+    chip.textContent='● 微信登录正常';
+    chip.title='微信后台登录正常。点击可主动发起扫码（一般无需操作）';
+  } else if(st && st!=='UNKNOWN'){
+    chip.className='auth-chip bad';
+    chip.textContent='● 微信登录已过期 · 点我扫码';
+    chip.title='登录已过期，后台数据暂停更新。点击'+(inLocal?'在本机弹出扫码窗口':'（云端无法弹码，需回本机）');
+  } else {
+    chip.className='auth-chip';
+    chip.textContent='● 登录状态未知';
+  }
+  chip.onclick = ()=>{
+    if(inLocal){
+      closeReauth();
+      document.getElementById('reauthBanner').classList.add('show');
+      reauthGo();
+      window.scrollTo({top:0,behavior:'smooth'});
+    } else {
+      alert('当前为云端看板，无法在本机弹出扫码窗口。\n\n请回到本机：\n1. 打开本机看板 http://localhost:3001/\n2. 点「发起重新授权」或顶栏授权胶囊\n3. 用绑定公众号的微信扫码\n\n或本机运行：python automation/wx_login_session_v2.py\n\n（登录过期时系统也会发邮件告警到你手机）');
+    }
+  };
+}
 
 /* ── 启动 ── */
 buildTabs();
