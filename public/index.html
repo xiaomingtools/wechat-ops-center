@@ -570,10 +570,66 @@ function renderContent(){
   <div id="artList" style="max-height:520px;overflow-y:auto"></div>
   <div class="note">网站教程与公众号文章已按 business_date 建立关联；此处仅作只读查看，不扩展为网站管理系统。</div>
 
+  ${renderPlanningBoard()}
+
   ${renderLifecycleBlock()}
 `;
   document.getElementById('page-content').innerHTML=html;
   filterContent();
+}
+
+/* ═══ V6.2 图文升级专项·今日策划 + 三板块选题表现（手册第18章；数据源=kanban四态/thisWeekPlan/contentPlans/articleLifecycle，纯只读展示，不新增执行功能）═══ */
+function renderPlanningBoard(){
+  const kb=D.kanban||{};
+  const planStages=[['planning','策划'],['writing','制作'],['review','审核'],['published','已交付']];
+  const stageCards=planStages.map(([key,label])=>{
+    const items=kb[key]||[];
+    const n=items.length;
+    return `<div style="text-align:center;padding:10px 4px">
+      <div style="font-size:22px;font-weight:800;color:${key==='published'?'var(--brand)':'var(--sub)'}">${n}</div>
+      <div style="font-size:11px;color:var(--sub);margin-top:2px">${label}</div></div>`;
+  }).join('<div style="display:flex;align-items:center;color:var(--sub)"><span>›</span></div>');
+
+  // 今/明日（thisWeekPlan）
+  const tw=D.thisWeekPlan||{};
+  const todayCard=tw.today?`<div class="li"><div class="li-t">${esc(tw.today.title)}</div><div class="li-m">今日 · ${esc(tw.today.status||'')} · ${esc(tw.today.date||'')}</div></div>`:'<div class="li-m">今日无计划</div>';
+  const tomCard=tw.tomorrow?`<div class="li"><div class="li-t">${esc(tw.tomorrow.title)}</div><div class="li-m">明日 · ${esc(tw.tomorrow.status||'待发布')} · ${esc(tw.tomorrow.date||'')}</div></div>`:'';
+
+  // 三板块选题表现：取 contentPlans 最新一周 7 题 + 各题关联 articleLifecycle 的 30 天阅读
+  const plans=(D.contentPlans||[]);
+  const lastPlan=plans[plans.length-1];
+  const sched=(lastPlan?.plan?.schedule||[]);
+  const al=D.articleLifecycle||[];
+  // 用发布日期/标题模糊关联，匹配不到就标"—"（不虚构）
+  const matchReads=(row)=>{
+    const t=(row.topic||'').toLowerCase();
+    const hit=al.find(a=> (a.title||'').toLowerCase().includes(t.slice(0,8)) || (a.publishDate===row.planPublishTime));
+    return hit? (hit.reads30d??"—") : "—";
+  };
+  const threePanel=sched.length?`
+    <div class="card-h" style="font-size:12px;margin-top:12px">三板块选题表现（下周 7 天计划 · 依据 / 验证指标 / 关联阅读）</div>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>日</th><th>选题</th><th>主发/贴图/网站方向</th><th>需求依据</th><th>验证指标</th><th>关联30天阅读</th></tr></thead><tbody>
+    ${sched.map(r=>`<tr>
+      <td class="muted">${esc(r.day||'')}</td>
+      <td style="max-width:150px">${esc(r.topic||'')}</td>
+      <td class="muted" style="font-size:11px;max-width:160px">${esc(r.title||'')}</td>
+      <td class="muted" style="font-size:11px;max-width:150px">${esc(r.basis||r.userNeed||'—')}</td>
+      <td class="muted" style="font-size:11px;max-width:140px">${esc(r.verifyMetric||'—')}</td>
+      <td><b>${matchReads(r)}</b></td>
+    </tr>`).join('')}
+    </tbody></table></div>
+    <div class="note">关联阅读按选题词模糊匹配 articleLifecycle，未匹配显示"—"（不记为 0）；三板块同一 topic_id 共用一套真实事实与证据，分别独立策划。</div>`
+  :'';
+
+  return `
+  ${card('今日内容策划 · 生产状态链','按选题独立策划 / 制作 / 审核 / 交付','§18 监督决策定位 · 只读，不含自动发布')}
+  <div style="display:flex;justify-content:space-between;align-items:center;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin-bottom:10px">
+    ${stageCards}
+  </div>
+  ${todayCard}
+  ${tomCard}
+  ${threePanel}
+  `;
 }
 
 /* ═══ V6 文章生命周期档案（融入内容资产页；分阶段数据无历史快照标"待观察"，不虚构）═══ */
