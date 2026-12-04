@@ -22,10 +22,19 @@ function loadJson(p) {
 function listRe(dir, re) {
   try { return readdirSync(dir).filter(f => re.test(f)).sort(); } catch { return []; }
 }
+// DASHBOARD-FIX-01：已上线/已发表判定收紧。
+//   只认真实网站发布回执（web_tutorials outcome=PUBLISHED）作为"已上线/已发表"。
+//   UPLOADED_VERIFIED（草稿已上传+回读通过）与 checks.all_pass（内容检查通过）
+//   均不代表正式发表——只有取得真实公众号发表记录后才算已发表；
+//   网站状态与公众号状态独立，互不推断。
+//   草稿（公众号）与网站回执（网站）分开判定，避免用一方推断另一方。
 function isPublished(webReceipt, draft) {
   if (webReceipt?.outcome === "PUBLISHED") return true;
-  if (draft?.checks?.all_pass && draft.status === "UPLOADED_VERIFIED") return true;
   return false;
+}
+// 草稿是否已上传并回读核验（"草稿已验证，等待发表"态）—— 不作为已发表证据
+function isDraftVerified(draft) {
+  return !!(draft && draft.status === "UPLOADED_VERIFIED" && draft.checks?.all_pass);
 }
 
 // ─── 数据采集 ────────────────────────────────────────────────
@@ -268,6 +277,11 @@ function collect() {
   const tomorrow = (() => { const d = new Date(todayObj); d.setDate(d.getDate()+1); return d.toISOString().slice(0,10); })();
 
   function findEntry(date) { return entries.find(e => e.business_date === date); }
+  // DASHBOARD-FIX-01：最新日期优先（降序），供看板/策划列表复用
+  const entriesDesc = entries.slice().sort((a, b) => (a.business_date < b.business_date ? 1 : -1));
+  // DASHBOARD-FIX-01：未来选题（business_date > today）应能在策划列表展示；
+  //   区分"真实当前日期"与"选题计划日期"——今天无计划选题时 today=null（不冒充旧日期）。
+  const upcomingPlans = entriesDesc.filter(e => e.business_date > today).slice(0, 5);
 
   const totalArticles = entries.length;
   const publishedCount = entries.filter(e => isPublished(webRec[e.business_date], draftMap[e.business_date])).length;
@@ -366,11 +380,12 @@ function collect() {
   // 发布历史
   const publishHistory = entries.slice(-20).reverse().map(e => {
     const wr = webRec[e.business_date] || {}, dr = draftMap[e.business_date] || {};
-    const pub = isPublished(wr, dr);
+    // DASHBOARD-FIX-01：outcome 只认真实网站回执；草稿核验通过仅标 DRAFT_VERIFIED，不冒充 PUBLISHED。
+    const outcome = wr.outcome || (isPublished(wr, dr) ? 'PUBLISHED' : (isDraftVerified(dr) ? 'DRAFT_VERIFIED' : 'pending'));
     return {
       date: e.business_date, title: e.title,
       guideId: wr.guide_id ?? e.guide_id ?? '-',
-      outcome: wr.outcome || (pub ? 'PUBLISHED' : 'pending'),
+      outcome,
       draftAllPass: dr.checks?.all_pass || false,
       images: wr.images ?? dr?.expected_images ?? 0,
       websiteUrl: `https://aitoolyan.com/guides/ai-tutorial-${e.business_date}`,
@@ -378,17 +393,22 @@ function collect() {
   });
 
   // 选题
-  const derivedTopics = entries.slice(-10).reverse().map((e, i) => ({
-    id: 100 + i, title: e.title, category: e.category_code || 'other',
-    status: isPublished(webRec[e.business_date], draftMap[e.business_date]) ? 'done' : 'writing',
-    week: '', date: e.business_date,
-  }));
+  const derivedTopics = entries.slice(-10).reverse().map((e, i) => {
+    const wr = webRec[e.business_date] || {}, dr = draftMap[e.business_date] || {};
+    // DASHBOARD-FIX-01：done 仅当真实网站已上线；草稿核验通过 → draft_verified
+    const status = isPublished(wr, dr) ? 'done' : (isDraftVerified(dr) ? 'draft_verified' : 'writing');
+    return {
+      id: 100 + i, title: e.title, category: e.category_code || 'other',
+      status, week: '', date: e.business_date,
+    };
+  });
 
-  // 看板
+  // 看板（DASHBOARD-FIX-01：最新日期优先；planning=未真实上线（含草稿验证/未开始），
+  //        published=仅真实网站回执 PUBLISHED；按日期降序取最新 N，避免最新选题被截断）
   const kanban = {
-    planning:  entries.filter(e => !isPublished(webRec[e.business_date], draftMap[e.business_date])).slice(0, 5),
+    planning:  entriesDesc.filter(e => !isPublished(webRec[e.business_date], draftMap[e.business_date])).slice(0, 8),
     writing:   [], review: [],
-    published: entries.filter(e => isPublished(webRec[e.business_date], draftMap[e.business_date])).slice(0, 8),
+    published: entriesDesc.filter(e => isPublished(webRec[e.business_date], draftMap[e.business_date])).slice(0, 8),
   };
 
   // 诊断
@@ -1091,8 +1111,14 @@ function collect() {
       },
     },
     thisWeekPlan: {
-      today:   todayEntry ? { date: todayEntry.business_date, title: todayEntry.title, status: isPublished(webRec[today], draftMap[today]) ? '已发布' : '进行中' } : null,
-      tomorrow: tmrwEntry ? { date: tomorrow, title: tmrwEntry.title, status: '待发布' } : null,
+      // DASHBOARD-FIX-01：today 只反映"真实当天"是否有计划选题，无则 null（不用旧日期冒充）；
+      //   upcoming 列出未来选题（生产完成/待发表/待部署），未来选题不再被跳过。
+      today:   todayEntry ? { date: todayEntry.business_date, title: todayEntry.title, status: isPublished(webRec[today], draftMap[today]) ? '已上线' : (isDraftVerified(draftMap[today]) ? '草稿已验证待发表' : '进行中') } : null,
+      tomorrow: tmrwEntry ? { date: tomorrow, title: tmrwEntry.title, status: isPublished(webRec[tomorrow], draftMap[tomorrow]) ? '已上线' : (isDraftVerified(draftMap[tomorrow]) ? '草稿已验证待发表' : '待发布') } : null,
+      upcoming: upcomingPlans.map(e => ({
+        date: e.business_date, title: e.title,
+        status: isPublished(webRec[e.business_date], draftMap[e.business_date]) ? '已上线' : (isDraftVerified(draftMap[e.business_date]) ? '生产完成·待OWNER发表/部署' : '进行中'),
+      })),
     },
     trend: trendDays, trendSource, userTrend, topics: derivedTopics, kanban, articles, drafts,
     publishHistory, categories, alerts: blocked.slice(-5),

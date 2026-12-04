@@ -125,11 +125,27 @@ if ($SkipVercel) {
 } else {
   Write-Host "[6/7] redeploying Vercel ..." -ForegroundColor Yellow
   $vercelOk = $false
-  for ($i = 1; $i -le 3; $i++) {
-    $out = vercel --prod --yes 2>&1
-    if ($out -match "Aliased|Ready in|Production") { $vercelOk = $true; break }
-    Write-Host "  [retry] vercel deploy abnormal, retry in 10s..." -ForegroundColor Yellow
-    Start-Sleep -Seconds 10
+  # D5: Vercel CLI 把正常进度/警告写到 stderr。PS 5.1 在 $ErrorActionPreference="Stop"
+  #     下把原生命令 2>&1 合并的每条 stderr 放大为 terminating error (NativeCommandCompletedError)，
+  #     导致脚本在此崩溃、整体同步被误判失败。Vercel 只是可选优化（GitHub raw 已更新即可访问），
+  #     故本段临时降为 Continue + try/catch 兜底，段后恢复；Vercel 段永不触发 exit 1。
+  $prevEAP = [string]$ErrorActionPreference
+  if (-not $prevEAP) { $prevEAP = "Stop" }
+  $ErrorActionPreference = "Continue"
+  try {
+    for ($i = 1; $i -le 3; $i++) {
+      $out = ""
+      try {
+        $out = & vercel --prod --yes 2>&1 | Out-String
+      } catch {
+        $out = "$_"   # vercel 不存在/异常时兜底，避免中断脚本
+      }
+      if ($out -match "Aliased|Ready in|Production") { $vercelOk = $true; break }
+      Write-Host "  [retry] vercel deploy abnormal, retry in 10s..." -ForegroundColor Yellow
+      Start-Sleep -Seconds 10
+    }
+  } finally {
+    $ErrorActionPreference = $prevEAP
   }
   if (-not $vercelOk) {
     Write-Host "  Vercel deploy may be abnormal, but GitHub raw data source is updated; cloud dashboard still reachable via fallback source" -ForegroundColor Yellow

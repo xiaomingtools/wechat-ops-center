@@ -594,6 +594,8 @@ function renderPlanningBoard(){
   const tw=D.thisWeekPlan||{};
   const todayCard=tw.today?`<div class="li"><div class="li-t">${esc(tw.today.title)}</div><div class="li-m">今日 · ${esc(tw.today.status||'')} · ${esc(tw.today.date||'')}</div></div>`:'<div class="li-m">今日无计划</div>';
   const tomCard=tw.tomorrow?`<div class="li"><div class="li-t">${esc(tw.tomorrow.title)}</div><div class="li-m">明日 · ${esc(tw.tomorrow.status||'待发布')} · ${esc(tw.tomorrow.date||'')}</div></div>`:'';
+  // DASHBOARD-FIX-02：未来选题（thisWeekPlan.upcoming）—— 沿用 li/li-t/li-m 样式，不重新设计看板
+  const upcomingCard=(tw.upcoming&&tw.upcoming.length)?`<div class="li"><div class="li-m" style="margin-top:4px">未来选题</div>${tw.upcoming.map(u=>`<div class="li" style="margin-top:4px"><div class="li-t">${esc(u.title||'')}</div><div class="li-m">未来 · ${esc(u.status||'')} · ${esc(u.date||'')}</div></div>`).join('')}</div>`:'';
 
   // 三板块选题表现：取 contentPlans 最新一周 7 题 + 各题关联 articleLifecycle 的 30 天阅读
   const plans=(D.contentPlans||[]);
@@ -628,6 +630,7 @@ function renderPlanningBoard(){
   </div>
   ${todayCard}
   ${tomCard}
+  ${upcomingCard}
   ${threePanel}
   `;
 }
