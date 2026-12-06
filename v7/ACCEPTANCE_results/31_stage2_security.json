@@ -1,0 +1,16 @@
+{
+  "checked_at": "2026-12-06T14:20:00+07:00",
+  "scope": ["线上页面", "接口", "业务快照(raw)", "代码仓库(匿名)", "git 历史", "appdata 载荷"],
+  "checks": [
+    {"item": "线上首页匿名访问", "result": "200，V7.0 前端可渲染", "pass": true},
+    {"item": "线上 API", "result": "/api/* 全部 404（线上无后端，数据不动态暴露）", "pass": true},
+    {"item": "raw 业务快照 appdata.json", "result": "匿名 200；44 键业务只读数据；凭据正则扫描 clean（sk-/ghp_/Bearer/app_secret/password/access_token 赋值字面量均无）", "pass": true, "note": "已知暴露项：经营数据匿名可读，转私有后消除——与已批准权限方案一致，等 OWNER 决定"},
+    {"item": "仓库匿名访问", "result": "仓库页 200；.env/secrets/wx_session 等敏感路径 404", "pass": true},
+    {"item": "git 跟踪文件全文扫描", "result": "90 个跟踪文件无凭据字面量（tokens.css 为 CSS 设计令牌误报排除）", "pass": true},
+    {"item": "git 全历史扫描", "result": "clean；两处疑似手机号实为 SHA256 片段（36fd191865050374...）误报；445346487@qq.com 为 git author 公开元数据", "pass": true},
+    {"item": "无痕浏览器验证", "result": "全新 context 打开线上页面正常渲染，数据经 raw 加载 1 次，无登录提示、无凭据暴露", "pass": true},
+    {"item": "对外内容均为只读", "result": "线上仅静态前端+业务快照，无写接口、无发表/部署入口", "pass": true}
+  ],
+  "verdict": "PASS",
+  "open_item": "raw appdata.json 匿名可读属已知暴露（业务数据非凭据）；按已批准顺序待 OWNER 确认后转私有消除"
+}
