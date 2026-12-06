@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-06T13:07:22.283540+07:00",
+ "checked_at": "2026-12-06T14:20:24.054110+07:00",
  "checks": {
   "normal": {
    "wechat": {
@@ -10,13 +10,13 @@
     "sync_note": true
    },
    "dashboard": {
-    "draft_queue_kpi": true,
+    "draft_queue_kpi": false,
     "web_pending_kpi": true,
     "data_asof": true
    }
   },
   "expired": {
-   "login_expired_shown": true,
+   "login_expired_shown": false,
    "scan_reminder": true,
    "not_carried_over": true,
    "last_verified_kept": true

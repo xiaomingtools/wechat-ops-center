@@ -689,6 +689,29 @@ function collect() {
   if (wrWoW < -30) risks.push({ level: 'critical', code: 'READ_DROP', title: '阅读量暴跌', desc: `本周 ${wrThisWeek} vs 上周 ${wrPrevWeek}（${wrWoW}%）`, since: latestWr.generated_at || '', status: '未处理', scope: '流量' });
   if (followers <= 15) risks.push({ level: 'warning', code: 'FOLLOWS', title: '粉丝增长停滞', desc: `累计 ${followers}，近一周新增 0`, since: follower.checked_at || '', status: '未处理', scope: '用户增长' });
   blocked.slice(-3).forEach(b => risks.push({ level: 'warning', code: 'PUBLISH_BLOCKED', title: '发布被拦截', desc: b.reason || b.file || '未知原因', since: b.date, status: '已记录', scope: '内容发布' }));
+  // ── 阶段4 三类强制告警（WorkBuddy 输出 → OWNER 待办）──
+  if (wxPubState?.loginState && wxPubState.loginState !== 'LOGGED_IN') {
+    risks.push({ level: 'critical', code: 'WX_AUTH_EXPIRED', title: '公众号登录授权失效', desc: `采集登录态 ${wxPubState.loginState}，需 OWNER 扫码后重新采集（采集不重试绕过）`, since: wxPubState.collectedAt || nowIso, status: '待 OWNER 扫码', scope: '授权' });
+  }
+  {
+    // 最近一次采集执行时间：直接从 data_update_log 档案重算（dulFiles/dulDir 为全局，避免引用下方才定义的 dataUpdateLog）
+    const lastExec = loadArchiveList(dulFiles, dulDir)
+      .reduce((acc, arr) => acc.concat(Array.isArray(arr) ? arr : [arr]), [])
+      .map(x => x.executed_at).filter(Boolean).sort().pop();
+    if (lastExec) {
+      const h = (Date.now() - new Date(lastExec).getTime()) / 3600000;
+      if (h > 24) risks.push({ level: 'warning', code: 'COLLECT_STALE_24H', title: '采集失败超过24小时', desc: `最近一次采集执行 ${lastExec}（距今 ${Math.round(h)}h），请检查 WorkBuddy 采集任务`, since: lastExec, status: '未处理', scope: '数据采集' });
+    }
+  }
+  {
+    const today = new Date().toISOString().slice(0, 10);
+    const days = d => Math.floor((new Date(today) - new Date(d)) / 86400000);
+    const stale = (entries || [])
+      .filter(e => isWxPublished(e.business_date, e.title) && !(webRec[e.business_date]?.outcome === 'PUBLISHED'))
+      .map(e => ({ d: e.business_date, t: e.title }))
+      .filter(x => days(x.d) > 3);
+    stale.forEach(x => risks.push({ level: 'warning', code: 'TODO_BACKLOG_3D', title: '待办积压超过3天', desc: `「${(x.t || '').slice(0, 30)}」（${x.d}）公众号已发表但网站待部署已 ${days(x.d)} 天`, since: x.d, status: '待 OWNER 授权部署', scope: '待办' }));
+  }
   if (!revenue.connected) risks.push({ level: 'info', code: 'REVENUE_NOT_STARTED', title: '盈利业务尚未启动', desc: `当前「${revenue.phase}」：${revenue.quarkPullNew?.pauseReason || revenue.reason}`, since: nowIso, status: '已知阶段', scope: '盈利中心' });
   const riskLevels = ['critical', 'warning', 'info'];
   risks.sort((a, b) => riskLevels.indexOf(a.level) - riskLevels.indexOf(b.level));
