@@ -213,3 +213,27 @@ table.t tbody tr:hover{background:var(--card-hover)}
   .kpi .val{font-size:22px}
   .dd{right:8px;left:8px;width:auto}
 }
+
+/* -- 阶段3.4 移动端适配（600px 以下：底部导航 + 表格卡片化，390px 无横向滚动） -- */
+@media(max-width:600px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .nav{position:fixed;bottom:0;left:0;right:0;height:auto;border-right:none;border-top:1px solid var(--line);z-index:60;box-shadow:0 -4px 16px rgba(0,0,0,.25)}
+  .nav-logo,.nav-collapse,.nav-group-title{display:none}
+  .nav-scroll{display:flex;flex-direction:row;overflow-x:auto;width:100%;padding:4px}
+  .nav-group{display:flex;flex:none;align-items:center}
+  .nav-item{flex:none;flex-direction:column;justify-content:center;padding:7px 11px;gap:3px;font-size:10.5px}
+  .nav-item .lbl{display:block;max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .main{height:auto;min-height:100vh}
+  .work{padding:12px 12px 92px}
+  .topbar{flex-wrap:wrap;height:auto;min-height:var(--topbar-h);padding:8px 12px}
+  .tbl-wrap{overflow:visible}
+  .tbl-wrap table thead{display:none}
+  .tbl-wrap table tbody tr{display:block;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;padding:8px 10px;background:var(--card-2)}
+  .tbl-wrap table tbody td{display:flex;justify-content:space-between;align-items:center;gap:10px;border:none;padding:4px 0;font-size:12px}
+  .tbl-wrap table tbody td>div{max-width:70%}
+  .grid.cols-4,.grid.cols-3,.grid.cols-2{grid-template-columns:1fr!important}
+  .drawer{width:100vw;right:-100vw}
+  .card .ch h3{font-size:15px}
+  .kpi .val{font-size:24px}
+  .kpi .sub{font-size:11px}
+}

@@ -1,0 +1,90 @@
+{
+ "dashboard_kpis": [
+  {
+   "label": "今日 2026-12-05",
+   "value": "数据截至 2026-12-05"
+  },
+  {
+   "label": "数据更新",
+   "value": "43分钟前"
+  },
+  {
+   "label": "系统状态",
+   "value": "运行中"
+  },
+  {
+   "label": "异常通知",
+   "value": "0"
+  },
+  {
+   "label": "公众号粉丝",
+   "value": "15"
+  },
+  {
+   "label": "近30天阅读",
+   "value": "421"
+  },
+  {
+   "label": "网站已发布",
+   "value": "36"
+  },
+  {
+   "label": "内容总数",
+   "value": "40"
+  },
+  {
+   "label": "本期新增",
+   "value": "0"
+  },
+  {
+   "label": "内容交付",
+   "value": "36"
+  },
+  {
+   "label": "待发布草稿",
+   "value": "7"
+  },
+  {
+   "label": "昨日阅读",
+   "value": "12"
+  }
+ ],
+ "real_api": {
+  "followers": 15,
+  "readers30d": 421,
+  "publishedCount": 36,
+  "pendingDrafts": 7,
+  "totalArticles": 40,
+  "publishedArticles": 36
+ },
+ "checks": {
+  "粉丝_15": true,
+  "近30天阅读_421": true,
+  "待发布草稿_7": true,
+  "内容总数_40": true,
+  "内容交付_publishedCount": true,
+  "网站已发布=真实PUBLISHED回执": true,
+  "labels_seen": [
+   "今日 2026-12-05",
+   "数据更新",
+   "系统状态",
+   "异常通知",
+   "公众号粉丝",
+   "近30天阅读",
+   "网站已发布",
+   "内容总数",
+   "本期新增",
+   "内容交付",
+   "待发布草稿",
+   "昨日阅读"
+  ]
+ },
+ "chart_no_fabrication": {
+  "emptyTexts": [
+   "数据不足",
+   "数据不足"
+  ],
+  "hasSvgChart": false,
+  "svgPoints": 0
+ }
+}

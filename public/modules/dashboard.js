@@ -5,54 +5,135 @@
    第一行经营指标 · 第二行趋势 · 第三行待办/进度/状态 · 第四行未来选题/最近发布/异常/同步
    ============================================================ */
 const ModuleDashboard = {
+  // 阶段3.1 首页重构，固定顺序（10 秒识别：数据是否最新 / 有无故障 / 要做什么）：
+  // ① 数据截止&运行状态条 → ② 待我处理（标题+等待天数+跳转） → ③ WorkBuddy今日工作统计
+  // → ④ 4项核心指标带环比 → ⑤ 趋势&排名
   render(work){
     const ov=Data.get("overview")||{}, db=ov.dataBrief||{}, sys=Data.get("systemStatus")||{};
     const stale=Data.dataStale();
     work.innerHTML =
-      head("经营驾驶舱", `真实数据 · 数据状态 ${db.overallStatus||'—'}`,
-        `<button class="btn sm" onclick="location.hash='#designer'">🎨 模板</button>`)
-      // ── 顶部状态条 ──
-      + `<div class="grid cols-4" style="margin-bottom:14px">
-          ${this.kpi("📅",`今日 ${new Date().toISOString().slice(0,10)}`,"数据截至 "+V7.miss(stale.label||db.latestDataDate),"","")}
-          ${this.kpi("⏱","数据更新", V7.timeAgo(ov.latestCheck), V7.miss(ov.dataFreshness),"")}
-          ${this.kpi("⬡","系统状态", Data.sysUp()?"运行中":"异常", "AI 内容运营中心 V7.0 · 数据后端 "+V7.miss(sys.version),"")}
-          ${this.kpi("🔔","系统告警", V7.miss(ov.alertCount), "经营风险另见右下 "+((Data.get("risks")||[]).length)+" 项","")}
-        </div>`
-      + (stale.stale ? V7.stale(`数据已 ${Math.round(stale.hours||0)} 小时未更新（>48h 视为过期），建议触发采集`) : "")
-      // ── 第一行经营指标 ──
-      + `<div class="grid cols-4" style="margin-bottom:14px">
-          ${this.kpi("👤","公众号粉丝", V7.miss(ov.followers), ov.followerTarget!=null?`目标 ${ov.followerTarget}（${V7.miss(ov.followerPct)}%）`:'目标缺失',"")}
-          ${this.kpi("👁","近30天阅读", V7.fmtN(ov.totalReaders30d),"读者（滑动窗口）","")}
-          ${this.kpi("🌐","网站已发布", Data.publishedArticles().length, "篇（outcome=PUBLISHED 记录）","")}
-          ${this.kpi("▤","内容总数", V7.miss(ov.totalArticles), "全部选题","")}
-          ${this.kpi("✎","本期新增", this._newThisWeek(), "本周新增内容（周一至今，articles 真实日期）","")}
-          ${this.kpi("✓","全量已发布", V7.miss(ov.publishedCount), ov.passRate!=null?`网站发布率 ${ov.passRate}%`:'发布率缺失',"")}
-          ${this.kpi("⏳","公众号草稿队列", V7.miss(ov.pendingDrafts), "公众号未发表且网站未发布（与网站待部署分开）","")}
-          ${this.kpi("🌐","网站待部署", Data.pendingArticles!=null?Data.pendingArticles:(Data.get("articles")||[]).filter(a=>a.webStatus!=="PUBLISHED").length, "含公众号已发表文章（仍是待办）","")}
-          ${this.kpi("📈","昨日阅读", V7.miss(ov.yesterdayReads), (ov.yesterdayChange&&ov.yesterdayChange!=="N/A")?("环比 "+ov.yesterdayChange):'环比缺失',"")}
-        </div>`
-      // ── 第二行趋势（统一左旧右新：数据源均为新在前，reverse 后旧→新）──
+      head("经营驾驶舱", `数据截至 ${V7.miss(stale.label||db.latestDataDate)} · 数据状态 ${db.overallStatus||'—'}`, "")
+      // ── ① 数据截止 & 运行状态条 ──
+      + this.statusStrip(ov, db, sys, stale)
+      // ── ② 待我处理 ──
+      + this.actionCard()
+      // ── ③ WorkBuddy 今日工作统计 ──
+      + this.workStatsCard()
+      // ── ④ 4项核心指标带环比 ──
+      + `<div class="grid cols-4" style="margin-bottom:14px">${this.coreKpis(ov)}</div>`
+      // ── ⑤ 趋势 & 排名 ──
       + `<div class="grid cols-3" style="margin-bottom:14px">
           ${this.trendCard("粉丝增长趋势", (Data.get("trend")||[]).slice().reverse(), "total")}
           ${this.trendCard("阅读趋势（本周）", (Data.get("dailyBriefs")||[]).filter(x=>V7.num(x.overview?.yesterdayReads)!=null).slice(0,7).reverse().map(x=>{
-            // dailyBrief(date=D) 的 yesterdayReads 是 D-1 的阅读：横轴按数据所属日期(D-1)标注
             const d=new Date((x.date||"")+"T00:00:00Z"); const prev=new Date(d.getTime()-86400000);
             return {label:isNaN(d.getTime())?"缺失":prev.toISOString().slice(0,10), value:x.overview.yesterdayReads};}), "value")}
           ${this.trendCard("内容发布趋势", (Data.get("publishHistory")||[]).slice(0,8).reverse().map(x=>({label:x.date, value:x.outcome==="PUBLISHED"?1:0})), "value", true)}
         </div>`
-      // ── 第三行：今日待办 / 生产进度 / 渠道状态 ──
+      + this.rankRow()
+      // ── 附：渠道 / 进度 / 选题 / 同步（次屏）──
       + `<div class="grid cols-3" style="margin-bottom:14px">
           ${this.todoCard()}
           ${this.progressCard()}
           ${this.channelCard(ov)}
         </div>`
-      // ── 第四行：未来选题 / 最近发布 / 最近异常 / 数据同步 ──
       + `<div class="grid cols-4">
           ${this.upcomingCard()}
           ${this.recentPublishCard()}
           ${this.recentAnomalyCard()}
           ${this.syncCard(db,sys)}
         </div>`;
+  },
+
+  // ① 数据截止 & WorkBuddy 运行状态条（一条横条，10秒内判定数据是否最新、有无故障）
+  statusStrip(ov, db, sys, stale){
+    const ok=Data.sysUp();
+    const staleBad=stale.stale;
+    const bg=(!ok||staleBad)?'var(--crit)':'var(--ok)';
+    const dot=(c)=>`<span class="dot ${c}"></span>`;
+    return `<div class="card" style="margin-bottom:14px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:12px 16px;border-left:3px solid ${bg}">
+      <div style="font-size:13px">${dot(ok?'ok':'crit')} <b>WorkBuddy ${ok?'运行中':'异常'}</b></div>
+      <div style="font-size:13px">${dot(staleBad?'warn':'ok')} 数据截至 <b>${V7.miss(stale.label||db.latestDataDate)}</b>${staleBad?`（已 ${Math.round(stale.hours||0)}h 未更新）`:''} · 来源 <b>${Data.source==='local'?'实时读取（本地后端）':(Data.source==='packed'?'部署内快照':'快照缓存（raw）')}</b></div>
+      <div style="font-size:13px">${dot(ov.wxLoginState==="LOGGED_IN"?'ok':'crit')} 公众号登录态 <b>${V7.esc(ov.wxLoginLabel||'未知')}</b></div>
+      <div style="font-size:13px">${dot((Data.get('risks')||[]).length?((Data.get('risks')||[]).some(r=>r.level==='critical')?'crit':'warn'):'ok')} 经营风险 ${((Data.get('risks')||[]).length)} 项 · 系统告警 ${V7.miss(ov.alertCount)} 项</div>
+      <div style="margin-left:auto"><button class="btn sm ghost" onclick="location.hash='#monitoring'">系统状态 →</button></div>
+    </div>`;
+  },
+
+  // ② 待我处理：OWNER 必须人工执行的事项（标题+等待天数+跳转链接）
+  actionCard(){
+    const arts=Data.get("articles")||[];
+    const today=new Date().toISOString().slice(0,10);
+    const days=d=>Math.max(0, Math.round((new Date(today)-new Date(d))/86400000));
+    const items=[];
+    // a. 公众号已发表、网站待部署
+    (arts.filter(a=>a.wxStatus==="PUBLISHED"&&a.webStatus!=="PUBLISHED")).forEach(a=>
+      items.push({t:a.title, tag:"公众号已发表 · 网站待部署", lv:"warn", d:days(a.date), go:"#website", id:a.articleId}));
+    // b. 网站已发布、公众号未发表（12-04 U盘：待 OWNER 定补发/专享）
+    (arts.filter(a=>a.wxStatus==="NOT_FOUND")).forEach(a=>
+      items.push({t:a.title, tag:"网站已发布 · 公众号未发表（待定补发/专享）", lv:"crit", d:days(a.date), go:"#wechat", id:a.articleId}));
+    // c. 公众号草稿队列（待 OWNER 发表）
+    (Data.get("drafts")||[]).forEach(d0=>
+      items.push({t:d0.title, tag:"草稿队列 · 待 OWNER 发表", lv:"warn", d:days(d0.date), go:"#wechat", id:d0.articleId}));
+    // d. 今日计划选题（若今天有）
+    const tw=Data.get("thisWeekPlan")||{};
+    if(tw.today) items.push({t:tw.today.title, tag:"今日计划 · "+(tw.today.status||""), lv:"info", d:0, go:"#production", id:null});
+    items.sort((a,b)=>b.d-a.d);
+    const body=items.length?`<div style="display:flex;flex-direction:column;gap:8px">${items.slice(0,8).map(i=>
+      `<div class="dr-row" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer" onclick="location.hash='${i.go}'">
+        <div style="flex:1"><div style="font-weight:600;font-size:13px">${V7.esc(i.t)}</div>
+        <div class="muted" style="font-size:11px;margin-top:2px">${V7.esc(i.tag)}${i.id?` · <span style="font-family:monospace">${V7.esc(i.id)}</span>`:''}</div></div>
+        <div style="text-align:right"><div style="font-weight:800;font-size:16px;color:${i.lv==='crit'?'var(--crit)':(i.lv==='warn'?'var(--warn)':'var(--text-2)')}">${i.d===0?'今天':'等 '+i.d+' 天'}</div></div>
+      </div>`).join('')}</div>`
+      : `<div class="empty" style="padding:16px"><div class="em-ic">✅</div><div class="em-t">无待 OWNER 处理事项</div><div class="muted" style="font-size:11px">草稿队列空 · 无待部署 · 无公众号未发表</div></div>`;
+    return V7.card("待我处理", items.length?`${items.length} 项需 OWNER 人工执行`:"当前无待办", `<button class="btn sm ghost" onclick="location.hash='#wechat'">公众号 →</button>`, body);
+  },
+
+  // ③ WorkBuddy 今日工作统计
+  workStatsCard(){
+    const dul=Data.get("dataUpdateLog")||[];
+    const today=new Date().toISOString().slice(0,10);
+    const tLogs=dul.filter(x=>x.date===today);
+    const okN=tLogs.filter(x=>(x.collect_result||"").includes("成功")).length;
+    const failN=tLogs.length-okN;
+    const wl=(Data.get("workLog")||[]).filter(x=>(x.completeAt||"").slice(0,10)===today || (x.startAt||"").slice(0,10)===today);
+    const last=tLogs[tLogs.length-1]||null;
+    return V7.card("WorkBuddy 今日工作","采集与任务执行（真实记录）", `<button class="btn sm ghost" onclick="location.hash='#automation'">任务记录 →</button>`,
+      `<div style="display:flex;gap:8px;margin-bottom:10px">
+        <div style="flex:1;text-align:center;background:var(--card-2);border:1px solid var(--line);border-radius:10px;padding:10px 4px"><div style="font-size:20px;font-weight:800">${tLogs.length||'0'}</div><div style="font-size:11px;color:var(--text-3)">今日采集批次</div></div>
+        <div style="flex:1;text-align:center;background:var(--card-2);border:1px solid var(--line);border-radius:10px;padding:10px 4px"><div style="font-size:20px;font-weight:800;color:var(--ok)">${okN}</div><div style="font-size:11px;color:var(--text-3)">成功</div></div>
+        <div style="flex:1;text-align:center;background:var(--card-2);border:1px solid var(--line);border-radius:10px;padding:10px 4px"><div style="font-size:20px;font-weight:800;color:${failN?'var(--crit)':'var(--text-2)'}">${failN||'0'}</div><div style="font-size:11px;color:var(--text-3)">失败</div></div>
+        <div style="flex:1;text-align:center;background:var(--card-2);border:1px solid var(--line);border-radius:10px;padding:10px 4px"><div style="font-size:20px;font-weight:800">${wl.length||'0'}</div><div style="font-size:11px;color:var(--text-3)">今日任务</div></div>
+      </div>
+      <div class="dr-row"><span class="k">最近一次执行</span><span class="v">${last&&last.executed_at?V7.timeAgo(last.executed_at)+" · "+V7.fmtTime7(last.executed_at):'今日无记录'}</span></div>
+      <div class="dr-row"><span class="k">最近结果</span><span class="v">${V7.esc(last?V7.miss(last.collect_result):'—')}</span></div>
+      ${tLogs.length?'':'<div class="muted" style="font-size:11px;margin-top:6px">今日（UTC+7）无采集批次，数据为最近一次采集结果</div>'}`);
+  },
+
+  // ④ 4项核心指标带环比（环比数据真实可得才显示，缺失不伪造）
+  coreKpis(ov){
+    const ut=(Data.get("userTrend")||[]).filter(x=>V7.num(x.total)!=null);
+    let fanWoW=null;
+    if(ut.length>=2){ const a=ut[ut.length-1].total, b=ut[ut.length-2].total; fanWoW=a-b; }
+    const wrWoW=ov.wrWoW;
+    const wow=(v,unit)=>v==null||v==="N/A"?'<span class="muted" style="font-size:11px">环比缺失</span>':`<span style="font-size:11px;color:${v>0?'var(--ok)':(v<0?'var(--crit)':'var(--text-3)')}">环比 ${v>0?'+':''}${v}${unit||''}</span>`;
+    return [
+      this.kpi("👤","公众号粉丝", V7.miss(ov.followers), `周读者环比：${wow(wrWoW==null?null:wrWoW)}`),
+      this.kpi("👁","近30天阅读", V7.fmtN(ov.totalReaders30d), `本周阅读 ${V7.miss(ov.wrThisWeek)} vs 上周 ${V7.miss(ov.wrPrevWeek)}`),
+      this.kpi("🌐","网站已发布", Data.publishedArticles().length, ov.passRate!=null?`网站发布率 ${ov.passRate}%（环比待累积）`:'发布率缺失'),
+      this.kpi("▤","内容总数", V7.miss(ov.totalArticles), `粉丝变化：${fanWoW==null?'<span class="muted" style="font-size:11px">环比缺失</span>':`<span style="font-size:11px;color:${fanWoW>0?'var(--ok)':(fanWoW<0?'var(--crit)':'var(--text-3)')}">较上期 ${fanWoW>0?'+':''}${fanWoW}</span>`}`),
+    ].join("");
+  },
+
+  // ⑤ 趋势&排名行（趋势三图在 render 主序列，此处为阅读排名）
+  rankRow(){
+    const top=(Data.get("topArticles")||[]).slice(0,8);
+    const body=top.length?top.map((t,i)=>`<div class="dr-row" style="border-bottom:1px solid var(--line);padding:8px 0">
+      <span style="width:26px;font-weight:800;color:${i<3?'var(--brand)':'var(--text-3)'}">${i+1}</span>
+      <div style="flex:1;font-size:12.5px;font-weight:600">${V7.esc(t.title)}</div>
+      <span class="muted" style="font-size:11px">${V7.esc(t.published||'')}</span>
+      <span style="font-weight:700;margin-left:10px">${V7.num(t.reads)!=null?t.reads+' 阅读':'—'}</span></div>`).join('')
+      : V7.empty("暂无排名","后台 top_articles 快照缺失");
+    return V7.card("阅读排名","后台近30天 top 文章（真实快照）", `<button class="btn sm ghost" onclick="location.hash='#analytics'">分析 →</button>`, body);
   },
 
   kpi(icon,label,val,sub){ return V7.kpi({icon,label,value:val==null?"缺失":val, sub:sub||""}); },

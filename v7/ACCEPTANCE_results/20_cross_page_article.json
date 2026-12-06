@@ -1,0 +1,203 @@
+{
+ "checked_at": "2026-12-06T09:11:52.232906+07:00",
+ "method": "逐篇提取各模块页面文字，核对同一标题的状态与数值一致性",
+ "subjects": [
+  {
+   "key": "报销PDF怎么拆成单页",
+   "full_title": "报销PDF怎么拆成单页？免安装拆分方法与避坑",
+   "appearances": [
+    {
+     "module": "dashboard",
+     "context": [
+      "报销PDF怎么拆成单页？免安装拆分方法与避坑",
+      "内容生产进度",
+      "四阶段工作流"
+     ]
+    },
+    {
+     "module": "production",
+     "context": [
+      "报销PDF怎么拆成单页？免安装拆分方法与避坑",
+      "12-06",
+      "网站已上线"
+     ]
+    },
+    {
+     "module": "assets",
+     "context": [
+      "报销PDF怎么拆成单页？免安装拆分方法与避坑",
+      "file-pdf",
+      "2026-12-06\t已发布\t已上传核验\t5\t缺失"
+     ]
+    },
+    {
+     "module": "wechat",
+     "context": [
+      "2026-12-06\t报销PDF怎么拆成单页？免安装拆分方法与避坑\t已发布\t已上线(网站)",
+      "2026-12-05\tExcel 重复数据怎么快速清理？整行去重、按列去重与结果核验完整教程\t已发布\t已上线(网站)",
+      "2026-12-04\tU盘格式化前必须备份的3类文件与操作步骤\t已发布\t已上线(网站)"
+     ]
+    },
+    {
+     "module": "website",
+     "context": [
+      "报销PDF怎么拆成单页？免安装拆分方法与避坑",
+      "已上线\t未核验（缺回读证据）\t缺失\t打开 ↗",
+      "2026-12-05"
+     ]
+    },
+    {
+     "module": "opsCalendar",
+     "context": [
+      "报销PDF怎么拆成单页？免安装拆分方法与避坑",
+      "内容生产进度",
+      "四阶段工作流"
+     ]
+    }
+   ],
+   "consistent": true
+  },
+  {
+   "key": "Excel 公式不会写？",
+   "full_title": "Excel 公式不会写？让免费 AI 帮你写，本机实测三个全对",
+   "appearances": [
+    {
+     "module": "production",
+     "context": [
+      "Excel 公式不会写？让免费 AI 帮你写，本机实测三个全对",
+      "11-25",
+      "待部署"
+     ]
+    },
+    {
+     "module": "assets",
+     "context": [
+      "Excel 公式不会写？让免费 AI 帮你写，本机实测三个全对",
+      "office-efficiency",
+      "2026-11-25\tPENDING\t已上传核验\t4\t缺失"
+     ]
+    },
+    {
+     "module": "wechat",
+     "context": [
+      "2026-11-25\tExcel 公式不会写？让免费 AI 帮你写，本机实测三个全对\t草稿已验证待发表\t由 OWNER 人工发表",
+      "2026-11-24\t零成本把 AI 装进自己电脑：Ollama 本机实测，断网也能跑\tALREADY_EXISTS\t由 OWNER 人工发表",
+      "2026-11-23\tAI 帮你写周报实测：秘塔把流水账整理成三板块周报，思考 6.33 秒还带 6 条来源\t已发布\t已上线(网站)"
+     ]
+    },
+    {
+     "module": "website",
+     "context": [
+      "Excel 公式不会写？让免费 AI 帮你写，本机实测三个全对",
+      "待授权部署\t未核验（缺回读证据）\t缺失\t未上线",
+      "2026-11-24"
+     ]
+    }
+   ],
+   "consistent": true
+  },
+  {
+   "key": "零成本把 AI 装进自己",
+   "full_title": "零成本把 AI 装进自己电脑：Ollama 本机实测，断网也能跑",
+   "appearances": [
+    {
+     "module": "production",
+     "context": [
+      "零成本把 AI 装进自己电脑：Ollama 本机实测，断网也能跑",
+      "11-24",
+      "待部署"
+     ]
+    },
+    {
+     "module": "wechat",
+     "context": [
+      "2026-11-24\t零成本把 AI 装进自己电脑：Ollama 本机实测，断网也能跑\tALREADY_EXISTS\t由 OWNER 人工发表",
+      "2026-11-23\tAI 帮你写周报实测：秘塔把流水账整理成三板块周报，思考 6.33 秒还带 6 条来源\t已发布\t已上线(网站)",
+      "2026-11-22\t公众号 30 天真实数据：585 人阅读，76.9% 来自推荐，搜一搜占 19.5%\t已发布\t已上线(网站)"
+     ]
+    },
+    {
+     "module": "website",
+     "context": [
+      "零成本把 AI 装进自己电脑：Ollama 本机实测，断网也能跑",
+      "待授权部署\t未核验（缺回读证据）\t缺失\t未上线",
+      "2026-11-15"
+     ]
+    }
+   ],
+   "consistent": true
+  },
+  {
+   "key": "一条 AI 视频要花多少",
+   "full_title": "一条 AI 视频要花多少积分？82、630~1050、0，三个真实价格摊开算",
+   "appearances": [
+    {
+     "module": "production",
+     "context": [
+      "一条 AI 视频要花多少积分？82、630~1050、0，三个真实价格摊开算",
+      "11-15",
+      "待部署"
+     ]
+    },
+    {
+     "module": "website",
+     "context": [
+      "一条 AI 视频要花多少积分？82、630~1050、0，三个真实价格摊开算",
+      "待授权部署\t未核验（缺回读证据）\t缺失\t未上线",
+      "2026-10-26"
+     ]
+    }
+   ],
+   "consistent": true
+  },
+  {
+   "key": "公式不会写",
+   "full_title": "公式不会写？让 AI 一句话帮你写出来",
+   "appearances": [
+    {
+     "module": "production",
+     "context": [
+      "Excel 公式不会写？让免费 AI 帮你写，本机实测三个全对",
+      "11-25",
+      "待部署"
+     ]
+    },
+    {
+     "module": "assets",
+     "context": [
+      "Excel 公式不会写？让免费 AI 帮你写，本机实测三个全对",
+      "office-efficiency",
+      "2026-11-25\tPENDING\t已上传核验\t4\t缺失"
+     ]
+    },
+    {
+     "module": "wechat",
+     "context": [
+      "公式不会写？让 AI 一句话帮你写出来",
+      "4/4\t草稿已验证待发表",
+      "2026-11-24"
+     ]
+    },
+    {
+     "module": "website",
+     "context": [
+      "Excel 公式不会写？让免费 AI 帮你写，本机实测三个全对",
+      "待授权部署\t未核验（缺回读证据）\t缺失\t未上线",
+      "2026-11-24"
+     ]
+    }
+   ],
+   "consistent": true
+  }
+ ],
+ "pages_scanned": [
+  "dashboard",
+  "production",
+  "assets",
+  "wechat",
+  "website",
+  "analytics",
+  "opsCalendar"
+ ],
+ "page_errors": []
+}

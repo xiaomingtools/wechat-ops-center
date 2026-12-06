@@ -8,7 +8,7 @@ const ModuleWechat = {
     const ov=Data.get("overview")||{}, as=Data.get("authSupervision")||{}, wxSync=Data.get("wxSync")||{};
     const news=Data.get("drafts")||[], ph=Data.get("publishHistory")||[], arts=Data.get("articles")||[];
     work.innerHTML=head("公众号运营中心","公众号状态与网站状态分开判定 · 草稿队列 · 发表记录 · 授权状态",
-      `<button class="btn sm" id="wxRefresh">⟳ 刷新数据</button>`);
+      `<span class="badge ${Data.source==='local'?'ok':'info'}" style="margin-right:8px">${Data.source==='local'?'实时读取':'快照 '+V7.fmtTime7(Data.lastFetch)}</span><button class="btn sm" id="wxRefresh">⟳ 刷新数据</button>`);
     work.querySelector("#wxRefresh").onclick=()=>Data.fresh(true).then(()=>{this.render(document.getElementById("work"));V7.toast("数据已刷新","ok");});
     // 1 概况（方案A：公众号状态以 wx_publish_state 只读采集为准；采集失效显示未核验+上次核验时间）
     const verified=news.filter(d=>this._hasReadback(d)).length;
@@ -18,10 +18,10 @@ const ModuleWechat = {
       ${V7.kpi({icon:"👤",label:"粉丝",value:V7.miss(ov.followers),sub:ov.followerTarget!=null?`目标 ${ov.followerTarget}（${ov.followerPct??'缺失'}%）`:'目标缺失'})}
       ${V7.kpi({icon:"👁",label:"近30天阅读",value:V7.fmtN(ov.totalReaders30d),sub:"滑动窗口"})}
       ${V7.kpi({icon:"📥",label:"公众号草稿队列",value:news.length,sub:news.length?`${verified} 篇有回读图`:"队列空 · 以只读采集为准"})}
-      ${V7.kpi({icon:"⏱",label:"登录态",value:V7.miss(wxSync.loginState||as.wechatBackendAuth||ov.wxLoginState),deltaText:as.lastAuthCheckAt?V7.timeAgo(as.lastAuthCheckAt):"","deltaText2":""})}
+      ${V7.kpi({icon:"⏱",label:"登录态",value:V7.cnState(wxSync.loginState||as.wechatBackendAuth||ov.wxLoginState),deltaText:as.lastAuthCheckAt?V7.timeAgo(as.lastAuthCheckAt):"","deltaText2":""})}
     </div>`;
     // 采集同步状态条（方案A：登录失效/采集失败 → 未核验 + 上次核验时间，不沿用旧状态）
-    work.innerHTML+=`<div class="datastale" style="margin-bottom:14px">发表状态同步（只读采集）：登录态 ${V7.esc(V7.miss(wxSync.loginState))} · 采集记录 ${V7.miss(wxSync.collectedCount)} 条 · 核对文章 ${V7.miss(wxSync.checkedArticles)} 篇${lastV?` · 上次核验 ${V7.esc(lastV)}`:" · 尚未成功核验"}${wxSync.stopped?` · ⚠ ${V7.esc(wxSync.stopped)}（需 OWNER 扫码后重新采集）`:""}。公众号已发表 ≠ 网站已发布，两路独立判定。</div>`;
+    work.innerHTML+=`<div class="datastale" style="margin-bottom:14px">发表状态同步（只读采集）：登录态 ${V7.esc(V7.cnState(wxSync.loginState))} · 采集记录 ${V7.miss(wxSync.collectedCount)} 条 · 核对文章 ${V7.miss(wxSync.checkedArticles)} 篇${lastV?` · 上次核验 ${V7.esc(lastV)}`:" · 尚未成功核验"}${wxSync.stopped?` · ⚠ ${V7.esc(wxSync.stopped)}（需 OWNER 扫码后重新采集）`:""}。公众号已发表 ≠ 网站已发布，两路独立判定。</div>`;
     // 2 公众号已发表 · 网站待部署（仍是待办，不能因公众号已发移出）
     const dpc = wxPubWebPending.length ? V7.table(
       [{key:"articleId",label:"文章ID"},{key:"date",label:"日期"},{key:"title",label:"标题",render:a=>`<div style="max-width:240px;font-weight:600">${V7.esc(a.title||'缺失')}</div>`},
@@ -52,7 +52,7 @@ const ModuleWechat = {
     </div>`;
     // 8 授权状态
     work.innerHTML+=`<div class="card"><div class="ch"><h3>授权与采集状态</h3><span class="sub">微信 API / 浏览器采集（只读，不改机制）</span></div>
-      ${[["公众号后台授权",as.wechatBackendAuth||"—"],["浏览器采集状态",as.browserCollectState||"—"],["最近授权检查",as.lastAuthCheckAt||"—"],["最近成功采集",as.lastSuccessCollectAt||"—"]]
+      ${[["公众号后台授权",V7.cnState(as.wechatBackendAuth)],["浏览器采集状态",V7.cnState(as.browserCollectState)],["最近授权检查",as.lastAuthCheckAt?V7.fmtTime7(as.lastAuthCheckAt):"—"],["最近成功采集",as.lastSuccessCollectAt?V7.fmtTime7(as.lastSuccessCollectAt):"—"]]
         .map(r=>`<div class="dr-row"><span class="k">${r[0]}</span><span>${V7.statusBadge(this._authLevel(r[1]))} ${V7.esc(r[1])}</span></div>`).join('')}
       ${(as.browserCollectReason)?`<div class="datastale">${V7.esc(as.browserCollectReason)}（如需恢复登录，由 OWNER 在「系统监控」触发扫码，本模块只读）</div>`:''}
     </div>`;

@@ -1,0 +1,88 @@
+{
+ "checked_at": "2026-12-06T13:07:22.089593+07:00",
+ "total": 41,
+ "consistent": 41,
+ "inconsistent": [],
+ "pending_sync": [
+  {
+   "articleId": "art-2026-11-25-01",
+   "date": "2026-11-25",
+   "title": "Excel 公式不会写？让免费 AI 帮你写，本机实测三个全对",
+   "wx_true": "PUBLISHED",
+   "web_true": "PENDING",
+   "pages_shown": [
+    "assets",
+    "planning",
+    "production",
+    "website",
+    "wechat"
+   ],
+   "wx_published_at": "11月26日",
+   "why": "公众号已发表、网站待部署——仍属待办（等 OWNER 授权部署）"
+  },
+  {
+   "articleId": "art-2026-11-24-01",
+   "date": "2026-11-24",
+   "title": "零成本把 AI 装进自己电脑：Ollama 本机实测，断网也能跑",
+   "wx_true": "PUBLISHED",
+   "web_true": "PENDING",
+   "pages_shown": [
+    "planning",
+    "production",
+    "website",
+    "wechat"
+   ],
+   "wx_published_at": "11月24日",
+   "why": "公众号已发表、网站待部署——仍属待办（等 OWNER 授权部署）"
+  },
+  {
+   "articleId": "art-2026-11-15-01",
+   "date": "2026-11-15",
+   "title": "一条 AI 视频要花多少积分？82、630~1050、0，三个真实价格摊",
+   "wx_true": "PUBLISHED",
+   "web_true": "PENDING",
+   "pages_shown": [
+    "production",
+    "website",
+    "wechat"
+   ],
+   "wx_published_at": "11月15日",
+   "why": "公众号已发表、网站待部署——仍属待办（等 OWNER 授权部署）"
+  },
+  {
+   "articleId": "art-2026-10-26-01",
+   "date": "2026-10-26",
+   "title": "Gemini Notebook（原NotebookLM）资料问答教程：用",
+   "wx_true": "PUBLISHED",
+   "web_true": "PENDING",
+   "pages_shown": [
+    "production",
+    "website",
+    "wechat"
+   ],
+   "wx_published_at": "10月26日",
+   "why": "公众号已发表、网站待部署——仍属待办（等 OWNER 授权部署）"
+  }
+ ],
+ "not_on_any_page": [],
+ "wx_not_published": [
+  {
+   "articleId": "art-2026-12-04-01",
+   "date": "2026-12-04",
+   "title": "U盘格式化前必须备份的3类文件与操作步骤",
+   "wx_true": "NOT_FOUND",
+   "web_true": "PUBLISHED",
+   "pages_shown": [
+    "assets",
+    "dashboard",
+    "planning",
+    "production",
+    "website",
+    "wechat"
+   ],
+   "wx_published_at": null,
+   "why": "网站已发布但公众号未发表——看板显示[公众号未发表]；待 OWNER 定：补发公众号/标记网站专享/其他"
+  }
+ ],
+ "note": "三态：公众号真实状态(只读采集) × 网站状态(回执) × 页面显示；一致=三者不矛盾"
+}

@@ -125,8 +125,16 @@ with sync_playwright() as p:
         "truth": truth["webPublished"], "pass": dash.get("网站已发布") == str(truth["webPublished"]) and web_k.get("网站已发布") == str(truth["webPublished"])}
     R["B2_内容总数一致"] = {"dashboard": dash.get("内容总数"), "website": web_k.get("内容总数"), "truth": truth["total"],
         "pass": dash.get("内容总数") == str(truth["total"]) and web_k.get("内容总数") == str(truth["total"])}
-    R["B3_网站待部署一致"] = {"dashboard": dash.get("网站待部署"), "website": web_k.get("待部署"),
-        "truth": truth["webPending"], "pass": dash.get("网站待部署") == str(truth["webPending"]) and web_k.get("待部署") == str(truth["webPending"])}
+    # 阶段3.1 首页重构后："网站待部署"计数在"待我处理"卡（公众号已发表·网站待部署条目数）
+    go("dashboard")
+    act_cnt = pg.evaluate("""() => {
+      const cards=[...document.querySelectorAll('#work .card')];
+      const c=cards.find(x=>x.querySelector('.ch h3')?.textContent?.includes('待我处理'));
+      if(!c) return -1;
+      return [...c.querySelectorAll('.dr-row')].filter(r=>r.innerText.includes('网站待部署')).length;
+    }""")
+    R["B3_网站待部署一致"] = {"dashboard_待我处理条目": act_cnt, "website": web_k.get("待部署"),
+        "truth": truth["webPending"], "pass": act_cnt == truth["webPending"] and web_k.get("待部署") == str(truth["webPending"])}
     assets_total = pg.evaluate("() => (Data.get('articles')||[]).length")
     R["B4_资产库同源"] = {"assets_api_total": assets_total, "truth": truth["total"], "pass": assets_total == truth["total"]}
 

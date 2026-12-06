@@ -1,0 +1,310 @@
+{
+ "checks": {
+  "api": {
+   "/api/health": {
+    "ok": true,
+    "type": "dict",
+    "keys": [
+     "ok",
+     "at",
+     "port"
+    ]
+   },
+   "/api/app": {
+    "ok": true,
+    "type": "dict",
+    "keys": [
+     "generated_at",
+     "account",
+     "overview",
+     "thisWeekPlan",
+     "trend",
+     "trendSource"
+    ]
+   },
+   "/api/data": {
+    "ok": true,
+    "type": "dict",
+    "keys": [
+     "generated_at",
+     "account",
+     "overview",
+     "thisWeekPlan",
+     "trend",
+     "trendSource"
+    ]
+   },
+   "/api/overview": {
+    "ok": true,
+    "type": "dict",
+    "keys": [
+     "overview",
+     "trend",
+     "userTrend"
+    ]
+   },
+   "/api/articles": {
+    "ok": true,
+    "type": "dict",
+    "keys": [
+     "articles",
+     "categories",
+     "topArticles"
+    ]
+   },
+   "/api/topics": {
+    "ok": true,
+    "type": "dict",
+    "keys": [
+     "topics"
+    ]
+   },
+   "/api/drafts": {
+    "ok": true,
+    "type": "dict",
+    "keys": [
+     "drafts",
+     "kanban",
+     "assets"
+    ]
+   },
+   "/api/publish-history": {
+    "ok": true,
+    "type": "dict",
+    "keys": [
+     "history",
+     "categories"
+    ]
+   },
+   "/api/alerts": {
+    "ok": true,
+    "type": "dict",
+    "keys": [
+     "alerts"
+    ]
+   },
+   "/api/archive": {
+    "ok": true,
+    "type": "dict",
+    "keys": [
+     "archives"
+    ]
+   },
+   "/api/system": {
+    "ok": true,
+    "type": "dict",
+    "keys": [
+     "systemStatus",
+     "dataStates"
+    ]
+   },
+   "/api/auth-supervision": {
+    "ok": true,
+    "type": "dict",
+    "keys": [
+     "authSupervision"
+    ]
+   },
+   "/api/content-plans": {
+    "ok": true,
+    "type": "dict",
+    "keys": [
+     "contentPlans",
+     "latest"
+    ]
+   },
+   "/api/daily-briefs": {
+    "ok": true,
+    "type": "dict",
+    "keys": [
+     "dailyBriefs",
+     "latest"
+    ]
+   },
+   "/api/resolutions": {
+    "ok": true,
+    "type": "dict",
+    "keys": [
+     "weeklyResolutions",
+     "latest"
+    ]
+   },
+   "/api/update-log": {
+    "ok": true,
+    "type": "dict",
+    "keys": [
+     "dataUpdateLog"
+    ]
+   }
+  },
+  "truth": {
+   "followers": 15,
+   "published": 37,
+   "pending": 7,
+   "articles": 41,
+   "drafts_len": 7,
+   "pubhist_len": 20,
+   "wx_login": "LOGGED_IN"
+  },
+  "data_source": "local",
+  "dashboard_display": {
+   "followers": "d",
+   "readers": "d",
+   "published": "d"
+  },
+  "wechat": {
+   "hasDraftCard": true,
+   "hasReadback": true,
+   "hasPublish": true,
+   "hasAuth": true,
+   "draftCountMatch": true
+  },
+  "website": {
+   "textLen": 3098,
+   "articles": 41,
+   "hasTable": true
+  },
+  "settings": {
+   "hasVersion": true,
+   "hasNoPreview": false,
+   "hasAuth": true,
+   "source": "local"
+  }
+ },
+ "modules": {
+  "经营驾驶舱": {
+   "route": "dashboard",
+   "title": "经营驾驶舱",
+   "textLen": 2077,
+   "cards": 22,
+   "empties": [
+    "数据不足",
+    "数据不足",
+    "暂无未来选题"
+   ],
+   "rendered": true
+  },
+  "内容生产中心": {
+   "route": "production",
+   "title": "内容生产中心",
+   "textLen": 1188,
+   "cards": 16,
+   "empties": [
+    "暂无",
+    "暂无"
+   ],
+   "rendered": true
+  },
+  "选题策划中心": {
+   "route": "planning",
+   "title": "选题策划中心",
+   "textLen": 1044,
+   "cards": 2,
+   "empties": [
+    "暂无未来选题"
+   ],
+   "rendered": true
+  },
+  "内容资产库": {
+   "route": "assets",
+   "title": "内容资产库",
+   "textLen": 1122,
+   "cards": 0,
+   "empties": [],
+   "rendered": true
+  },
+  "公众号运营": {
+   "route": "wechat",
+   "title": "公众号运营中心",
+   "textLen": 2758,
+   "cards": 10,
+   "empties": [],
+   "rendered": true
+  },
+  "网站运营": {
+   "route": "website",
+   "title": "网站运营中心",
+   "textLen": 3098,
+   "cards": 7,
+   "empties": [],
+   "rendered": true
+  },
+  "数据分析": {
+   "route": "analytics",
+   "title": "数据分析中心",
+   "textLen": 1280,
+   "cards": 7,
+   "empties": [
+    "数据不足",
+    "数据不足"
+   ],
+   "rendered": true
+  },
+  "系统监控": {
+   "route": "monitoring",
+   "title": "系统监控中心",
+   "textLen": 984,
+   "cards": 12,
+   "empties": [],
+   "rendered": true
+  },
+  "自动化任务": {
+   "route": "automation",
+   "title": "自动化任务中心",
+   "textLen": 3143,
+   "cards": 4,
+   "empties": [],
+   "rendered": true
+  },
+  "系统设置": {
+   "route": "settings",
+   "title": "系统设置中心",
+   "textLen": 589,
+   "cards": 5,
+   "empties": [],
+   "rendered": true
+  },
+  "模板设计中心": {
+   "route": "designer",
+   "title": "模板设计中心",
+   "textLen": 1403,
+   "cards": 11,
+   "empties": [],
+   "rendered": true
+  }
+ },
+ "template": {
+  "before": {
+   "theme": "dark-tech",
+   "bg": "rgb(13, 20, 36)",
+   "current": "dark-tech"
+  },
+  "changed": {
+   "ok": false,
+   "reason": "no color input"
+  },
+  "saved": "custom-1796484881717",
+  "after_reload": {
+   "theme": "dark-tech",
+   "bg": "rgb(13, 20, 36)",
+   "current": "custom-1796484881717"
+  },
+  "switched": {
+   "theme": "light",
+   "current": "light",
+   "bg": "rgb(244, 247, 252)"
+  },
+  "after_switch_reload": {
+   "theme": "light",
+   "current": "light"
+  },
+  "save_persist_ok": true,
+  "switch_persist_ok": true
+ },
+ "page_errors": [],
+ "verdict": {
+  "issues": [],
+  "issue_count": 0,
+  "passed": true
+ }
+}

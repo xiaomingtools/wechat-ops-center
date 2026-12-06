@@ -1,0 +1,41 @@
+{
+ "checked_at": "2026-12-06T09:31:17.111408+07:00",
+ "total": 41,
+ "mismatches": [
+  {
+   "title": "Excel 公式不会写？让免费 AI 帮你写，本机实测三个全对",
+   "date": "2026-11-25",
+   "webStatus": "PENDING",
+   "issues": [
+    "真实PENDING但出现在website页，需人工确认是否被标已上线"
+   ]
+  },
+  {
+   "title": "零成本把 AI 装进自己电脑：Ollama 本机实测，断网也能跑",
+   "date": "2026-11-24",
+   "webStatus": "PENDING",
+   "issues": [
+    "真实PENDING但出现在website页，需人工确认是否被标已上线"
+   ]
+  },
+  {
+   "title": "一条 AI 视频要花多少积分？82、630~1050、0，三个真实价格摊开算",
+   "date": "2026-11-15",
+   "webStatus": "PENDING",
+   "issues": [
+    "真实PENDING但出现在website页，需人工确认是否被标已上线"
+   ]
+  },
+  {
+   "title": "Gemini Notebook（原NotebookLM）资料问答教程：用三份材料建立可核对的FAQ",
+   "date": "2026-10-26",
+   "webStatus": "PENDING",
+   "issues": [
+    "真实PENDING但出现在website页，需人工确认是否被标已上线"
+   ]
+  }
+ ],
+ "matched": 37,
+ "not_shown": [],
+ "note": "完整标题规范化匹配"
+}

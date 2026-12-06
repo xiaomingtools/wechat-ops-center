@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI 内容运营中心 · V7.0</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+</head>
+<body data-theme="dark-tech">
+<div class="app" id="app">
+  <!-- ── 左侧导航 ── -->
+  <nav class="nav" id="nav">
+    <div class="nav-logo"><div class="mark">V7</div><div class="t">AI 内容运营中心<small>OPERATIONS CENTER V7</small></div></div>
+    <div class="nav-scroll" id="navScroll"><!-- JS 注入分组导航 --></div>
+    <div class="nav-foot"><div class="nav-collapse" id="navCollapse"><span>⬌ 折叠导航</span></div></div>
+  </nav>
+
+  <!-- ── 主区 ── -->
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb" id="crumb">运营中心 · <b>经营驾驶舱</b></div>
+      <div class="search"><span>🔍</span><input id="globalSearch" placeholder="搜索内容 / 选题 / 文章…（回车搜索）"></div>
+      <div class="tb-right">
+        <div class="sys-pill" id="sysPill"><span class="dot ok">●</span> 加载中</div>
+        <button class="icon-btn" id="alertBtn" title="异常通知">🔔<span class="bdg" id="alertBdg" style="display:none">0</span></button>
+        <button class="icon-btn" id="themeBtn" title="切换主题模板">🎨</button>
+        <div class="avatar" title="OWNER">O</div>
+      </div>
+    </header>
+    <!-- 通知/异常下拉 -->
+    <div class="dd" id="alertDd"><div class="dh"><span>异常与通知</span><button class="btn sm ghost" id="ddClose">关闭</button></div><div id="ddBody" style="max-height:60vh;overflow:auto"></div></div>
+    <div class="work" id="work"><!-- 模块渲染区 --></div>
+  </div>
+</div>
+
+<!-- 抽屉 / 弹窗 / Toast 容器 -->
+<div class="drawer-mask" id="dwMask"></div>
+<div class="drawer" id="drawer"></div>
+<div class="modal-mask" id="modalMask"></div>
+
+<script src="components.js"></script>
+<script src="template-storage.js"></script>
+<script src="data-loader.js"></script>
+<script src="modules/dashboard.js"></script>
+<script src="modules/production.js"></script>
+<script src="modules/planning.js"></script>
+<script src="modules/assets.js"></script>
+<script src="modules/wechat.js"></script>
+<script src="modules/website.js"></script>
+<script src="modules/analytics.js"></script>
+<script src="modules/monitoring.js"></script>
+<script src="modules/automation.js"></script>
+<script src="modules/settings.js"></script>
+<script src="modules/template-designer.js"></script>
+<script src="shell.js"></script>
+</body>
+</html>

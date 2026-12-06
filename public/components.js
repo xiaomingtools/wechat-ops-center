@@ -43,10 +43,20 @@ const V7 = {
     '状态待同步':['warn','状态待同步'],'已验证待发表':['warn','状态待同步'],'UPLOADED_VERIFIED':['warn','已上传核验'],
     'IN_DRAFTBOX':['info','在草稿箱'],'UNVERIFIED':['muted','未核验'],
     'NOT_FOUND':['crit','公众号未发表'],
+    'PENDING':['muted','待处理'],'VERIFIED':['info','已核验'],'LOGGED_IN':['ok','已登录'],'EXPIRED':['crit','已失效'],
     '未核验':['crit','未核验（缺回读证据）'],'缺失':['muted','缺失'],
     '待部署':['warn','待授权部署'],'待授权部署':['warn','待授权部署'],'pending':['muted','待处理'],'进行中':['info','进行中'],
     '待发布':['info','待发布'],'writing':['info','制作中'],'done':['ok','已交付'],'blocked':['crit','被拦截']};
     const t=m[s]||['muted',s||'缺失']; return V7.badge(t[0],t[1]); },
+
+  // 阶段3.3：技术登录态编码 → 中文（原始编码保留在详情/记录中）
+  cnState(v){
+    const s=String(v||'').toUpperCase();
+    if(s.includes('LOGGED_IN')) return '已登录';
+    if(s.includes('EXPIRED')) return '已失效';
+    if(s==='OK') return '正常';
+    return v||'—';
+  },
 
   // 统一文章详情（阶段1：唯一数据源逐条核对入口，5个页面共用同一渲染口径）
   // 数据只来自 /api/app 的 articles（articleId/webStatus/wxStatus/wxPublishedAt）与 wxSync.lastVerifiedAt

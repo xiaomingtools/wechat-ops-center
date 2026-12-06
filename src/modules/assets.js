@@ -10,7 +10,7 @@ const ModuleAssets = {
       `<button class="btn sm" onclick="ModuleAssets.reset();ModuleAssets.render(document.getElementById('work'))">重置筛选</button>`);
     // 口径说明（评审 Q3）：资产库 draftStatus=UPLOADED_VERIFIED 是历史上传核验记录（38篇），
     // 与「公众号运营」7篇待发表草稿是两个不同列表：多数已上传核验文章已在网站发布，不在待发表队列。
-    work.innerHTML+=`<div class="datastale" style="margin-bottom:12px">口径：本库「公众号 UPLOADED_VERIFIED」表示文章档案里留有历史上传核验记录。「公众号运营」页的 ${(Data.get("drafts")||[]).length} 篇为后端草稿队列，经后台只读核对（2026-12-05）其公众号均<strong>已发表</strong>，显示为「状态待同步」（后端发表状态未回写，回写方案待确认），非当前待办。两列表来源不同，数量不一致不代表数据矛盾。</div>`;
+    work.innerHTML+=`<div class="datastale" style="margin-bottom:12px">口径：本库「草稿(历史核验)」表示文章档案里留有历史上传核验记录。「公众号运营」页的 ${(Data.get("drafts")||[]).length} 篇为后端草稿队列，经后台只读核对（2026-12-05）其公众号均<strong>已发表</strong>，显示为「状态待同步」（后端发表状态未回写，回写方案待确认），非当前待办。两列表来源不同，数量不一致不代表数据矛盾。</div>`;
     const cats=this.cats();
     work.innerHTML+=`<div class="toolbar">
       <div class="fld" style="min-width:240px"><span>🔍</span><input id="asQ" placeholder="搜索标题 / 关键词…" value="${V7.esc(this.q)}"></div>

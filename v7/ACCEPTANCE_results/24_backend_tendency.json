@@ -1,0 +1,50 @@
+{
+ "checked_at": "2026-12-06T09:27:59.208513+07:00",
+ "error": null,
+ "urls": [
+  "https://res.wx.qq.com/mpres/zh_CN/htmledition/pages/pages/default~city/statistic_amount/statistic_amount~city/statistic_quality/statistic_quality~dataviewmark~default.69246359.css",
+  "https://res.wx.qq.com/mpres/zh_CN/htmledition/pages/pages/default~statistics/activity_age/activity_age~statistics/activity_city/activity_city~statistics/activ~default.69246359.css",
+  "https://res.wx.qq.com/mpres/zh_CN/htmledition/pages/statistics/mass_all/mass_all.69246359.css",
+  "https://res.wx.qq.com/mpres/zh_CN/htmledition/pages/vendors~city/statistic_amount/statistic_amount~city/statistic_quality/statistic_quality~dataviewmark~vendors.ef46362d.js",
+  "https://res.wx.qq.com/mpres/zh_CN/htmledition/pages/default~statistics/activity_age/activity_age~statistics/activity_city/activity_city~statistics/activ~default.8881483a.js",
+  "https://res.wx.qq.com/mpres/zh_CN/htmledition/pages/default~city/statistic_amount/statistic_amount~city/statistic_quality/statistic_quality~dataviewmark~default.2fa44601.js",
+  "https://res.wx.qq.com/mpres/zh_CN/htmledition/pages/default~statistics/mass_all/mass_all~statistics/mass_article/mass_article~statistics/mass_detail_new~default.e69bae2a.js",
+  "https://res.wx.qq.com/mpres/zh_CN/htmledition/pages/statistics/mass_all/mass_all.1239cbda.js",
+  "https://mp.weixin.qq.com/misc/appmsganalysis?begin_timestamp=1793932086&end_timestamp=1796437686&action=get_article_stat_tendency_and_source&fingerprint=3de7a49371d8092d4ea0bbdb3a556275&token=924397043&lang=zh_CN&f=json&ajax=1",
+  "https://mp.weixin.qq.com/misc/appmsganalysis?action=get_article_list&begin_timestamp=1793932086&end_timestamp=1796437686&article_source=9999&offset=0&count=10&fingerprint=3de7a49371d8092d4ea0bbdb3a556275&token=924397043&lang=zh_CN&f=json&ajax=1"
+ ],
+ "fetched": [
+  {
+   "u": "https://res.wx.qq.com/mpres/zh_CN/htmledition/pages/pages/default~city/statistic_amount/statistic_amount~city/statistic_quality/statistic_qu",
+   "err": "TypeError: Failed to fetch"
+  },
+  {
+   "u": "https://res.wx.qq.com/mpres/zh_CN/htmledition/pages/pages/default~statistics/activity_age/activity_age~statistics/activity_city/activity_cit",
+   "err": "TypeError: Failed to fetch"
+  },
+  {
+   "u": "https://res.wx.qq.com/mpres/zh_CN/htmledition/pages/statistics/mass_all/mass_all.69246359.css",
+   "err": "TypeError: Failed to fetch"
+  },
+  {
+   "u": "https://res.wx.qq.com/mpres/zh_CN/htmledition/pages/vendors~city/statistic_amount/statistic_amount~city/statistic_quality/statistic_quality~",
+   "err": "TypeError: Failed to fetch"
+  },
+  {
+   "u": "https://res.wx.qq.com/mpres/zh_CN/htmledition/pages/default~statistics/activity_age/activity_age~statistics/activity_city/activity_city~stat",
+   "err": "TypeError: Failed to fetch"
+  },
+  {
+   "u": "https://res.wx.qq.com/mpres/zh_CN/htmledition/pages/default~city/statistic_amount/statistic_amount~city/statistic_quality/statistic_quality~",
+   "err": "TypeError: Failed to fetch"
+  },
+  {
+   "u": "https://res.wx.qq.com/mpres/zh_CN/htmledition/pages/default~statistics/mass_all/mass_all~statistics/mass_article/mass_article~statistics/mas",
+   "err": "TypeError: Failed to fetch"
+  },
+  {
+   "u": "https://res.wx.qq.com/mpres/zh_CN/htmledition/pages/statistics/mass_all/mass_all.1239cbda.js",
+   "err": "TypeError: Failed to fetch"
+  }
+ ]
+}

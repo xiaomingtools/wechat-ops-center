@@ -1,0 +1,48 @@
+{
+ "generated_at": "2026-12-05T22:34:03.287917",
+ "method": "只读 HTTP 探测 + git ls-files + 前端凭据关键词扫描",
+ "http": {
+  "线上页面匿名可达": {
+   "url": "https://wechat-ops-center.vercel.app/",
+   "status": 200,
+   "reachable": true
+  },
+  "线上业务快照data": {
+   "url": "https://wechat-ops-center.vercel.app/data/appdata.json",
+   "status": 404,
+   "reachable": true
+  },
+  "线上api_app": {
+   "url": "https://wechat-ops-center.vercel.app/api/app",
+   "status": 404,
+   "reachable": true
+  },
+  "线上api_data": {
+   "url": "https://wechat-ops-center.vercel.app/api/data",
+   "status": 404,
+   "reachable": true
+  },
+  "raw_appdata匿名可达": {
+   "url": "https://raw.githubusercontent.com/xiaomingtools/wechat-ops-center/main/data/appdata.json",
+   "status": 200,
+   "reachable": true
+  }
+ },
+ "git_remote": "origin\thttps://github.com/xiaomingtools/wechat-ops-center.git (fetch)\norigin\thttps://github.com/xiaomingtools/wechat-ops-center.git (push)",
+ "git_tracked_sensitive_files": [],
+ "git_frontend_credential_hits": [],
+  "conclusion": {
+    "总体结论": "有暴露（业务数据匿名可读 + 公开仓库；非凭据泄露）",
+    "线上页面匿名200": true,
+    "业务快照不暴露": false,
+    "业务API不暴露": true,
+    "仓库public": true,
+    "raw快照匿名可读": true,
+    "无敏感文件入库": true,
+    "前端无硬编码凭据": true,
+    "git历史无真实凭据": true,
+    "快照含经营数据": true,
+    "快照含真实凭据值": false,
+    "note": "raw appdata.json 匿名200，含44键经营数据（账号/发布/收入阶段/风险/授权历史）；token/session 均为状态描述非凭据。用户要求前不改仓库设置。"
+  }
+}

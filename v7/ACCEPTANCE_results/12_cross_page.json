@@ -18,22 +18,6 @@
    "title": "经营驾驶舱",
    "kpis": [
     {
-     "lab": "今日 2026-12-06",
-     "val": "数据截至 2026-12-06"
-    },
-    {
-     "lab": "数据更新",
-     "val": "5小时前"
-    },
-    {
-     "lab": "系统状态",
-     "val": "运行中"
-    },
-    {
-     "lab": "系统告警",
-     "val": "0"
-    },
-    {
      "lab": "公众号粉丝",
      "val": "16"
     },
@@ -48,39 +32,19 @@
     {
      "lab": "内容总数",
      "val": "41"
-    },
-    {
-     "lab": "本期新增",
-     "val": "7"
-    },
-    {
-     "lab": "全量已发布",
-     "val": "37"
-    },
-    {
-     "lab": "公众号草稿队列",
-     "val": "0"
-    },
-    {
-     "lab": "网站待部署",
-     "val": "4"
-    },
-    {
-     "lab": "昨日阅读",
-     "val": "12"
     }
    ],
-   "textLen": 2265,
+   "textLen": 3175,
    "hasUnverified": false,
    "hasNoReceiptNote": false,
-   "hasOutcomeNote": true,
+   "hasOutcomeNote": false,
    "hasRiskNote": true,
    "hasCollectLabel": true
   },
   "production": {
    "title": "内容生产中心",
    "kpis": [],
-   "textLen": 1188,
+   "textLen": 1179,
    "hasUnverified": false,
    "hasNoReceiptNote": false,
    "hasOutcomeNote": false,
@@ -100,7 +64,7 @@
   "assets": {
    "title": "内容资产库",
    "kpis": [],
-   "textLen": 1209,
+   "textLen": 1192,
    "hasUnverified": false,
    "hasNoReceiptNote": false,
    "hasOutcomeNote": false,
@@ -124,10 +88,10 @@
     },
     {
      "lab": "登录态",
-     "val": "LOGGED_IN"
+     "val": "已登录"
     }
    ],
-   "textLen": 2591,
+   "textLen": 2568,
    "hasUnverified": false,
    "hasNoReceiptNote": false,
    "hasOutcomeNote": false,
@@ -154,7 +118,7 @@
      "val": "90%"
     }
    ],
-   "textLen": 3824,
+   "textLen": 3790,
    "hasUnverified": true,
    "hasNoReceiptNote": true,
    "hasOutcomeNote": true,
@@ -176,11 +140,11 @@
    "kpis": [
     {
      "lab": "微信 API Token",
-     "val": "LOGGED_IN"
+     "val": "已登录"
     },
     {
      "lab": "浏览器采集登录态",
-     "val": "LOGGED_IN"
+     "val": "已登录"
     },
     {
      "lab": "授权有效性",
@@ -196,7 +160,7 @@
     },
     {
      "lab": "最近健康检查",
-     "val": "2026-12-06T07:09:22.534Z"
+     "val": "2026-12-06T07:17:29.589Z"
     },
     {
      "lab": "最近快照",
@@ -207,7 +171,7 @@
      "val": "2026-11-29.json"
     }
    ],
-   "textLen": 975,
+   "textLen": 964,
    "hasUnverified": false,
    "hasNoReceiptNote": false,
    "hasOutcomeNote": false,
@@ -305,10 +269,10 @@
    "pass": true
   },
   "公众号草稿队列一致": {
-   "dashboard": "0",
+   "dashboard": null,
    "wechat": null,
    "truth": 0,
-   "pass": true
+   "pass": false
   },
   "P0-1草稿回读口径": {
    "wechat_KPI": "0",
@@ -316,10 +280,10 @@
    "pass": true
   },
   "P0-4告警风险分开": {
-   "dashboard_系统告警": "0",
+   "dashboard_系统告警": null,
    "dashboard_经营风险提示": true,
    "risks_truth": 1,
-   "pass": true
+   "pass": false
   },
   "P1-9采集次数": {
    "dashboard_label": true,
@@ -345,7 +309,10 @@
  },
  "page_errors": [],
  "verdict": {
-  "passed": true,
-  "failed": []
+  "passed": false,
+  "failed": [
+   "公众号草稿队列一致",
+   "P0-4告警风险分开"
+  ]
  }
 }

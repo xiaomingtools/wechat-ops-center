@@ -1,0 +1,81 @@
+{
+ "checked_at": "2026-12-05T22:25:27.596505+07:00",
+ "method": "浏览器后台草稿箱列表页（只读）",
+ "pages": [
+  {
+   "url": "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit&action=list&type=2&token=***",
+   "len": 287,
+   "has_draft": true
+  },
+  {
+   "url": "https://mp.weixin.qq.com/cgi-bin/appmsgpublish?sub=list&token=***",
+   "len": 746,
+   "has_draft": true
+  }
+ ],
+ "matched": [
+  {
+   "keyword": "资料堆了一桌",
+   "found": false,
+   "rows": []
+  },
+  {
+   "keyword": "文件能打开",
+   "found": false,
+   "rows": []
+  },
+  {
+   "keyword": "复制第二段",
+   "found": false,
+   "rows": []
+  },
+  {
+   "keyword": "截图工具怎么选",
+   "found": false,
+   "rows": []
+  }
+ ],
+ "note": "已只读打开草稿箱并截图",
+ "tables": [
+  [
+   "使用位置"
+  ],
+  [
+   "使用位置"
+  ],
+  [
+   "使用位置"
+  ],
+  [
+   "使用位置"
+  ],
+  [
+   "使用位置"
+  ],
+  [
+   "使用位置"
+  ],
+  [
+   "使用位置"
+  ],
+  [
+   "使用位置"
+  ],
+  [
+   "使用位置"
+  ],
+  [
+   "使用位置"
+  ],
+  [
+   "相关文章",
+   "相关内容",
+   "建议操作",
+   "指引",
+   "操作"
+  ],
+  [
+   "暂无数据"
+  ]
+ ]
+}

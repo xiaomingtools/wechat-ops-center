@@ -1,0 +1,117 @@
+{
+ "checked_at": "2026-12-06T09:09:16.220345+07:00",
+ "charts": [
+  {
+   "module": "dashboard",
+   "title": "粉丝增长趋势",
+   "hasSvg": true,
+   "emptyText": null,
+   "labels": [
+    "11-26",
+    "11-27",
+    "11-28",
+    "11-29",
+    "11-30",
+    "12-01",
+    "12-02"
+   ],
+   "direction": "左旧右新 ✅",
+   "shot": "chart_shots/dashboard_chart_0.png"
+  },
+  {
+   "module": "dashboard",
+   "title": "阅读趋势（本周）",
+   "hasSvg": true,
+   "emptyText": null,
+   "labels": [
+    "11-30",
+    "12-01",
+    "12-02",
+    "12-03",
+    "12-04",
+    "12-05",
+    "12-06"
+   ],
+   "direction": "左旧右新 ✅",
+   "shot": "chart_shots/dashboard_chart_1.png"
+  },
+  {
+   "module": "dashboard",
+   "title": "内容发布趋势",
+   "hasSvg": true,
+   "emptyText": null,
+   "labels": [
+    "11-29",
+    "11-30",
+    "12-01",
+    "12-02",
+    "12-03",
+    "12-04",
+    "12-05",
+    "12-06"
+   ],
+   "direction": "左旧右新 ✅",
+   "shot": "chart_shots/dashboard_chart_2.png"
+  },
+  {
+   "module": "dashboard",
+   "title": "最近发布",
+   "hasSvg": false,
+   "emptyText": null,
+   "labels": [],
+   "direction": "N/A",
+   "shot": "chart_shots/dashboard_chart_7.png"
+  },
+  {
+   "module": "analytics",
+   "title": "粉丝增长趋势",
+   "hasSvg": true,
+   "emptyText": null,
+   "labels": [
+    "11-26",
+    "11-27",
+    "11-28",
+    "11-29",
+    "11-30",
+    "12-01",
+    "12-02"
+   ],
+   "direction": "左旧右新 ✅",
+   "shot": "chart_shots/analytics_chart_0.png"
+  },
+  {
+   "module": "analytics",
+   "title": "阅读量趋势",
+   "hasSvg": true,
+   "emptyText": null,
+   "labels": [
+    "11-30",
+    "12-01",
+    "12-02",
+    "12-03",
+    "12-04",
+    "12-05",
+    "12-06"
+   ],
+   "direction": "左旧右新 ✅",
+   "shot": "chart_shots/analytics_chart_1.png"
+  },
+  {
+   "module": "analytics",
+   "title": "内容发布趋势",
+   "hasSvg": true,
+   "emptyText": null,
+   "labels": [
+    "11-30",
+    "12-01",
+    "12-02",
+    "12-03",
+    "12-04",
+    "12-05",
+    "12-06"
+   ],
+   "direction": "左旧右新 ✅",
+   "shot": "chart_shots/analytics_chart_3.png"
+  }
+ ]
+}

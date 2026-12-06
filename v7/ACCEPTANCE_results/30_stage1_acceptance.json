@@ -410,7 +410,7 @@
    "pass": true
   },
   "B3_网站待部署一致": {
-   "dashboard": "4",
+   "dashboard_待我处理条目": 4,
    "website": "4",
    "truth": 4,
    "pass": true
@@ -449,7 +449,7 @@
    "pass": true
   },
   "D5_时区统一": {
-   "plus07_count": 76,
+   "plus07_count": 79,
    "pass": true
   },
   "D6_无页面错误": {

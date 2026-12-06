@@ -1,0 +1,119 @@
+{
+ "generated_at": "2026-12-06T09:12:18.075932+07:00",
+ "shots": [
+  {
+   "label": "desktop",
+   "route": "dashboard",
+   "file": "v7\\final_shots\\desktop\\01_dashboard.png"
+  },
+  {
+   "label": "desktop",
+   "route": "production",
+   "file": "v7\\final_shots\\desktop\\02_production.png"
+  },
+  {
+   "label": "desktop",
+   "route": "planning",
+   "file": "v7\\final_shots\\desktop\\03_planning.png"
+  },
+  {
+   "label": "desktop",
+   "route": "assets",
+   "file": "v7\\final_shots\\desktop\\04_assets.png"
+  },
+  {
+   "label": "desktop",
+   "route": "wechat",
+   "file": "v7\\final_shots\\desktop\\05_wechat.png"
+  },
+  {
+   "label": "desktop",
+   "route": "website",
+   "file": "v7\\final_shots\\desktop\\06_website.png"
+  },
+  {
+   "label": "desktop",
+   "route": "analytics",
+   "file": "v7\\final_shots\\desktop\\07_analytics.png"
+  },
+  {
+   "label": "desktop",
+   "route": "monitoring",
+   "file": "v7\\final_shots\\desktop\\08_monitoring.png"
+  },
+  {
+   "label": "desktop",
+   "route": "automation",
+   "file": "v7\\final_shots\\desktop\\09_automation.png"
+  },
+  {
+   "label": "desktop",
+   "route": "settings",
+   "file": "v7\\final_shots\\desktop\\10_settings.png"
+  },
+  {
+   "label": "desktop",
+   "route": "designer",
+   "file": "v7\\final_shots\\desktop\\11_designer.png"
+  },
+  {
+   "label": "mobile",
+   "route": "dashboard",
+   "file": "v7\\final_shots\\mobile\\01_dashboard.png"
+  },
+  {
+   "label": "mobile",
+   "route": "production",
+   "file": "v7\\final_shots\\mobile\\02_production.png"
+  },
+  {
+   "label": "mobile",
+   "route": "planning",
+   "file": "v7\\final_shots\\mobile\\03_planning.png"
+  },
+  {
+   "label": "mobile",
+   "route": "assets",
+   "file": "v7\\final_shots\\mobile\\04_assets.png"
+  },
+  {
+   "label": "mobile",
+   "route": "wechat",
+   "file": "v7\\final_shots\\mobile\\05_wechat.png"
+  },
+  {
+   "label": "mobile",
+   "route": "website",
+   "file": "v7\\final_shots\\mobile\\06_website.png"
+  },
+  {
+   "label": "mobile",
+   "route": "analytics",
+   "file": "v7\\final_shots\\mobile\\07_analytics.png"
+  },
+  {
+   "label": "mobile",
+   "route": "monitoring",
+   "file": "v7\\final_shots\\mobile\\08_monitoring.png"
+  },
+  {
+   "label": "mobile",
+   "route": "automation",
+   "file": "v7\\final_shots\\mobile\\09_automation.png"
+  },
+  {
+   "label": "mobile",
+   "route": "settings",
+   "file": "v7\\final_shots\\mobile\\10_settings.png"
+  },
+  {
+   "label": "mobile",
+   "route": "designer",
+   "file": "v7\\final_shots\\mobile\\11_designer.png"
+  }
+ ],
+ "page_errors": {
+  "desktop": [],
+  "mobile": []
+ }
+}

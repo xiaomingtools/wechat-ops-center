@@ -6,8 +6,8 @@ const ModuleMonitoring = {
   render(work){
     const sys=Data.get("systemStatus")||{}, as=Data.get("authSupervision")||{}, risks=Data.get("risks")||[], db=Data.get("overview")?.dataBrief||{};
     const items=[
-      ["微信 API Token", as.wechatBackendAuth||"—", this._lv(as.wechatBackendAuth)],
-      ["浏览器采集登录态", as.browserCollectState||"—", this._lv(as.browserCollectState)],
+      ["微信 API Token", V7.cnState(as.wechatBackendAuth), this._lv(as.wechatBackendAuth)],
+      ["浏览器采集登录态", V7.cnState(as.browserCollectState), this._lv(as.browserCollectState)],
       ["授权有效性", as.lastAuthCheckAt?"已检查":"未检查", as.lastAuthCheckAt?"ok":"warn"],
       ["数据采集状态", sys.localService||"—", Data.sysUp()?"ok":"crit"],
       ["数据同步(本地/云)", db.cloudVersion?"有":"—", "info"],

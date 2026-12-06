@@ -1,0 +1,156 @@
+{
+ "checked_at": "2026-12-06T01:50:51.299684+07:00",
+ "method": "浏览器只读打开公众号后台草稿箱 + 发表记录两个列表，逐篇文本匹配；不发表/不删除/不点编辑",
+ "targets": [
+  {
+   "short": "公式不会写",
+   "keywords": [
+    "公式不会写",
+    "一句话帮你写出来"
+   ],
+   "state": "找不到",
+   "in_draft": false,
+   "in_published": false,
+   "checked_at": "2026-12-06T01:50:51.299684+07:00",
+   "evidence": "草稿箱匹配=False, 发表记录匹配=False; 截图 verify_draft.png / verify_published.png"
+  },
+  {
+   "short": "AI还在充值",
+   "keywords": [
+    "AI 还在充值",
+    "AI还在充值",
+    "免费 AI 装进",
+    "免费AI装进"
+   ],
+   "state": "找不到",
+   "in_draft": false,
+   "in_published": false,
+   "checked_at": "2026-12-06T01:50:51.299684+07:00",
+   "evidence": "草稿箱匹配=False, 发表记录匹配=False; 截图 verify_draft.png / verify_published.png"
+  },
+  {
+   "short": "一条视频贵46倍",
+   "keywords": [
+    "一条视频贵",
+    "视频的真实成本账",
+    "46 倍"
+   ],
+   "state": "找不到",
+   "in_draft": false,
+   "in_published": false,
+   "checked_at": "2026-12-06T01:50:51.299684+07:00",
+   "evidence": "草稿箱匹配=False, 发表记录匹配=False; 截图 verify_draft.png / verify_published.png"
+  },
+  {
+   "short": "资料堆了一桌",
+   "keywords": [
+    "资料堆了一桌",
+    "答案出处在哪"
+   ],
+   "state": "找不到",
+   "in_draft": false,
+   "in_published": false,
+   "checked_at": "2026-12-06T01:50:51.299684+07:00",
+   "evidence": "草稿箱匹配=False, 发表记录匹配=False; 截图 verify_draft.png / verify_published.png"
+  },
+  {
+   "short": "文件能打开",
+   "keywords": [
+    "文件能打开",
+    "预览却不行"
+   ],
+   "state": "找不到",
+   "in_draft": false,
+   "in_published": false,
+   "checked_at": "2026-12-06T01:50:51.299684+07:00",
+   "evidence": "草稿箱匹配=False, 发表记录匹配=False; 截图 verify_draft.png / verify_published.png"
+  },
+  {
+   "short": "复制第二段",
+   "keywords": [
+    "复制第二段",
+    "第一段就没了",
+    "Win＋V",
+    "Win+V"
+   ],
+   "state": "找不到",
+   "in_draft": false,
+   "in_published": false,
+   "checked_at": "2026-12-06T01:50:51.299684+07:00",
+   "evidence": "草稿箱匹配=False, 发表记录匹配=False; 截图 verify_draft.png / verify_published.png"
+  },
+  {
+   "short": "截图工具怎么选",
+   "keywords": [
+    "截图工具怎么选",
+    "ShareX"
+   ],
+   "state": "找不到",
+   "in_draft": false,
+   "in_published": false,
+   "checked_at": "2026-12-06T01:50:51.299684+07:00",
+   "evidence": "草稿箱匹配=False, 发表记录匹配=False; 截图 verify_draft.png / verify_published.png"
+  },
+  {
+   "short": "报销PDF要拆开",
+   "keywords": [
+    "报销PDF要拆开",
+    "报销 PDF",
+    "一页页手动拖"
+   ],
+   "state": "在草稿箱",
+   "in_draft": true,
+   "in_published": false,
+   "checked_at": "2026-12-06T01:50:51.299684+07:00",
+   "evidence": "草稿箱匹配=True, 发表记录匹配=False; 截图 verify_draft.png / verify_published.png"
+  }
+ ],
+ "backend": {
+  "logged_in": true,
+  "home_url_tail": "https://mp.weixin.qq.com/cgi-bin/home?t=home/index&lang=zh_CN&",
+  "menu_links": [
+   {
+    "t": "草稿箱",
+    "h": "/cgi-bin/appmsg?begin=0&count=10&type=77&action=list_card&token=924397043&lang=zh_CN"
+   },
+   {
+    "t": "发表记录",
+    "h": "/cgi-bin/appmsgpublish?sub=list&begin=0&count=10&token=924397043&lang=zh_CN"
+   }
+  ],
+  "pages": {
+   "草稿箱": {
+    "found_menu": true,
+    "url_tail": "https://mp.weixin.qq.com/cgi-bin/appmsg?begin=0&count=10&type=77&action=list_card&",
+    "body_len": 251,
+    "body": "首页\n内容管理\n草稿箱\n素材库\n发表记录\n原创\n合集\n互动管理\n数据分析\n收入变现\n账号成长\n营销与服务\n设置与开发\n新的功能\n通知中心\n璇垣\n草稿箱\n 文章模板 历史图文素材 \n文章 1贴图 1\n新的创作\n报销PDF要拆开？别一页页手动拖\n更新于 昨天 18:37\n已加载全部内容\n\n关于腾讯 服务协议 规则中心 腾讯客服 侵权投诉 反馈官号weixingongzhong 上传日志\n\nCopyright © 2012-2026 Tencent. All Rights Reserved.\n\n问题反馈",
+    "matched": {
+     "公式不会写": false,
+     "AI还在充值": false,
+     "一条视频贵46倍": false,
+     "资料堆了一桌": false,
+     "文件能打开": false,
+     "复制第二段": false,
+     "截图工具怎么选": false,
+     "报销PDF要拆开": true
+    }
+   },
+   "发表记录": {
+    "found_menu": true,
+    "url_tail": "https://mp.weixin.qq.com/cgi-bin/appmsgpublish?sub=list&begin=0&count=10&",
+    "body_len": 742,
+    "body": "首页\n内容管理\n草稿箱\n素材库\n发表记录\n原创\n合集\n互动管理\n数据分析\n收入变现\n账号成长\n营销与服务\n设置与开发\n新的功能\n通知中心\n璇垣\n发表记录\n全部\n文章\n贴图\n置顶\n共发表了 131 次\n昨天 18:26\n已发表\n做汇报PPT前，先看这3个翻车点\n0\n0\n0\n0\n开启留言\n0\n昨天 18:25\n已发表\n汇报 PPT 被领导打回？3 个翻车点 + 免费改法\n0\n0\n0\n0\n开启留言\n0\n已自动将文章生成为贴图草稿，发布后优先推荐给非粉丝用户，触达更多新读者\n去查看\n星期五 09:28\n已发表\nExcel去重复：先分清整行还是按列\n14\n0\n2\n1\n开启留言\n0\n星期五 09:28\n已发表\n表里有重复行？删之前先分清这两件事\n0\n0\n0\n0\n开启留言\n0\n星期四 09:03\n已发表\n商品图换背景：免费工具三步走\n1\n0\n0\n0\n开启留言\n0\n星期四 09:03\n已发表\n商品图换背景还要花钱？免费工具3步搞定\n0\n0\n0\n0\n开启留言\n0\n星期三 09:11\n已发表\n合同扫描后还能编辑？3 款免费 OCR 实测\n1\n0\n0\n0\n开启留言\n0\n星期三 09:10\n已发表\n合同扫描：3 款 OCR 谁认得准\n4\n0\n0\n0\n开启留言\n0\n星期二 08:39\n已发表\nPDF压缩前不看这三项？文件可能直接糊\n1\n0\n0\n0\n0\n0\n星期二 08:39\n已发表\nPDF压缩：先看三项再动手\n20\n0\n1\n0\n开启留言\n0\n1 234 ... 14 下一页  跳转\n\n关于腾讯 服务协议 规则中心 腾讯客服 侵权投诉 反馈官号weixingongzhong 上传日志\n\nCopyright © 2012-2026 Tencent. All Rights Reserved.",
+    "matched": {
+     "公式不会写": false,
+     "AI还在充值": false,
+     "一条视频贵46倍": false,
+     "资料堆了一桌": false,
+     "文件能打开": false,
+     "复制第二段": false,
+     "截图工具怎么选": false,
+     "报销PDF要拆开": false
+    }
+   }
+  }
+ }
+}

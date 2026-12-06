@@ -1,0 +1,6 @@
+{
+ "checked_at": "2026-12-05T22:24:38.835617+07:00",
+ "method": "官方 API draft/batchget（只读查询）",
+ "targets": [],
+ "note": "EXCEPTION ConnectionError('API_HTTP_404')"
+}

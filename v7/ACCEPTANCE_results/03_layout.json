@@ -1,0 +1,69 @@
+{
+ "1_device_preview": {
+  "modes": {
+   "desktop": {
+    "viewport_data_mode": "desktop",
+    "frame_width": "550px"
+   },
+   "tablet": {
+    "viewport_data_mode": "tablet",
+    "frame_width": "768px"
+   },
+   "phone": {
+    "viewport_data_mode": "phone",
+    "frame_width": "375px"
+   }
+  },
+  "desktop_mode_ok": true,
+  "tablet_mode_ok": true,
+  "phone_mode_ok": true
+ },
+ "2_grid_layout": {
+  "cols": {
+   "1": "grid-template-columns:repeat(1",
+   "2": "grid-template-columns:repeat(2",
+   "3": "grid-template-columns:repeat(3",
+   "4": "grid-template-columns:repeat(4"
+  },
+  "col1_ok": true,
+  "col4_ok": true
+ },
+ "3_nav_module_toggle_sort": {
+  "nav_count_before": 11,
+  "nav_count_after_hide": 10,
+  "real_nav_affected_by_toggle": true,
+  "note": "若 real_nav_affected_by_toggle=false，说明模块显隐/排序仅是 designer 面板本地状态，未作用于左侧真实导航"
+ },
+ "4_preview_real_consistency": {
+  "preview_frame_bg": "rgb(13, 20, 36)",
+  "work_bg": "rgba(0, 0, 0, 0)",
+  "body_bg": "rgb(13, 20, 36)",
+  "consistent": true
+ },
+ "5_screen_size_overflow": {
+  "desktop_1440": {
+   "docScrollW": 1440,
+   "docClientW": 1440,
+   "appScrollW": 1440,
+   "appClientW": 1440,
+   "hasHorizOverflow": false,
+   "navClickable": 11
+  },
+  "tablet_768": {
+   "docScrollW": 768,
+   "docClientW": 768,
+   "appScrollW": 768,
+   "appClientW": 768,
+   "hasHorizOverflow": false,
+   "navClickable": 11
+  },
+  "phone_390": {
+   "docScrollW": 390,
+   "docClientW": 390,
+   "appScrollW": 390,
+   "appClientW": 390,
+   "hasHorizOverflow": false,
+   "navClickable": 11
+  }
+ }
+}

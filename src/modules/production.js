@@ -25,7 +25,7 @@ const ModuleProduction = {
         return `<div class="card" style="min-height:120px">
           <div class="ch"><h3>${label}</h3><span class="badge ${k==='published'?'ok':'muted'}">${items.length}</span></div>
           ${items.length?items.map(e=>this.cardItem(e,k)).join(''):V7.empty("暂无","")}</div>`;}).join('')}</div>
-      <div style="margin-top:14px" class="muted" style="font-size:12px">⚠「已交付」仅含真实网站 PUBLISHED 回执；草稿核验通过显示在「策划」，不冒充已发表。点击卡片查看详情。</div>`;
+      <div style="margin-top:14px" class="muted" style="font-size:12px">⚠「已交付」仅含真实网站发布回执；草稿核验通过显示在「策划」，不冒充已发表。点击卡片查看详情。</div>`;
   },
   cardItem(e,stage){
     const wr=Data.get("articles")?.find(a=>a.date===e.business_date);

@@ -1,0 +1,1213 @@
+{
+ "viewport_runs": {
+  "desktop": {
+   "viewport": {
+    "width": 1440,
+    "height": 900
+   },
+   "pages": {
+    "经营驾驶舱": {
+     "viewport": {
+      "w": 1440,
+      "h": 900
+     },
+     "workScrollW": 1208,
+     "workClientW": 1208,
+     "workScrollH": 1612,
+     "workClientH": 844,
+     "docOverflowX": 0,
+     "contentHeight": 844,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 22,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 3,
+     "hiddenBtns": 0,
+     "emptyNotices": [
+      "数据不足",
+      "数据不足"
+     ],
+     "chartCount": 2,
+     "svgShapeCount": 8,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "经营驾驶舱",
+     "textLen": 1860,
+     "shots": {
+      "view": "desktop_01_dashboard_view.png",
+      "full": "desktop_01_dashboard_full.png"
+     }
+    },
+    "内容生产中心": {
+     "viewport": {
+      "w": 1440,
+      "h": 900
+     },
+     "workScrollW": 1208,
+     "workClientW": 1208,
+     "workScrollH": 1034,
+     "workClientH": 844,
+     "docOverflowX": 0,
+     "contentHeight": 844,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 16,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 2,
+     "hiddenBtns": 0,
+     "emptyNotices": [
+      "暂无",
+      "暂无"
+     ],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "内容生产中心",
+     "textLen": 1212,
+     "shots": {
+      "view": "desktop_02_production_view.png",
+      "full": "desktop_02_production_full.png"
+     }
+    },
+    "选题策划中心": {
+     "viewport": {
+      "w": 1440,
+      "h": 900
+     },
+     "workScrollW": 1208,
+     "workClientW": 1208,
+     "workScrollH": 1564,
+     "workClientH": 844,
+     "docOverflowX": 0,
+     "contentHeight": 844,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 2,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 3,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "选题策划中心",
+     "textLen": 1143,
+     "shots": {
+      "view": "desktop_03_planning_view.png",
+      "full": "desktop_03_planning_full.png"
+     }
+    },
+    "内容资产库": {
+     "viewport": {
+      "w": 1440,
+      "h": 900
+     },
+     "workScrollW": 1208,
+     "workClientW": 1208,
+     "workScrollH": 1231,
+     "workClientH": 844,
+     "docOverflowX": 0,
+     "contentHeight": 844,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 0,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 10,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "内容资产库",
+     "textLen": 1021,
+     "shots": {
+      "view": "desktop_04_assets_view.png",
+      "full": "desktop_04_assets_full.png"
+     }
+    },
+    "公众号运营": {
+     "viewport": {
+      "w": 1440,
+      "h": 900
+     },
+     "workScrollW": 1208,
+     "workClientW": 1208,
+     "workScrollH": 2981,
+     "workClientH": 844,
+     "docOverflowX": 0,
+     "contentHeight": 844,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 10,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 2,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "公众号运营中心",
+     "textLen": 2602,
+     "shots": {
+      "view": "desktop_05_wechat_view.png",
+      "full": "desktop_05_wechat_full.png"
+     }
+    },
+    "网站运营": {
+     "viewport": {
+      "w": 1440,
+      "h": 900
+     },
+     "workScrollW": 1208,
+     "workClientW": 1208,
+     "workScrollH": 2998,
+     "workClientH": 844,
+     "docOverflowX": 0,
+     "contentHeight": 844,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 7,
+     "tinyCards": [],
+     "hugeCards": [
+      {
+       "h": 2228,
+       "w": 1168
+      }
+     ],
+     "btnCount": 2,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "网站运营中心",
+     "textLen": 2538,
+     "shots": {
+      "view": "desktop_06_website_view.png",
+      "full": "desktop_06_website_full.png"
+     }
+    },
+    "数据分析": {
+     "viewport": {
+      "w": 1440,
+      "h": 900
+     },
+     "workScrollW": 1208,
+     "workClientW": 1208,
+     "workScrollH": 1269,
+     "workClientH": 844,
+     "docOverflowX": 0,
+     "contentHeight": 844,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 7,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 3,
+     "hiddenBtns": 0,
+     "emptyNotices": [
+      "数据不足",
+      "数据不足"
+     ],
+     "chartCount": 3,
+     "svgShapeCount": 16,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "数据分析中心",
+     "textLen": 855,
+     "shots": {
+      "view": "desktop_07_analytics_view.png",
+      "full": "desktop_07_analytics_full.png"
+     }
+    },
+    "系统监控": {
+     "viewport": {
+      "w": 1440,
+      "h": 900
+     },
+     "workScrollW": 1208,
+     "workClientW": 1208,
+     "workScrollH": 1067,
+     "workClientH": 844,
+     "docOverflowX": 0,
+     "contentHeight": 844,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 12,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 1,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "系统监控中心",
+     "textLen": 988,
+     "shots": {
+      "view": "desktop_08_monitoring_view.png",
+      "full": "desktop_08_monitoring_full.png"
+     }
+    },
+    "自动化任务": {
+     "viewport": {
+      "w": 1440,
+      "h": 900
+     },
+     "workScrollW": 1208,
+     "workClientW": 1208,
+     "workScrollH": 3273,
+     "workClientH": 844,
+     "docOverflowX": 0,
+     "contentHeight": 844,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 4,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 2,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "自动化任务中心",
+     "textLen": 2309,
+     "shots": {
+      "view": "desktop_09_automation_view.png",
+      "full": "desktop_09_automation_full.png"
+     }
+    },
+    "系统设置": {
+     "viewport": {
+      "w": 1440,
+      "h": 900
+     },
+     "workScrollW": 1208,
+     "workClientW": 1208,
+     "workScrollH": 844,
+     "workClientH": 844,
+     "docOverflowX": 0,
+     "contentHeight": 844,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 5,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 6,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "系统设置中心",
+     "textLen": 598,
+     "shots": {
+      "view": "desktop_10_settings_view.png",
+      "full": "desktop_10_settings_full.png"
+     }
+    },
+    "模板设计中心": {
+     "viewport": {
+      "w": 1440,
+      "h": 900
+     },
+     "workScrollW": 1208,
+     "workClientW": 1208,
+     "workScrollH": 935,
+     "workClientH": 844,
+     "docOverflowX": 0,
+     "contentHeight": 844,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 5,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 49,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "模板设计中心",
+     "textLen": 1419,
+     "shots": {
+      "view": "desktop_11_designer_view.png",
+      "full": "desktop_11_designer_full.png"
+     }
+    }
+   },
+   "errors": []
+  },
+  "tablet": {
+   "viewport": {
+    "width": 768,
+    "height": 1024
+   },
+   "pages": {
+    "经营驾驶舱": {
+     "viewport": {
+      "w": 768,
+      "h": 1024
+     },
+     "workScrollW": 704,
+     "workClientW": 704,
+     "workScrollH": 2740,
+     "workClientH": 968,
+     "docOverflowX": 0,
+     "contentHeight": 968,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 22,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 3,
+     "hiddenBtns": 0,
+     "emptyNotices": [
+      "数据不足",
+      "数据不足"
+     ],
+     "chartCount": 2,
+     "svgShapeCount": 8,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "经营驾驶舱",
+     "textLen": 1860,
+     "shots": {
+      "view": "tablet_01_dashboard_view.png",
+      "full": "tablet_01_dashboard_full.png"
+     }
+    },
+    "内容生产中心": {
+     "viewport": {
+      "w": 768,
+      "h": 1024
+     },
+     "workScrollW": 704,
+     "workClientW": 704,
+     "workScrollH": 1478,
+     "workClientH": 968,
+     "docOverflowX": 0,
+     "contentHeight": 968,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 16,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 2,
+     "hiddenBtns": 0,
+     "emptyNotices": [
+      "暂无",
+      "暂无"
+     ],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "内容生产中心",
+     "textLen": 1212,
+     "shots": {
+      "view": "tablet_02_production_view.png",
+      "full": "tablet_02_production_full.png"
+     }
+    },
+    "选题策划中心": {
+     "viewport": {
+      "w": 768,
+      "h": 1024
+     },
+     "workScrollW": 704,
+     "workClientW": 704,
+     "workScrollH": 1675,
+     "workClientH": 968,
+     "docOverflowX": 0,
+     "contentHeight": 968,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 2,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 3,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "选题策划中心",
+     "textLen": 1143,
+     "shots": {
+      "view": "tablet_03_planning_view.png",
+      "full": "tablet_03_planning_full.png"
+     }
+    },
+    "内容资产库": {
+     "viewport": {
+      "w": 768,
+      "h": 1024
+     },
+     "workScrollW": 704,
+     "workClientW": 704,
+     "workScrollH": 1426,
+     "workClientH": 968,
+     "docOverflowX": 0,
+     "contentHeight": 968,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 0,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 10,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "内容资产库",
+     "textLen": 1021,
+     "shots": {
+      "view": "tablet_04_assets_view.png",
+      "full": "tablet_04_assets_full.png"
+     }
+    },
+    "公众号运营": {
+     "viewport": {
+      "w": 768,
+      "h": 1024
+     },
+     "workScrollW": 704,
+     "workClientW": 704,
+     "workScrollH": 5170,
+     "workClientH": 968,
+     "docOverflowX": 0,
+     "contentHeight": 968,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 10,
+     "tinyCards": [],
+     "hugeCards": [
+      {
+       "h": 3163,
+       "w": 325
+      },
+      {
+       "h": 3163,
+       "w": 325
+      }
+     ],
+     "btnCount": 2,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "公众号运营中心",
+     "textLen": 2602,
+     "shots": {
+      "view": "tablet_05_wechat_view.png",
+      "full": "tablet_05_wechat_full.png"
+     }
+    },
+    "网站运营": {
+     "viewport": {
+      "w": 768,
+      "h": 1024
+     },
+     "workScrollW": 704,
+     "workClientW": 704,
+     "workScrollH": 3146,
+     "workClientH": 968,
+     "docOverflowX": 0,
+     "contentHeight": 968,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 7,
+     "tinyCards": [],
+     "hugeCards": [
+      {
+       "h": 2228,
+       "w": 664
+      }
+     ],
+     "btnCount": 2,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "网站运营中心",
+     "textLen": 2538,
+     "shots": {
+      "view": "tablet_06_website_view.png",
+      "full": "tablet_06_website_full.png"
+     }
+    },
+    "数据分析": {
+     "viewport": {
+      "w": 768,
+      "h": 1024
+     },
+     "workScrollW": 704,
+     "workClientW": 704,
+     "workScrollH": 1286,
+     "workClientH": 968,
+     "docOverflowX": 0,
+     "contentHeight": 968,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 7,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 3,
+     "hiddenBtns": 0,
+     "emptyNotices": [
+      "数据不足",
+      "数据不足"
+     ],
+     "chartCount": 3,
+     "svgShapeCount": 16,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "数据分析中心",
+     "textLen": 855,
+     "shots": {
+      "view": "tablet_07_analytics_view.png",
+      "full": "tablet_07_analytics_full.png"
+     }
+    },
+    "系统监控": {
+     "viewport": {
+      "w": 768,
+      "h": 1024
+     },
+     "workScrollW": 704,
+     "workClientW": 704,
+     "workScrollH": 1384,
+     "workClientH": 968,
+     "docOverflowX": 0,
+     "contentHeight": 968,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 12,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 1,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "系统监控中心",
+     "textLen": 988,
+     "shots": {
+      "view": "tablet_08_monitoring_view.png",
+      "full": "tablet_08_monitoring_full.png"
+     }
+    },
+    "自动化任务": {
+     "viewport": {
+      "w": 768,
+      "h": 1024
+     },
+     "workScrollW": 704,
+     "workClientW": 704,
+     "workScrollH": 3460,
+     "workClientH": 968,
+     "docOverflowX": 0,
+     "contentHeight": 968,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 4,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 2,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "自动化任务中心",
+     "textLen": 2309,
+     "shots": {
+      "view": "tablet_09_automation_view.png",
+      "full": "tablet_09_automation_full.png"
+     }
+    },
+    "系统设置": {
+     "viewport": {
+      "w": 768,
+      "h": 1024
+     },
+     "workScrollW": 704,
+     "workClientW": 704,
+     "workScrollH": 968,
+     "workClientH": 968,
+     "docOverflowX": 0,
+     "contentHeight": 968,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 5,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 6,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "系统设置中心",
+     "textLen": 598,
+     "shots": {
+      "view": "tablet_10_settings_view.png",
+      "full": "tablet_10_settings_full.png"
+     }
+    },
+    "模板设计中心": {
+     "viewport": {
+      "w": 768,
+      "h": 1024
+     },
+     "workScrollW": 704,
+     "workClientW": 704,
+     "workScrollH": 2124,
+     "workClientH": 968,
+     "docOverflowX": 0,
+     "contentHeight": 968,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 5,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 49,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "模板设计中心",
+     "textLen": 1419,
+     "shots": {
+      "view": "tablet_11_designer_view.png",
+      "full": "tablet_11_designer_full.png"
+     }
+    }
+   },
+   "errors": []
+  },
+  "phone": {
+   "viewport": {
+    "width": 390,
+    "height": 844
+   },
+   "pages": {
+    "经营驾驶舱": {
+     "viewport": {
+      "w": 390,
+      "h": 844
+     },
+     "workScrollW": 326,
+     "workClientW": 326,
+     "workScrollH": 4412,
+     "workClientH": 788,
+     "docOverflowX": 0,
+     "contentHeight": 788,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 22,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 3,
+     "hiddenBtns": 0,
+     "emptyNotices": [
+      "数据不足",
+      "数据不足"
+     ],
+     "chartCount": 2,
+     "svgShapeCount": 8,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "经营驾驶舱",
+     "textLen": 1860,
+     "shots": {
+      "view": "phone_01_dashboard_view.png",
+      "full": "phone_01_dashboard_full.png"
+     }
+    },
+    "内容生产中心": {
+     "viewport": {
+      "w": 390,
+      "h": 844
+     },
+     "workScrollW": 326,
+     "workClientW": 326,
+     "workScrollH": 2157,
+     "workClientH": 788,
+     "docOverflowX": 0,
+     "contentHeight": 788,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 16,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 2,
+     "hiddenBtns": 0,
+     "emptyNotices": [
+      "暂无",
+      "暂无"
+     ],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "内容生产中心",
+     "textLen": 1212,
+     "shots": {
+      "view": "phone_02_production_view.png",
+      "full": "phone_02_production_full.png"
+     }
+    },
+    "选题策划中心": {
+     "viewport": {
+      "w": 390,
+      "h": 844
+     },
+     "workScrollW": 326,
+     "workClientW": 326,
+     "workScrollH": 2862,
+     "workClientH": 788,
+     "docOverflowX": 0,
+     "contentHeight": 788,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 2,
+     "tinyCards": [],
+     "hugeCards": [
+      {
+       "h": 2532,
+       "w": 302
+      }
+     ],
+     "btnCount": 3,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "选题策划中心",
+     "textLen": 1143,
+     "shots": {
+      "view": "phone_03_planning_view.png",
+      "full": "phone_03_planning_full.png"
+     }
+    },
+    "内容资产库": {
+     "viewport": {
+      "w": 390,
+      "h": 844
+     },
+     "workScrollW": 326,
+     "workClientW": 326,
+     "workScrollH": 2877,
+     "workClientH": 788,
+     "docOverflowX": 0,
+     "contentHeight": 788,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 0,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 10,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "内容资产库",
+     "textLen": 1021,
+     "shots": {
+      "view": "phone_04_assets_view.png",
+      "full": "phone_04_assets_full.png"
+     }
+    },
+    "公众号运营": {
+     "viewport": {
+      "w": 390,
+      "h": 844
+     },
+     "workScrollW": 326,
+     "workClientW": 326,
+     "workScrollH": 6649,
+     "workClientH": 788,
+     "docOverflowX": 0,
+     "contentHeight": 788,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 10,
+     "tinyCards": [],
+     "hugeCards": [
+      {
+       "h": 3163,
+       "w": 302
+      }
+     ],
+     "btnCount": 2,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "公众号运营中心",
+     "textLen": 2602,
+     "shots": {
+      "view": "phone_05_wechat_view.png",
+      "full": "phone_05_wechat_full.png"
+     }
+    },
+    "网站运营": {
+     "viewport": {
+      "w": 390,
+      "h": 844
+     },
+     "workScrollW": 326,
+     "workClientW": 326,
+     "workScrollH": 6079,
+     "workClientH": 788,
+     "docOverflowX": 0,
+     "contentHeight": 788,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 7,
+     "tinyCards": [],
+     "hugeCards": [
+      {
+       "h": 4533,
+       "w": 302
+      }
+     ],
+     "btnCount": 2,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "网站运营中心",
+     "textLen": 2538,
+     "shots": {
+      "view": "phone_06_website_view.png",
+      "full": "phone_06_website_full.png"
+     }
+    },
+    "数据分析": {
+     "viewport": {
+      "w": 390,
+      "h": 844
+     },
+     "workScrollW": 326,
+     "workClientW": 326,
+     "workScrollH": 2106,
+     "workClientH": 788,
+     "docOverflowX": 0,
+     "contentHeight": 788,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 7,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 3,
+     "hiddenBtns": 0,
+     "emptyNotices": [
+      "数据不足",
+      "数据不足"
+     ],
+     "chartCount": 3,
+     "svgShapeCount": 16,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "数据分析中心",
+     "textLen": 855,
+     "shots": {
+      "view": "phone_07_analytics_view.png",
+      "full": "phone_07_analytics_full.png"
+     }
+    },
+    "系统监控": {
+     "viewport": {
+      "w": 390,
+      "h": 844
+     },
+     "workScrollW": 326,
+     "workClientW": 326,
+     "workScrollH": 2164,
+     "workClientH": 788,
+     "docOverflowX": 0,
+     "contentHeight": 788,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 12,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 1,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "系统监控中心",
+     "textLen": 988,
+     "shots": {
+      "view": "phone_08_monitoring_view.png",
+      "full": "phone_08_monitoring_full.png"
+     }
+    },
+    "自动化任务": {
+     "viewport": {
+      "w": 390,
+      "h": 844
+     },
+     "workScrollW": 326,
+     "workClientW": 326,
+     "workScrollH": 6236,
+     "workClientH": 788,
+     "docOverflowX": 0,
+     "contentHeight": 788,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 4,
+     "tinyCards": [],
+     "hugeCards": [
+      {
+       "h": 2662,
+       "w": 302
+      },
+      {
+       "h": 2999,
+       "w": 302
+      }
+     ],
+     "btnCount": 2,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "自动化任务中心",
+     "textLen": 2309,
+     "shots": {
+      "view": "phone_09_automation_view.png",
+      "full": "phone_09_automation_full.png"
+     }
+    },
+    "系统设置": {
+     "viewport": {
+      "w": 390,
+      "h": 844
+     },
+     "workScrollW": 326,
+     "workClientW": 326,
+     "workScrollH": 1124,
+     "workClientH": 788,
+     "docOverflowX": 0,
+     "contentHeight": 788,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [],
+     "clippedCount": 0,
+     "cardCount": 5,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 6,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "系统设置中心",
+     "textLen": 598,
+     "shots": {
+      "view": "phone_10_settings_view.png",
+      "full": "phone_10_settings_full.png"
+     }
+    },
+    "模板设计中心": {
+     "viewport": {
+      "w": 390,
+      "h": 844
+     },
+     "workScrollW": 326,
+     "workClientW": 326,
+     "workScrollH": 2486,
+     "workClientH": 788,
+     "docOverflowX": 0,
+     "contentHeight": 788,
+     "overflowElems": [],
+     "overflowCount": 0,
+     "clippedTexts": [
+      {
+       "t": "DIV",
+       "txt": "421",
+       "over": 14
+      },
+      {
+       "t": "DIV",
+       "txt": "90%",
+       "over": 21
+      }
+     ],
+     "clippedCount": 2,
+     "cardCount": 5,
+     "tinyCards": [],
+     "hugeCards": [],
+     "btnCount": 49,
+     "hiddenBtns": 0,
+     "emptyNotices": [],
+     "chartCount": 0,
+     "svgShapeCount": 0,
+     "navItemCount": 11,
+     "navClickable": 11,
+     "title": "模板设计中心",
+     "textLen": 1419,
+     "shots": {
+      "view": "phone_11_designer_view.png",
+      "full": "phone_11_designer_full.png"
+     }
+    }
+   },
+   "errors": []
+  }
+ },
+ "theme_switch": {
+  "applied": {
+   "ok": true,
+   "theme": "light",
+   "current": "light",
+   "bodyBg": "rgb(244, 247, 252)"
+  },
+  "pages": {
+   "经营驾驶舱": {
+    "theme": "light",
+    "bodyBg": "rgb(244, 247, 252)",
+    "cardBg": "rgb(255, 255, 255)",
+    "title": "经营驾驶舱",
+    "shot": "light_desktop_dashboard.png"
+   },
+   "内容生产中心": {
+    "theme": "light",
+    "bodyBg": "rgb(244, 247, 252)",
+    "cardBg": "rgb(255, 255, 255)",
+    "title": "内容生产中心",
+    "shot": "light_desktop_production.png"
+   },
+   "数据分析": {
+    "theme": "light",
+    "bodyBg": "rgb(244, 247, 252)",
+    "cardBg": "rgb(255, 255, 255)",
+    "title": "数据分析中心",
+    "shot": "light_desktop_analytics.png"
+   },
+   "模板设计中心": {
+    "theme": "light",
+    "bodyBg": "rgb(244, 247, 252)",
+    "cardBg": "rgb(255, 255, 255)",
+    "title": "模板设计中心",
+    "shot": "light_desktop_designer.png"
+   }
+  },
+  "errors": []
+ },
+ "page_errors": [],
+ "summary": {
+  "issues": [],
+  "issue_count": 0,
+  "shots_dir": "v7/visual_shots"
+ }
+}

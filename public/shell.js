@@ -2,19 +2,21 @@
    V7.0 Shell：模块注册 + 路由 + 导航 + 顶栏 + 数据加载 + 全局搜索
    ============================================================ */
 const MODULES = [
-  { id:"dashboard",  name:"经营驾驶舱", group:"经营", icon:"◈", badge:()=>Data.get("overview")?.alertCount||0, render:()=>ModuleDashboard.render(document.getElementById("work")) },
-  { id:"production", name:"内容生产中心", group:"生产", icon:"⚙", render:()=>ModuleProduction.render(document.getElementById("work")) },
-  { id:"planning",   name:"选题策划中心", group:"生产", icon:"▦", render:()=>ModulePlanning.render(document.getElementById("work")) },
-  { id:"assets",     name:"内容资产库",   group:"生产", icon:"▤", badge:()=>(Data.get("articles")||[]).length, render:()=>ModuleAssets.render(document.getElementById("work")) },
+  // 阶段3.2：导航 11→5（总览/内容/渠道/数据/系统）；路由 id 保持不变，外链兼容
+  { id:"dashboard",  name:"经营驾驶舱", group:"总览", icon:"◈", badge:()=>Data.get("overview")?.alertCount||0, render:()=>ModuleDashboard.render(document.getElementById("work")) },
+  { id:"production", name:"内容生产中心", group:"内容", icon:"⚙", render:()=>ModuleProduction.render(document.getElementById("work")) },
+  { id:"planning",   name:"选题策划中心", group:"内容", icon:"▦", render:()=>ModulePlanning.render(document.getElementById("work")) },
+  { id:"assets",     name:"内容资产库",   group:"内容", icon:"▤", badge:()=>(Data.get("articles")||[]).length, render:()=>ModuleAssets.render(document.getElementById("work")) },
   { id:"wechat",     name:"公众号运营",   group:"渠道", icon:"◉", render:()=>ModuleWechat.render(document.getElementById("work")) },
   { id:"website",    name:"网站运营",     group:"渠道", icon:"◍", render:()=>ModuleWebsite.render(document.getElementById("work")) },
-  { id:"analytics",  name:"数据分析",     group:"洞察", icon:"▁", render:()=>ModuleAnalytics.render(document.getElementById("work")) },
+  { id:"analytics",  name:"数据分析",     group:"数据", icon:"▁", render:()=>ModuleAnalytics.render(document.getElementById("work")) },
   { id:"monitoring", name:"系统监控",     group:"系统", icon:"⬡", badge:()=>(Data.get("risks")||[]).filter(r=>r.level==="critical").length||0, render:()=>ModuleMonitoring.render(document.getElementById("work")) },
   { id:"automation", name:"自动化任务",   group:"系统", icon:"⟳", render:()=>ModuleAutomation.render(document.getElementById("work")) },
   { id:"settings",   name:"系统设置",     group:"系统", icon:"⚒", render:()=>ModuleSettings.render(document.getElementById("work")) },
-  { id:"designer",   name:"模板设计中心", group:"系统", icon:"✦", render:()=>ModuleDesigner.render(document.getElementById("work")) },
+  // 模板设计中心不再单独占导航（阶段3.2：移入设置页入口），路由保留兼容旧链接
+  { id:"designer",   name:"模板设计中心", group:"系统", icon:"✦", nav:false, render:()=>ModuleDesigner.render(document.getElementById("work")) },
 ];
-const GROUP_ORDER = ["经营","生产","渠道","洞察","系统"];
+const GROUP_ORDER = ["总览","内容","渠道","数据","系统"];
 
 function currentModule(){ return MODULES.find(m=>m.id===location.hash.replace("#","")) || MODULES[0]; }
 
@@ -23,7 +25,7 @@ async function renderNav(){
   const hid=NavLayout.hidden(); const order=NavLayout.order();
   const groups=GROUP_ORDER.filter(g=>MODULES.some(m=>m.group===g && !hid[m.id]));
   sc.innerHTML=groups.map(g=>`<div class="nav-group"><div class="nav-group-title">${g}</div>${
-    MODULES.filter(m=>m.group===g && !hid[m.id])
+    MODULES.filter(m=>m.group===g && !hid[m.id] && m.nav!==false)
       .sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))
       .map(m=>`<div class="nav-item" data-m="${m.id}">
       <span class="ic">${m.icon}</span><span class="lbl">${m.name}</span>

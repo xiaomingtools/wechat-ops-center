@@ -1,0 +1,127 @@
+{
+ "pages": {
+  "经营驾驶舱": {
+   "route": "#dashboard",
+   "rendered": true,
+   "title": "经营驾驶舱",
+   "cards": 10,
+   "empty_notices": [
+    "数据不足",
+    "数据不足"
+   ],
+   "nav_reachable": true,
+   "page_error_now": null
+  },
+  "内容生产中心": {
+   "route": "#production",
+   "rendered": true,
+   "title": "内容生产中心",
+   "cards": 16,
+   "empty_notices": [
+    "暂无",
+    "暂无"
+   ],
+   "nav_reachable": true,
+   "page_error_now": null
+  },
+  "选题策划中心": {
+   "route": "#planning",
+   "rendered": true,
+   "title": "选题策划中心",
+   "cards": 2,
+   "empty_notices": [],
+   "nav_reachable": true,
+   "page_error_now": null
+  },
+  "内容资产库": {
+   "route": "#assets",
+   "rendered": true,
+   "title": "内容资产库",
+   "cards": 0,
+   "empty_notices": [],
+   "nav_reachable": true,
+   "page_error_now": null
+  },
+  "公众号运营": {
+   "route": "#wechat",
+   "rendered": true,
+   "title": "公众号运营中心",
+   "cards": 6,
+   "empty_notices": [],
+   "nav_reachable": true,
+   "page_error_now": null
+  },
+  "网站运营": {
+   "route": "#website",
+   "rendered": true,
+   "title": "网站运营中心",
+   "cards": 3,
+   "empty_notices": [],
+   "nav_reachable": true,
+   "page_error_now": null
+  },
+  "数据分析": {
+   "route": "#analytics",
+   "rendered": true,
+   "title": "数据分析中心",
+   "cards": 7,
+   "empty_notices": [
+    "数据不足",
+    "数据不足"
+   ],
+   "nav_reachable": true,
+   "page_error_now": null
+  },
+  "系统监控": {
+   "route": "#monitoring",
+   "rendered": true,
+   "title": "系统监控中心",
+   "cards": 4,
+   "empty_notices": [],
+   "nav_reachable": true,
+   "page_error_now": null
+  },
+  "自动化任务": {
+   "route": "#automation",
+   "rendered": true,
+   "title": "自动化任务中心",
+   "cards": 4,
+   "empty_notices": [],
+   "nav_reachable": true,
+   "page_error_now": null
+  },
+  "系统设置": {
+   "route": "#settings",
+   "rendered": true,
+   "title": "系统设置中心",
+   "cards": 5,
+   "empty_notices": [],
+   "nav_reachable": true,
+   "page_error_now": null
+  },
+  "模板设计中心": {
+   "route": "#designer",
+   "rendered": true,
+   "title": "模板设计中心",
+   "cards": 5,
+   "empty_notices": [],
+   "nav_reachable": true,
+   "page_error_now": null
+  }
+ },
+ "nav_count": 11,
+ "data_accuracy": {
+  "real_api": {
+   "followers": 15,
+   "readers30d": 421,
+   "published": 36,
+   "pending": 7,
+   "total": 40
+  },
+  "page_text_follower": null,
+  "page_text_readers": null,
+  "note": "以真实 /api/app overview 为基准：粉丝/阅读/发布/待发布；页面不得虚构",
+  "no_fabricated_chart": "所有图表走 V7.lineChart/barChart，空数据时渲染『数据不足』空态（已验证 analytics/dashboard 空态文案）"
+ },
+ "page_errors_all": []
+}

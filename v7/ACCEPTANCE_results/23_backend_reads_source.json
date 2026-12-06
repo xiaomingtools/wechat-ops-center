@@ -1,0 +1,55 @@
+{
+ "checked_at": "2026-12-06T09:19:58.516324+07:00",
+ "error": null,
+ "api_hits": [
+  {
+   "url": "https://mp.weixin.qq.com/mp/fereport?action=csp_report",
+   "status": 200
+  },
+  {
+   "url": "https://mp.weixin.qq.com/cgi-bin/webreport",
+   "status": 200
+  },
+  {
+   "url": "https://mp.weixin.qq.com/cgi-bin/sysnotify?actioncode=batchreport_notifymsg",
+   "status": 200
+  },
+  {
+   "url": "https://mp.weixin.qq.com/mp/fereport?action=csp_report",
+   "status": 200
+  },
+  {
+   "url": "https://mp.weixin.qq.com/mp/fereport?action=csp_report",
+   "status": 200
+  },
+  {
+   "url": "https://mp.weixin.qq.com/misc/appmsganalysis?action=report&type=daily_v2&",
+   "status": 200
+  },
+  {
+   "url": "timestamp=1796437204&action=get_article_stat_tendency_and_source&fingerprint=3de7a49371d8092d4ea0bbdb3a556275&",
+   "status": 200
+  },
+  {
+   "url": "4&end_timestamp=1796437204&article_source=9999&offset=0&count=10&fingerprint=3de7a49371d8092d4ea0bbdb3a556275&",
+   "status": 200
+  },
+  {
+   "url": "4&end_timestamp=1796437204&article_source=9999&offset=0&count=10&fingerprint=3de7a49371d8092d4ea0bbdb3a556275&",
+   "status": 200
+  }
+ ],
+ "js_arrays": [],
+ "date_fragments": [
+  "2026-11-06</text><text dominant-baseline=\"central\" text-anchor=\"middle\" y=\"5.5\" transform=\"translate(207.4694 301)\" fill=\"#8D8D8D\"",
+  "2026-11-11</text><text dominant-baseline=\"central\" text-anchor=\"middle\" y=\"5.5\" transform=\"translate(367.9859 301)\" fill=\"#8D8D8D\"",
+  "2026-11-16</text><text dominant-baseline=\"central\" text-anchor=\"middle\" y=\"5.5\" transform=\"translate(528.5023 301)\" fill=\"#8D8D8D\"",
+  "2026-11-21</text><text dominant-baseline=\"central\" text-anchor=\"middle\" y=\"5.5\" transform=\"translate(689.0188 301)\" fill=\"#8D8D8D\"",
+  "2026-11-26</text><text dominant-baseline=\"central\" text-anchor=\"middle\" y=\"5.5\" transform=\"translate(849.5352 301)\" fill=\"#8D8D8D\"",
+  "2026-12-01</text><g clip-path=\"url(#zr0-c0)\"><path d=\"M46.953 204.275L79.0563 67.775L111.1596 211.1L143.2629 258.875L175.3662 238.",
+  "2026-11-27&amp;type=int&amp;pageVersion=1&amp;token=924397043&amp;lang=zh_CN\" target=\"_blank\" class=\"operate_link\">详情</a> <a href=",
+  "2026-11-11&amp;type=int&amp;pageVersion=1&amp;token=924397043&amp;lang=zh_CN\" target=\"_blank\" class=\"operate_link\">详情</a> <a href=",
+  "2026-11-23&amp;type=int&amp;pageVersion=1&amp;token=924397043&amp;lang=zh_CN\" target=\"_blank\" class=\"operate_link\">详情</a> <a href=",
+  "2026-11-08&amp;type=int&amp;pageVersion=1&amp;token=924397043&amp;lang=zh_CN\" target=\"_blank\" class=\"operate_link\">详情</a> <a href="
+ ]
+}

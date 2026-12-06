@@ -1,0 +1,40 @@
+{
+ "checked_at": "2026-12-06T09:09:30.011729+07:00",
+ "modules": {
+  "dashboard": [
+   {
+    "title": "未来选题",
+    "empty": "◷暂无未来选题thisWeekPlan.upcoming 为空",
+    "zeros": 0
+   }
+  ],
+  "analytics": [],
+  "production": [
+   {
+    "title": "制作",
+    "empty": "◷暂无",
+    "zeros": 0
+   },
+   {
+    "title": "审核",
+    "empty": "◷暂无",
+    "zeros": 0
+   }
+  ],
+  "planning": [
+   {
+    "title": "未来选题",
+    "empty": "◷暂无未来选题",
+    "zeros": 0
+   }
+  ],
+  "assets": [],
+  "wechat": [],
+  "website": [],
+  "monitoring": [],
+  "automation": [],
+  "settings": [],
+  "designer": []
+ },
+ "page_errors": []
+}

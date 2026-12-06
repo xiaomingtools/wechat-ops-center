@@ -1,0 +1,108 @@
+{
+ "modules": {
+  "经营驾驶舱": {
+   "route": "dashboard",
+   "title": "经营驾驶舱",
+   "textLen": 1869,
+   "cards": 22,
+   "rendered": true
+  },
+  "内容生产中心": {
+   "route": "production",
+   "title": "内容生产中心",
+   "textLen": 1212,
+   "cards": 16,
+   "rendered": true
+  },
+  "选题策划中心": {
+   "route": "planning",
+   "title": "选题策划中心",
+   "textLen": 1143,
+   "cards": 2,
+   "rendered": true
+  },
+  "内容资产库": {
+   "route": "assets",
+   "title": "内容资产库",
+   "textLen": 1021,
+   "cards": 0,
+   "rendered": true
+  },
+  "公众号运营": {
+   "route": "wechat",
+   "title": "公众号运营中心",
+   "textLen": 2602,
+   "cards": 10,
+   "rendered": true
+  },
+  "网站运营": {
+   "route": "website",
+   "title": "网站运营中心",
+   "textLen": 2538,
+   "cards": 7,
+   "rendered": true
+  },
+  "数据分析": {
+   "route": "analytics",
+   "title": "数据分析中心",
+   "textLen": 855,
+   "cards": 7,
+   "rendered": true
+  },
+  "系统监控": {
+   "route": "monitoring",
+   "title": "系统监控中心",
+   "textLen": 998,
+   "cards": 12,
+   "rendered": true
+  },
+  "自动化任务": {
+   "route": "automation",
+   "title": "自动化任务中心",
+   "textLen": 2310,
+   "cards": 4,
+   "rendered": true
+  },
+  "系统设置": {
+   "route": "settings",
+   "title": "系统设置中心",
+   "textLen": 593,
+   "cards": 5,
+   "rendered": true
+  },
+  "模板设计中心": {
+   "route": "designer",
+   "title": "模板设计中心",
+   "textLen": 1419,
+   "cards": 11,
+   "rendered": true
+  }
+ },
+ "checks": {
+  "source": "cloud",
+  "overview": {
+   "followers": 15,
+   "publishedCount": 36,
+   "pendingDrafts": 7,
+   "totalArticles": 40,
+   "wxLoginState": "LOGGED_IN"
+  }
+ },
+ "template": {
+  "light": {
+   "theme": "light",
+   "current": "light"
+  },
+  "light_after_reload": {
+   "theme": "light",
+   "current": "light"
+  },
+  "switch_persist_ok": true
+ },
+ "page_errors": [],
+ "verdict": {
+  "issues": [],
+  "issue_count": 0,
+  "passed": true
+ }
+}

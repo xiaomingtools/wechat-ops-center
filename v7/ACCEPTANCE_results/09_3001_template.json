@@ -1,0 +1,25 @@
+{
+ "before": "rgb(13, 20, 36)",
+ "changed": {
+  "ok": true,
+  "bg": "rgb(18, 52, 86)"
+ },
+ "saved": "custom-1796484888734",
+ "savedBg": "rgb(18, 52, 86)",
+ "afterReload": {
+  "bg": "rgb(18, 52, 86)",
+  "current": "custom-1796484888734"
+ },
+ "lightBg": "rgb(244, 247, 252)",
+ "lightAfter": {
+  "theme": "light",
+  "bg": "rgb(244, 247, 252)"
+ },
+ "resetBg": "rgb(13, 20, 36)",
+ "edit_ok": true,
+ "save_ok": true,
+ "persist_ok": true,
+ "switch_ok": true,
+ "reset_ok": true,
+ "page_errors": []
+}

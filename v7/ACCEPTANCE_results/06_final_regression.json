@@ -1,0 +1,26 @@
+{
+ "pages": {
+  "dashboard": "OK",
+  "production": "OK",
+  "planning": "OK",
+  "assets": "OK",
+  "wechat": "OK",
+  "website": "OK",
+  "analytics": "OK",
+  "monitoring": "OK",
+  "automation": "OK",
+  "settings": "OK",
+  "designer": "OK"
+ },
+ "errors": [],
+ "version_labels": {
+  "dashboard_has_V7_0": true,
+  "dashboard_bare_V6_1": false,
+  "settings_product_V7": true
+ },
+ "all_modules_render": true,
+ "service": {
+  "http_3101_code": 200,
+  "port_3101_reachable": true
+ }
+}

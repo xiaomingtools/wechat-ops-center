@@ -14,16 +14,16 @@ const ModuleWebsite = {
     const withReceipt=published.filter(a=>a.guideId&&a.guideId!=="-").length;
     // 概况
     work.innerHTML+=`<div class="grid cols-4" style="margin-bottom:14px">
-      ${V7.kpi({icon:"🌐",label:"网站已发布",value:published.length,sub:`outcome=PUBLISHED 记录 · 其中 ${withReceipt} 条有回执ID`})}
+      ${V7.kpi({icon:"🌐",label:"网站已发布",value:published.length,sub:`真实发布回执记录 · 其中 ${withReceipt} 条有回执ID`})}
       ${V7.kpi({icon:"⏳",label:"待部署",value:pending.length,sub:"内容已准备，待 OWNER 授权"})}
       ${V7.kpi({icon:"▤",label:"内容总数",value:arts.length,sub:"manifest 登记"})}
       ${V7.kpi({icon:"✓",label:"网站发布率",value:Data.get("overview")?.passRate!=null?(Data.get("overview").passRate+"%"):'缺失',sub:"已发布/总数（原通关率）"})}
     </div>`;
     // 待部署
-    work.innerHTML+=`<div class="card" style="margin-bottom:14px"><div class="ch"><h3>待部署内容</h3><span class="sub">内容已准备，未部署（无 PUBLISHED 回执）</span><span class="badge warn">待 OWNER 授权</span></div>
+    work.innerHTML+=`<div class="card" style="margin-bottom:14px"><div class="ch"><h3>待部署内容</h3><span class="sub">内容已准备，未部署（无发布回执）</span><span class="badge warn">待 OWNER 授权</span></div>
       ${pending.length?this.rows(pending):V7.empty("无待部署内容")}</div>`;
     // 已发布
-    work.innerHTML+=`<div class="card" style="margin-bottom:14px"><div class="ch"><h3>已发布内容</h3><span class="sub">以 outcome=PUBLISHED 记录判定；回执ID缺失的标"未核验"，可用上方只读探测核对页面</span></div>
+    work.innerHTML+=`<div class="card" style="margin-bottom:14px"><div class="ch"><h3>已发布内容</h3><span class="sub">以真实发布回执记录判定；回执ID缺失的标"未核验"，可用上方只读探测核对页面</span></div>
       ${published.length?this.rows(published):V7.empty("暂无已发布")}</div>`;
     // 线上检查
     work.innerHTML+=`<div class="card"><div class="ch"><h3>线上页面检查</h3><span class="sub">只读：核对回执 URL 是否 200</span></div>

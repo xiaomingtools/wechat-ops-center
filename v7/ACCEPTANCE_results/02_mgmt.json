@@ -1,0 +1,41 @@
+{
+ "1_new_save": {
+  "customs_after_new": [
+   "custom-1796438822218"
+  ],
+  "new_created": true
+ },
+ "2_duplicate": {
+  "count_before": 1,
+  "count_after": 2,
+  "duplicated": true
+ },
+ "3_rename": {
+  "new_name": "副本X",
+  "renamed_ok": true
+ },
+ "4_switch": {
+  "current_template": "custom-1796438822218",
+  "switched_to_target": true
+ },
+ "5_delete": {
+  "deleted_id": "custom-1796438822218",
+  "gone": true
+ },
+ "6_export_import": {
+  "target": "custom-1796438822218-copy-1796438822645",
+  "missing_before_import": false,
+  "restored_vars_match": true,
+  "import_restored": true
+ },
+ "7_default_protection": {
+  "preset_still_defined": true,
+  "get_default_still_works": true,
+  "ui_has_del_for_preset": false
+ },
+ "7b_import_safety": {
+  "bad_json_rejected": true,
+  "non_v7_rejected": true,
+  "existing_unchanged": true
+ }
+}
