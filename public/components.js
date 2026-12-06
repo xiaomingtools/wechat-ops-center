@@ -48,6 +48,32 @@ const V7 = {
     '待发布':['info','待发布'],'writing':['info','制作中'],'done':['ok','已交付'],'blocked':['crit','被拦截']};
     const t=m[s]||['muted',s||'缺失']; return V7.badge(t[0],t[1]); },
 
+  // 统一文章详情（阶段1：唯一数据源逐条核对入口，5个页面共用同一渲染口径）
+  // 数据只来自 /api/app 的 articles（articleId/webStatus/wxStatus/wxPublishedAt）与 wxSync.lastVerifiedAt
+  articleDetail(idOrDate){
+    const arts=Data.get("articles")||[];
+    const a=arts.find(x=>x.articleId===idOrDate)||arts.find(x=>(x.id||x.date)===idOrDate)||arts.find(x=>x.date===idOrDate);
+    if(!a){ V7.toast("未找到文章档案","warn"); return; }
+    const wxSync=Data.get("wxSync")||{};
+    const pub=a.wxPublishedAt||{};
+    const rows=[
+      ["文章ID", `<code style="font-size:11px">${V7.esc(a.articleId||'缺失')}</code>`],
+      ["日期", a.date||"—"],
+      ["标题", V7.esc(a.title||'缺失')],
+      ["分类", V7.esc(a.category||'—')],
+      ["网站状态", V7.statusBadge(a.webStatus==="PUBLISHED"?"PUBLISHED":"pending")+` <span class="muted" style="font-size:11px">回执ID ${V7.esc(a.guideId&&a.guideId!=='-'?String(a.guideId):'未核验（无回执记录）')}</span>`],
+      ["公众号状态", V7.statusBadge(a.wxStatus||'UNVERIFIED')+
+        (a.wxStatus==="PUBLISHED"&&pub.datetime?` <span class="muted" style="font-size:11px">发表：${V7.esc(pub.datetime)}${pub.weak?'（弱匹配，建议人工确认）':''} · 后台原文「${V7.esc((pub.backend_title||'').slice(0,24))}」`:'')+
+        (a.wxStatus==="NOT_FOUND"?` <span class="muted" style="font-size:11px">全量发表记录中无此标题</span>`:'')],
+      ["采集核验", wxSync.lastVerifiedAt?V7.fmtTime7(wxSync.lastVerifiedAt):'未核验（从未成功采集）'],
+      ["草稿状态", V7.statusBadge(a.draftStatus||'pending')+` <span class="muted" style="font-size:11px">图 ${V7.num(a.images)!=null?a.images:'—'}</span>`],
+      ["阅读/分享", `${V7.num(a.wechatReads)!=null?a.wechatReads:'—'} / ${V7.num(a.shares)!=null?a.shares:'—'}（缺失不补 0）`],
+      ["网站链接", a.webStatus==="PUBLISHED"?`<a href="${V7.esc(a.websiteUrl||'')}" target="_blank" style="color:var(--accent-2);font-size:11px">${V7.esc(a.websiteUrl||'')} ↗</a>`:'<span class="muted">未上线</span>'],
+    ];
+    V7.drawer("文章核对 · "+(a.articleId||a.date), rows.map(r=>`<div class="dr-row"><span class="k">${r[0]}</span><span class="v">${r[1]}</span></div>`).join('')+
+      `<div class="muted" style="font-size:11px;margin-top:10px">口径：网站状态=网站回执记录；公众号状态=只读采集（与网站独立判定）；两者不一致属待同步，不互相推断。</div>`);
+  },
+
   // 表格（含列定义 + 数据 + 可选分页/排序）
   table(cols,rows,opt){ opt=opt||{}; const start=(opt.page||1); const per=opt.pageSize||rows.length;
     const slice=opt.pageSize?rows.slice((start-1)*per,start*per):rows;

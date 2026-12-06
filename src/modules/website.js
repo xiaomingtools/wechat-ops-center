@@ -34,11 +34,14 @@ const ModuleWebsite = {
     document.getElementById("wsProbeBtn").onclick=()=>this.probe();
   },
   rows(list){
-    const cols=[{key:"date",label:"日期"},{key:"title",label:"标题",render:a=>`<div style="max-width:300px;font-weight:600">${V7.esc(V7.miss(a.title))}</div>`},
+    const cols=[{key:"date",label:"日期"},{key:"title",label:"标题",render:a=>`<div style="max-width:280px;font-weight:600;cursor:pointer;text-decoration:underline dotted" onclick="V7.articleDetail('${V7.esc(a.articleId||a.date)}')">${V7.esc(V7.miss(a.title))}</div>`},
       {key:"webStatus",label:"状态",render:a=>a.webStatus==="PUBLISHED"?V7.badge("ok","已上线"):V7.badge("warn","待授权部署")},
+      // 阶段1：公众号状态列（与网站独立判定，唯一数据源同口径）
+      {key:"wxStatus",label:"公众号",render:a=>V7.statusBadge(a.wxStatus||'UNVERIFIED')},
       // P0-3：无回执ID标"未核验"，不写"无"（误导为已核验但无ID）
       {key:"guideId",label:"回执ID",render:a=>a.guideId&&a.guideId!=="-"?V7.esc(a.guideId):V7.statusBadge('未核验')},
-      {key:"verifyAt",label:"核验时间",render:a=>a.verifiedAt?V7.timeAgo(a.verifiedAt):'缺失'},
+      {key:"verifyAt",label:"核验时间",render:a=>a.verifiedAt?V7.fmtTime7(a.verifiedAt):'缺失'},
+      {key:"detail",label:"核对",render:a=>`<button class="btn sm ghost" onclick="V7.articleDetail('${V7.esc(a.articleId||a.date)}')">详情</button>`},
       // P0-3：待部署行不显示"打开"链接（未上线，打开会误导）
       {key:"websiteUrl",label:"链接",render:a=>a.webStatus==="PUBLISHED"&&a.websiteUrl?`<a href="${V7.esc(a.websiteUrl)}" target="_blank" style="color:var(--accent-2);font-size:11px;text-decoration:none">打开 ↗</a>`:'<span class="muted">未上线</span>'}];
     return V7.table(cols, list);

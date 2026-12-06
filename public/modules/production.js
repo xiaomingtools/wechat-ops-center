@@ -63,10 +63,12 @@ const ModuleProduction = {
     const dr=Data.get("drafts")?.find(d=>d.date===date);
     const lc=Data.get("articleLifecycle")?.find(a=>a.publishDate===date);
     const rows=[];
+    rows.push(["文章ID", `<code style="font-size:11px">${V7.esc(wr?.articleId||"—")}</code>`]);
     rows.push(["选题",V7.esc(e?.title||"—")]);
     rows.push(["分类",e?.category_code||"—"]);
     rows.push(["网站状态", wr&&wr.webStatus==="PUBLISHED"?V7.badge("ok","已上线"):V7.badge("warn","待授权部署")]);
-    rows.push(["公众号状态", dr?V7.badge("warn","草稿已验证，等待 OWNER 发表"):V7.badge("muted","无草稿记录")]);
+    // 阶段1：公众号状态改真实采集口径（旧硬编码"草稿已验证，等待 OWNER 发表"会把已发表文章标错）
+    rows.push(["公众号状态", V7.statusBadge(wr?.wxStatus||'UNVERIFIED')]);
     rows.push(["素材图片", dr?`${dr.actualImages}/${dr.expectedImages}`:"—"]);
     if(lc){ rows.push(["30天阅读", V7.num(lc.reads30d)!=null?V7.num(lc.reads30d):"—"]); rows.push(["生命周期标签",(lc.tags||[]).join("、")||"—"]); }
     const body=`${rows.map(r=>`<div class="dr-row"><span class="k">${r[0]}</span><span class="v">${r[1]}</span></div>`).join('')}

@@ -53,22 +53,17 @@ const ModuleAssets = {
       {key:"title",label:"标题",render:a=>`<div style="font-weight:600;max-width:280px;cursor:pointer" data-asset="${V7.esc(a.id||a.date)}">${V7.esc(a.title)}</div><div class="muted" style="font-size:11px;margin-top:2px">${V7.esc(a.category||'—')}</div>`},
       {key:"date",label:"日期"},
       {key:"webStatus",label:"网站",render:a=>V7.statusBadge(a.webStatus==="PUBLISHED"?"PUBLISHED":(a.webStatus||'缺失'))},
-      {key:"draftStatus",label:"公众号(历史核验)",render:a=>V7.statusBadge(a.draftStatus||'缺失')},
+      {key:"wxStatus",label:"公众号",render:a=>V7.statusBadge(a.wxStatus||'UNVERIFIED')},
+      {key:"draftStatus",label:"草稿(历史核验)",render:a=>V7.statusBadge(a.draftStatus||'缺失')},
       {key:"images",label:"图",render:a=>V7.num(a.images)!=null?a.images:'缺失'},
       {key:"reads",label:"30d阅读",render:a=>{const lc=Data.get("articleLifecycle")?.find(x=>x.publishDate===a.date);return lc&&V7.num(lc.reads30d)!=null?V7.num(lc.reads30d):'缺失';}}
     ];
     return V7.table(cols, rows.slice(slice, slice+this.pageSize), {pageSize:this.pageSize, page:this.page});
   },
   open(id){
-    const a=Data.get("articles")?.find(x=>(x.id||x.date)===id); if(!a)return;
-    const lc=Data.get("articleLifecycle")?.find(x=>x.publishDate===a.date);
-    const dr=Data.get("drafts")?.find(d=>d.date===a.date);
-    const rows=[["日期",a.date],["分类",a.category||"—"],["网站状态",V7.statusBadge(a.webStatus==="PUBLISHED"?"PUBLISHED":"pending")],
-      ["公众号状态",V7.statusBadge(a.draftStatus||"pending")],["图片数",dr?`${dr.actualImages}/${dr.expectedImages}`:(V7.num(a.images)!=null?a.images:"—")],
-      ["30天阅读",lc&&V7.num(lc.reads30d)!=null?lc.reads30d:"—"],["分享",lc&&V7.num(lc.shares)!=null?lc.shares:"—"]];
-    const body=`${rows.map(r=>`<div class="dr-row"><span class="k">${r[0]}</span><span class="v">${r[1]}</span></div>`).join('')}
-      ${lc?`<div style="margin-top:12px"><b style="font-size:13px">生命周期阶段</b>${(lc.stages||[]).map(s=>`<div class="dr-row"><span class="k">${V7.esc(s.label)}</span><span class="v ${s.value==='待观察'?'muted':''}" style="font-size:12px">${V7.esc(s.value)}${s.note?` <span class="muted" style="font-size:10px">(${V7.esc(s.note.slice(0,20))})</span>`:''}</span></div>`).join('')}</div>`:''}`;
-    V7.drawer("资产详情 · "+a.date, body);
+    const a=Data.get("articles")?.find(x=>(x.id||x.date)===id)||Data.get("articles")?.find(x=>x.articleId===id); if(!a)return;
+    // 阶段1：统一核对口径（articleId + 网站回执 + 公众号采集状态），与详情弹窗组件同源
+    V7.articleDetail(a.articleId||a.date);
   },
   preview(url){
     V7.modal("素材预览（保持原始比例）",

@@ -1,0 +1,351 @@
+{
+ "api_truth": {
+  "followers": 16,
+  "publishedCount": 37,
+  "totalArticles": 41,
+  "pendingDrafts": 0,
+  "alertCount": 0,
+  "risks": 1,
+  "pubArticles": 37,
+  "pendingArticles": 4,
+  "drafts": 0,
+  "draftsVerified": 0,
+  "draftsUnverified": 0,
+  "kbPublished": 8
+ },
+ "pages": {
+  "dashboard": {
+   "title": "经营驾驶舱",
+   "kpis": [
+    {
+     "lab": "今日 2026-12-06",
+     "val": "数据截至 2026-12-06"
+    },
+    {
+     "lab": "数据更新",
+     "val": "5小时前"
+    },
+    {
+     "lab": "系统状态",
+     "val": "运行中"
+    },
+    {
+     "lab": "系统告警",
+     "val": "0"
+    },
+    {
+     "lab": "公众号粉丝",
+     "val": "16"
+    },
+    {
+     "lab": "近30天阅读",
+     "val": "426"
+    },
+    {
+     "lab": "网站已发布",
+     "val": "37"
+    },
+    {
+     "lab": "内容总数",
+     "val": "41"
+    },
+    {
+     "lab": "本期新增",
+     "val": "7"
+    },
+    {
+     "lab": "全量已发布",
+     "val": "37"
+    },
+    {
+     "lab": "公众号草稿队列",
+     "val": "0"
+    },
+    {
+     "lab": "网站待部署",
+     "val": "4"
+    },
+    {
+     "lab": "昨日阅读",
+     "val": "12"
+    }
+   ],
+   "textLen": 2265,
+   "hasUnverified": false,
+   "hasNoReceiptNote": false,
+   "hasOutcomeNote": true,
+   "hasRiskNote": true,
+   "hasCollectLabel": true
+  },
+  "production": {
+   "title": "内容生产中心",
+   "kpis": [],
+   "textLen": 1188,
+   "hasUnverified": false,
+   "hasNoReceiptNote": false,
+   "hasOutcomeNote": false,
+   "hasRiskNote": false,
+   "hasCollectLabel": false
+  },
+  "planning": {
+   "title": "选题策划中心",
+   "kpis": [],
+   "textLen": 1044,
+   "hasUnverified": false,
+   "hasNoReceiptNote": false,
+   "hasOutcomeNote": false,
+   "hasRiskNote": false,
+   "hasCollectLabel": false
+  },
+  "assets": {
+   "title": "内容资产库",
+   "kpis": [],
+   "textLen": 1209,
+   "hasUnverified": false,
+   "hasNoReceiptNote": false,
+   "hasOutcomeNote": false,
+   "hasRiskNote": false,
+   "hasCollectLabel": false
+  },
+  "wechat": {
+   "title": "公众号运营中心",
+   "kpis": [
+    {
+     "lab": "粉丝",
+     "val": "16"
+    },
+    {
+     "lab": "近30天阅读",
+     "val": "426"
+    },
+    {
+     "lab": "公众号草稿队列",
+     "val": "0"
+    },
+    {
+     "lab": "登录态",
+     "val": "LOGGED_IN"
+    }
+   ],
+   "textLen": 2591,
+   "hasUnverified": false,
+   "hasNoReceiptNote": false,
+   "hasOutcomeNote": false,
+   "hasRiskNote": false,
+   "hasCollectLabel": false
+  },
+  "website": {
+   "title": "网站运营中心",
+   "kpis": [
+    {
+     "lab": "网站已发布",
+     "val": "37"
+    },
+    {
+     "lab": "待部署",
+     "val": "4"
+    },
+    {
+     "lab": "内容总数",
+     "val": "41"
+    },
+    {
+     "lab": "网站发布率",
+     "val": "90%"
+    }
+   ],
+   "textLen": 3824,
+   "hasUnverified": true,
+   "hasNoReceiptNote": true,
+   "hasOutcomeNote": true,
+   "hasRiskNote": false,
+   "hasCollectLabel": false
+  },
+  "analytics": {
+   "title": "数据分析中心",
+   "kpis": [],
+   "textLen": 1502,
+   "hasUnverified": false,
+   "hasNoReceiptNote": false,
+   "hasOutcomeNote": false,
+   "hasRiskNote": false,
+   "hasCollectLabel": false
+  },
+  "monitoring": {
+   "title": "系统监控中心",
+   "kpis": [
+    {
+     "lab": "微信 API Token",
+     "val": "LOGGED_IN"
+    },
+    {
+     "lab": "浏览器采集登录态",
+     "val": "LOGGED_IN"
+    },
+    {
+     "lab": "授权有效性",
+     "val": "已检查"
+    },
+    {
+     "lab": "数据采集状态",
+     "val": "RUNNING"
+    },
+    {
+     "lab": "数据同步(本地/云)",
+     "val": "有"
+    },
+    {
+     "lab": "最近健康检查",
+     "val": "2026-12-06T07:09:22.534Z"
+    },
+    {
+     "lab": "最近快照",
+     "val": "snapshot-2026-12-06.json"
+    },
+    {
+     "lab": "最近报告",
+     "val": "2026-11-29.json"
+    }
+   ],
+   "textLen": 975,
+   "hasUnverified": false,
+   "hasNoReceiptNote": false,
+   "hasOutcomeNote": false,
+   "hasRiskNote": false,
+   "hasCollectLabel": false
+  },
+  "automation": {
+   "title": "自动化任务中心",
+   "kpis": [],
+   "textLen": 3661,
+   "hasUnverified": false,
+   "hasNoReceiptNote": false,
+   "hasOutcomeNote": false,
+   "hasRiskNote": false,
+   "hasCollectLabel": false
+  },
+  "settings": {
+   "title": "系统设置中心",
+   "kpis": [],
+   "textLen": 589,
+   "hasUnverified": false,
+   "hasNoReceiptNote": false,
+   "hasOutcomeNote": false,
+   "hasRiskNote": false,
+   "hasCollectLabel": false
+  },
+  "designer": {
+   "title": "模板设计中心",
+   "kpis": [
+    {
+     "lab": "粉丝",
+     "val": "16"
+    },
+    {
+     "lab": "30天阅读",
+     "val": "426"
+    },
+    {
+     "lab": "已发布",
+     "val": "37"
+    },
+    {
+     "lab": "内容总数",
+     "val": "41"
+    },
+    {
+     "lab": "待发布",
+     "val": "0"
+    },
+    {
+     "lab": "通关率",
+     "val": "90%"
+    }
+   ],
+   "textLen": 1403,
+   "hasUnverified": false,
+   "hasNoReceiptNote": false,
+   "hasOutcomeNote": false,
+   "hasRiskNote": false,
+   "hasCollectLabel": false
+  }
+ },
+ "reconcile": {
+  "粉丝一致": {
+   "dashboard": "16",
+   "wechat": [
+    "16"
+   ],
+   "truth": 16,
+   "pass": true
+  },
+  "近30天阅读一致": {
+   "dashboard": "426",
+   "wechat": [
+    "426"
+   ],
+   "truth": 37,
+   "note": "阅读值应为真实 API，不虚构",
+   "pass": true
+  },
+  "网站已发布一致": {
+   "dashboard": "37",
+   "website": [
+    "37"
+   ],
+   "truth": 37,
+   "pass": true
+  },
+  "内容总数一致": {
+   "dashboard": "41",
+   "website": [
+    "41"
+   ],
+   "truth": 41,
+   "pass": true
+  },
+  "公众号草稿队列一致": {
+   "dashboard": "0",
+   "wechat": null,
+   "truth": 0,
+   "pass": true
+  },
+  "P0-1草稿回读口径": {
+   "wechat_KPI": "0",
+   "truth_drafts": 0,
+   "pass": true
+  },
+  "P0-4告警风险分开": {
+   "dashboard_系统告警": "0",
+   "dashboard_经营风险提示": true,
+   "risks_truth": 1,
+   "pass": true
+  },
+  "P1-9采集次数": {
+   "dashboard_label": true,
+   "old_was_always_0": true,
+   "pass": true
+  },
+  "P1-7未来选题": {
+   "items": [],
+   "count": 0,
+   "unique": true,
+   "no_done": true,
+   "pass": true
+  },
+  "P0-3回执未核验": {
+   "page_has_unverified": true,
+   "website_title_ok": true,
+   "pass": true
+  },
+  "无页面错误": {
+   "errors": [],
+   "pass": true
+  }
+ },
+ "page_errors": [],
+ "verdict": {
+  "passed": true,
+  "failed": []
+ }
+}

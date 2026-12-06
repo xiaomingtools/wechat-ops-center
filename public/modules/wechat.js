@@ -95,9 +95,10 @@ const ModuleWechat = {
     const wxByDate={}; arts.forEach(a=>{ if(!wxByDate[a.date]) wxByDate[a.date]=a.wxStatus; });
     const rows=ph.map(x=>({...x, pub:x.outcome==="PUBLISHED"&&x.guideId!=="-" }));
     // 公众号状态以只读采集为准：NOT_FOUND 显示"公众号未发表"，不沿用网站回执误导
-    const cols=[{key:"date",label:"日期"},{key:"title",label:"标题",render:x=>V7.esc(x.title)},
+    const cols=[{key:"date",label:"日期"},{key:"title",label:"标题",render:x=>`<span style="cursor:pointer;text-decoration:underline dotted" onclick="V7.articleDetail('${V7.esc(x.articleId||x.date)}')">${V7.esc(x.title)}</span>`},
       {key:"outcome",label:"网站回执",render:x=>V7.statusBadge(x.outcome==="PUBLISHED"?"PUBLISHED":x.outcome)},
-      {key:"wechatPub",label:"公众号发表",render:x=>wxByDate[x.date]==="NOT_FOUND"?V7.statusBadge("NOT_FOUND"):(x.pub?V7.badge("ok","已上线(网站)"):`<span class="muted">由 OWNER 人工发表</span>`)}];
+      {key:"wechatPub",label:"公众号发表",render:x=>wxByDate[x.date]==="NOT_FOUND"?V7.statusBadge("NOT_FOUND"):(x.pub?V7.badge("ok","已上线(网站)"):`<span class="muted">由 OWNER 人工发表</span>`)},
+      {key:"detail",label:"核对",render:x=>`<button class="btn sm ghost" onclick="V7.articleDetail('${V7.esc(x.articleId||x.date)}')">详情</button>`}];
     return V7.table(cols, rows);
   },
   fanReadCard(ov){

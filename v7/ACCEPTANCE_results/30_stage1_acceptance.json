@@ -1,0 +1,489 @@
+{
+ "api_truth": {
+  "total": 41,
+  "byId": {
+   "art-2026-12-06-01": {
+    "date": "2026-12-06",
+    "title": "报销PDF怎么拆成单页？免安装拆分方法与",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 290,
+    "verifiedAt": "2026-12-05T11:37:02.669Z",
+    "articleId": "art-2026-12-06-01"
+   },
+   "art-2026-12-05-01": {
+    "date": "2026-12-05",
+    "title": "Excel 重复数据怎么快速清理？整行去",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 289,
+    "verifiedAt": "2026-12-04T11:18:46.602Z",
+    "articleId": "art-2026-12-05-01"
+   },
+   "art-2026-12-04-01": {
+    "date": "2026-12-04",
+    "title": "U盘格式化前必须备份的3类文件与操作步骤",
+    "web": "PUBLISHED",
+    "wx": "NOT_FOUND",
+    "guideId": 288,
+    "verifiedAt": "2026-12-03T13:09:13.994Z",
+    "articleId": "art-2026-12-04-01"
+   },
+   "art-2026-12-03-01": {
+    "date": "2026-12-03",
+    "title": "商品图换背景怎么做？3步免费去除背景实操",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 287,
+    "verifiedAt": "2026-12-02T13:54:43.168Z",
+    "articleId": "art-2026-12-03-01"
+   },
+   "art-2026-12-02-01": {
+    "date": "2026-12-02",
+    "title": "合同扫描转可编辑文字：3款免费OCR工具",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 286,
+    "verifiedAt": "2026-12-01T12:05:45.213Z",
+    "articleId": "art-2026-12-02-01"
+   },
+   "art-2026-12-01-01": {
+    "date": "2026-12-01",
+    "title": "PDF压缩怎么做？先检查这3项再动手（画",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 285,
+    "verifiedAt": "2026-11-30T11:19:10.165Z",
+    "articleId": "art-2026-12-01-01"
+   },
+   "art-2026-11-30-01": {
+    "date": "2026-11-30",
+    "title": "周报PPT用什么做？Gamma 与 Ca",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 284,
+    "verifiedAt": "2026-11-29T11:16:08.676Z",
+    "articleId": "art-2026-11-30-01"
+   },
+   "art-2026-11-29-01": {
+    "date": "2026-11-29",
+    "title": "Windows 自带 Win+V 剪贴板",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 283,
+    "verifiedAt": "2026-11-28T11:45:25.701Z",
+    "articleId": "art-2026-11-29-01"
+   },
+   "art-2026-11-28-01": {
+    "date": "2026-11-28",
+    "title": "AI 排的北京一日游靠谱吗：账目机检加官",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 282,
+    "verifiedAt": "2026-11-27T11:35:27.927Z",
+    "articleId": "art-2026-11-28-01"
+   },
+   "art-2026-11-27-01": {
+    "date": "2026-11-27",
+    "title": "AI 写年终总结实测：两版声明一样，一版",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 281,
+    "verifiedAt": "2026-11-26T11:25:23.139Z",
+    "articleId": "art-2026-11-27-01"
+   },
+   "art-2026-11-26-01": {
+    "date": "2026-11-26",
+    "title": "AI 算账实测：4 道真账问 360 问",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 280,
+    "verifiedAt": "2026-11-25T11:32:55.571Z",
+    "articleId": "art-2026-11-26-01"
+   },
+   "art-2026-11-25-01": {
+    "date": "2026-11-25",
+    "title": "Excel 公式不会写？让免费 AI 帮",
+    "web": "PENDING",
+    "wx": "PUBLISHED",
+    "guideId": "",
+    "verifiedAt": null,
+    "articleId": "art-2026-11-25-01"
+   },
+   "art-2026-11-24-01": {
+    "date": "2026-11-24",
+    "title": "零成本把 AI 装进自己电脑：Ollam",
+    "web": "PENDING",
+    "wx": "PUBLISHED",
+    "guideId": 279,
+    "verifiedAt": "2026-11-23T11:34:41.455Z",
+    "articleId": "art-2026-11-24-01"
+   },
+   "art-2026-11-23-01": {
+    "date": "2026-11-23",
+    "title": "AI 帮你写周报实测：秘塔把流水账整理成",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 278,
+    "verifiedAt": "2026-11-22T11:31:12.727Z",
+    "articleId": "art-2026-11-23-01"
+   },
+   "art-2026-11-22-01": {
+    "date": "2026-11-22",
+    "title": "公众号 30 天真实数据：585 人阅读",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 277,
+    "verifiedAt": "2026-11-21T11:06:20.151Z",
+    "articleId": "art-2026-11-22-01"
+   },
+   "art-2026-11-21-01": {
+    "date": "2026-11-21",
+    "title": "AI 搜索二连测：同一个问题，百度查了 ",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 276,
+    "verifiedAt": "2026-11-21T05:00:31.860Z",
+    "articleId": "art-2026-11-21-01"
+   },
+   "art-2026-11-19-01": {
+    "date": "2026-11-19",
+    "title": "不登录就能用的 AI 实测：文心一言、通",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 275,
+    "verifiedAt": "2026-11-19T00:43:51.691Z",
+    "articleId": "art-2026-11-19-01"
+   },
+   "art-2026-11-18-01": {
+    "date": "2026-11-18",
+    "title": "会议记录丢给 AI：行动项、负责人、截止",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 274,
+    "verifiedAt": "2026-11-17T11:45:45.109Z",
+    "articleId": "art-2026-11-18-01"
+   },
+   "art-2026-11-17-01": {
+    "date": "2026-11-17",
+    "title": "免费免注册的 AI 搜索实测：秘塔 7 ",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 273,
+    "verifiedAt": "2026-11-16T11:08:37.617Z",
+    "articleId": "art-2026-11-17-01"
+   },
+   "art-2026-11-16-01": {
+    "date": "2026-11-16",
+    "title": "42 亿播放的 Vibe 知识视频是什么",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 272,
+    "verifiedAt": "2026-11-15T11:03:42.750Z",
+    "articleId": "art-2026-11-16-01"
+   },
+   "art-2026-11-15-01": {
+    "date": "2026-11-15",
+    "title": "一条 AI 视频要花多少积分？82、63",
+    "web": "PENDING",
+    "wx": "PUBLISHED",
+    "guideId": "",
+    "verifiedAt": null,
+    "articleId": "art-2026-11-15-01"
+   },
+   "art-2026-11-14-01": {
+    "date": "2026-11-14",
+    "title": "WPS 弹窗广告怎么彻底关闭？官方设置路",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 267,
+    "verifiedAt": "2026-11-13T11:10:07.648Z",
+    "articleId": "art-2026-11-14-01"
+   },
+   "art-2026-11-13-01": {
+    "date": "2026-11-13",
+    "title": "C 盘满了怎么清理？存储感知、系统文件与",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 266,
+    "verifiedAt": "2026-11-12T11:09:50.838Z",
+    "articleId": "art-2026-11-13-01"
+   },
+   "art-2026-11-12-01": {
+    "date": "2026-11-12",
+    "title": "Excel 文件损坏打不开怎么修复？打开",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 265,
+    "verifiedAt": "2026-11-11T11:10:18.038Z",
+    "articleId": "art-2026-11-12-01"
+   },
+   "art-2026-11-11-01": {
+    "date": "2026-11-11",
+    "title": "PDF 文件太大发不出去：免费压缩的正确",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 264,
+    "verifiedAt": "2026-11-11T03:43:20.765Z",
+    "articleId": "art-2026-11-11-01"
+   },
+   "art-2026-11-10-01": {
+    "date": "2026-11-10",
+    "title": "扫描合同太斜、文字搜不到：OCR工具怎样",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 263,
+    "verifiedAt": "2026-11-09T11:05:45.303Z",
+    "articleId": "art-2026-11-10-01"
+   },
+   "art-2026-11-09-01": {
+    "date": "2026-11-09",
+    "title": "客户要“最终稿”时：Word修订、PDF",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 262,
+    "verifiedAt": "2026-11-08T16:02:17.684Z",
+    "articleId": "art-2026-11-09-01"
+   },
+   "art-2026-11-08-01": {
+    "date": "2026-11-08",
+    "title": "换电脑前，浏览器资料到底该迁什么：书签、",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 261,
+    "verifiedAt": "2026-11-07T11:10:00.494Z",
+    "articleId": "art-2026-11-08-01"
+   },
+   "art-2026-11-07-01": {
+    "date": "2026-11-07",
+    "title": "下载文件自动归档前：先预览，别把资料分错",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 260,
+    "verifiedAt": "2026-11-07T03:55:43.163Z",
+    "articleId": "art-2026-11-07-01"
+   },
+   "art-2026-11-06-01": {
+    "date": "2026-11-06",
+    "title": "AI图片会员值不值得开：先用3张样图试清",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 259,
+    "verifiedAt": "2026-11-06T01:34:51.516Z",
+    "articleId": "art-2026-11-06-01"
+   },
+   "art-2026-11-05-01": {
+    "date": "2026-11-05",
+    "title": "换电脑迁资料：先列清单再复制，别把旧电脑",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 255,
+    "verifiedAt": "2026-11-04T14:11:59.348Z",
+    "articleId": "art-2026-11-05-01"
+   },
+   "art-2026-11-04-01": {
+    "date": "2026-11-04",
+    "title": "U盘插上电脑却不显示：先判断盘符，别急着",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 254,
+    "verifiedAt": "2026-11-03T13:38:56.112Z",
+    "articleId": "art-2026-11-04-01"
+   },
+   "art-2026-11-03-01": {
+    "date": "2026-11-03",
+    "title": "扫描PDF转可编辑文字：表格与日期的核对",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 247,
+    "verifiedAt": "2026-11-03T03:19:52.652Z",
+    "articleId": "art-2026-11-03-01"
+   },
+   "art-2026-11-02-01": {
+    "date": "2026-11-02",
+    "title": "LibreOffice配合AI修改Wor",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 243,
+    "verifiedAt": "2026-11-02T04:12:10.401Z",
+    "articleId": "art-2026-11-02-01"
+   },
+   "art-2026-11-01-01": {
+    "date": "2026-11-01",
+    "title": "ChatGPT截图表格转Excel教程：",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 230,
+    "verifiedAt": "2026-11-01T02:15:52.908Z",
+    "articleId": "art-2026-11-01-01"
+   },
+   "art-2026-10-31-01": {
+    "date": "2026-10-31",
+    "title": "AI辅助PowerRename批量改名：",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 229,
+    "verifiedAt": "2026-10-31T09:56:00.289Z",
+    "articleId": "art-2026-10-31-01"
+   },
+   "art-2026-10-30-01": {
+    "date": "2026-10-30",
+    "title": "Gamma与Canva五页周报PPT对比",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 228,
+    "verifiedAt": "2026-10-30T01:07:56.452Z",
+    "articleId": "art-2026-10-30-01"
+   },
+   "art-2026-10-29-01": {
+    "date": "2026-10-29",
+    "title": "Gemini Notebook资料版本核",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 227,
+    "verifiedAt": "2026-10-29T01:10:58.371Z",
+    "articleId": "art-2026-10-29-01"
+   },
+   "art-2026-10-28-01": {
+    "date": "2026-10-28",
+    "title": "ChatGPT商品图换背景教程：保留主体",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 196,
+    "verifiedAt": "2026-10-28T01:14:51.070Z",
+    "articleId": "art-2026-10-28-01"
+   },
+   "art-2026-10-27-01": {
+    "date": "2026-10-27",
+    "title": "ChatGPT会议纪要整理教程：从文字记",
+    "web": "PUBLISHED",
+    "wx": "PUBLISHED",
+    "guideId": 168,
+    "verifiedAt": "2026-10-27T01:07:31.112Z",
+    "articleId": "art-2026-10-27-01"
+   },
+   "art-2026-10-26-01": {
+    "date": "2026-10-26",
+    "title": "Gemini Notebook（原Not",
+    "web": "PENDING",
+    "wx": "PUBLISHED",
+    "guideId": 149,
+    "verifiedAt": "2026-10-26T01:22:34.429Z",
+    "articleId": "art-2026-10-26-01"
+   }
+  },
+  "webPublished": 37,
+  "webPending": 4,
+  "wxPublished": 40,
+  "wxNotFound": 1,
+  "drafts": 0
+ },
+ "reconcile": {
+  "A1_网站页逐行对账": {
+   "rows": 41,
+   "matched": 41,
+   "bad": [],
+   "pass": true
+  },
+  "A2_资产页逐行对账": {
+   "rows": 12,
+   "checked": 12,
+   "bad": [],
+   "pass": true
+  },
+  "A3_公众号页状态": {
+   "has_notpub_card": true,
+   "has_pending_card": true,
+   "draft_queue_empty_note": true,
+   "pass": true
+  },
+  "B1_网站已发布一致": {
+   "dashboard": "37",
+   "website": "37",
+   "truth": 37,
+   "pass": true
+  },
+  "B2_内容总数一致": {
+   "dashboard": "41",
+   "website": "41",
+   "truth": 41,
+   "pass": true
+  },
+  "B3_网站待部署一致": {
+   "dashboard": "4",
+   "website": "4",
+   "truth": 4,
+   "pass": true
+  },
+  "B4_资产库同源": {
+   "assets_api_total": 41,
+   "truth": 41,
+   "pass": true
+  },
+  "C1_详情弹窗逐条核对": {
+   "checks": 2,
+   "pass": true
+  },
+  "C2_生产页详情修正": {
+   "drawer": "内容详情 · 2026-12-04\n✕\n文章ID\nart-2026-12-04-01\n选题\nU盘格式化前必须备份的3类文件与操作步骤\n分类\nai-office\n网站状态\n已上线\n公众号状态\n公众号未发表\n素材图片\n—\n30天阅读\n—\n生命周期标签\n—\n生产记录\n把U盘格式化前最容易漏的文件按三类盘清",
+   "pass": true
+  },
+  "D1_无NaN": {
+   "hits": [],
+   "pass": true
+  },
+  "D2_告警风险拆分": {
+   "dashboard_has_risk": true,
+   "pass": true
+  },
+  "D3_选题去重排已上线": {
+   "count": 0,
+   "unique": true,
+   "no_done": true,
+   "pass": true
+  },
+  "D4_自动化真实字段": {
+   "has_collect_result": true,
+   "has_executed": true,
+   "has_error": true,
+   "pass": true
+  },
+  "D5_时区统一": {
+   "plus07_count": 76,
+   "pass": true
+  },
+  "D6_无页面错误": {
+   "errors": [],
+   "pass": true
+  }
+ },
+ "detail_checks": [
+  {
+   "articleId": "art-2026-12-06-01",
+   "expect": [
+    "文章ID",
+    "已发布",
+    "回执ID",
+    "发表："
+   ],
+   "shown": "文章核对 · art-2026-12-06-01\n✕\n文章ID\nart-2026-12-06-01\n日期\n2026-12-06\n标题\n报销PDF怎么拆成单页？免安装拆分方法与避坑\n分类\nfile-pdf\n网站状态\n已发布 回执ID 290\n公众号状态\n已发布 发表：今天 10:08 · 后台原文「报销PDF要拆开？别一页页手动拖」\n采集核验\n2026-12-06 11:31 (+07)\n草稿状态\n",
+   "pass": true
+  },
+  {
+   "articleId": "art-2026-12-04-01",
+   "expect": [
+    "文章ID",
+    "公众号未发表",
+    "已发布"
+   ],
+   "shown": "文章核对 · art-2026-12-04-01\n✕\n文章ID\nart-2026-12-04-01\n日期\n2026-12-04\n标题\nU盘格式化前必须备份的3类文件与操作步骤\n分类\nai-office\n网站状态\n已发布 回执ID 288\n公众号状态\n公众号未发表 全量发表记录中无此标题\n采集核验\n2026-12-06 11:31 (+07)\n草稿状态\n待处理 图 5\n阅读/分享\n— / —（缺失不",
+   "pass": true
+  }
+ ],
+ "bug_regression": {},
+ "page_errors": [],
+ "verdict": {
+  "passed": true,
+  "failed": []
+ }
+}

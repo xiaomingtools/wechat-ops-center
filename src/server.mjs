@@ -387,6 +387,9 @@ function collect() {
       id: e.guide_id ?? '', articleId: `art-${e.business_date}-${String(_idSeq[e.business_date]).padStart(2, '0')}`,
       date: e.business_date, title: e.title,
       category: e.category_code || '',
+      // 阶段1：补齐网站渠道回执ID与核验时间（回执优先，缺失标未核验，不伪装）
+      guideId: wr.guide_id ?? e.guide_id ?? '',
+      verifiedAt: wr.checked_at || null,
       webStatus: wr.outcome === 'PUBLISHED' ? 'PUBLISHED' : (pub ? 'VERIFIED' : 'PENDING'),
       wxStatus: hit ? (hit.wx_state || 'UNVERIFIED') : 'UNVERIFIED',
       wxPublishedAt: hit?.wx_published_at || null,
@@ -427,6 +430,7 @@ function collect() {
     const outcome = wr.outcome || (isPublished(wr, dr) ? 'PUBLISHED' : (isDraftVerified(dr) ? 'DRAFT_VERIFIED' : 'pending'));
     return {
       date: e.business_date, title: e.title,
+      articleId: `art-${e.business_date}-01`,
       guideId: wr.guide_id ?? e.guide_id ?? '-',
       outcome,
       draftAllPass: dr.checks?.all_pass || false,
