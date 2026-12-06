@@ -25,8 +25,10 @@ const ModuleMonitoring = {
     </div>`;
     // 时间线（最近执行）
     work.innerHTML+=`<div class="card" style="margin-bottom:14px"><div class="ch"><h3>最近执行时间</h3></div>
-      ${[["最近数据捕获",sys.lastDataCapture],["最近快照",sys.lastSnapshot],["最近报告",sys.lastReport],["最近同步",sys.lastSync],["最近健康检查",sys.lastHealthyCheck],["最近授权检查",as.lastAuthCheckAt],["最近成功采集",as.lastSuccessCollectAt]]
-        .map(r=>`<div class="dr-row"><span class="k">${r[0]}</span><span class="v">${r[1]?V7.timeAgo(r[1])+" · "+V7.esc(String(r[1]).slice(0,19)):"—"}</span></div>`).join('')}</div>`;
+      ${[["最近数据捕获",sys.lastDataCapture],["最近同步",sys.lastSync],["最近健康检查",sys.lastHealthyCheck],["最近授权检查",as.lastAuthCheckAt],["最近成功采集",as.lastSuccessCollectAt]]
+        .map(r=>`<div class="dr-row"><span class="k">${r[0]}</span><span class="v">${r[1]?V7.timeAgo(r[1])+" · "+V7.esc(V7.fmtTime7(r[1])):"—"}</span></div>`).join('')}
+      <div class="dr-row"><span class="k">最近快照</span><span class="v">${V7.esc(V7.miss(sys.lastSnapshot))}</span></div>
+      <div class="dr-row"><span class="k">最近报告</span><span class="v">${V7.esc(V7.miss(sys.lastReport))}</span></div></div>`;
     // 异常 + 恢复
     work.innerHTML+=`<div class="grid cols-2" style="margin-bottom:14px">
       ${V7.card("最近错误 / 风险",risks.length+" 项",`<span class="badge ${risks.some(r=>r.level==='critical')?'crit':'ok'}">${risks.some(r=>r.level==='critical')?"有严重项":"无严重"}</span>`,

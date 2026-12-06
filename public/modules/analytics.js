@@ -12,13 +12,19 @@ const ModuleAnalytics = {
     const n=+this.range;
     // 粉丝趋势
     work.innerHTML+=`<div class="grid cols-2" style="margin-bottom:14px">
-      ${V7.card("粉丝增长趋势","真实 trend 数据","", t.length?V7.lineChart(t.slice(0,n).reverse()):V7.empty("数据不足","暂无粉丝历史序列，不伪造"))}
+      ${V7.card("粉丝增长趋势","真实 trend 数据","", t.some(x=>V7.num(x.total)!=null)
+        ? V7.lineChart(t.slice(0,n).reverse().map(x=>({label:x.date||"",value:x.total})))
+        : V7.empty("数据不足","暂无粉丝历史序列，不伪造"))}
       ${V7.card("阅读量趋势","周度阅读（workLog）","", this._readsChart(wr,n))}
     </div>`;
-    // 文章表现排名
+    // 文章表现排名（P1-10：标签改用标题+数值，不再只有日期）
     const rank=al.filter(a=>V7.num(a.reads30d)!=null).sort((a,b)=>(b.reads30d||0)-(a.reads30d||0)).slice(0,10);
-    work.innerHTML+=`<div class="card" style="margin-bottom:14px"><div class="ch"><h3>文章表现排名（Top ${Math.min(rank.length,10)} · 30天阅读）</h3><span class="sub">articleLifecycle 真实值</span></div>
-      ${rank.length?V7.barChart(rank.map(a=>({label:a.publishDate, value:a.reads30d}))):V7.empty("数据不足","暂无带阅读数据的文章记录")}</div>`;
+    work.innerHTML+=`<div class="card" style="margin-bottom:14px"><div class="ch"><h3>文章表现排名（Top ${Math.min(rank.length,10)} · 30天阅读）</h3><span class="sub">articleLifecycle 真实值 · 横条为标题，右侧标数值</span></div>
+      ${rank.length?`<div style="display:flex;flex-direction:column;gap:7px">${rank.map(a=>`<div style="display:flex;align-items:center;gap:10px;font-size:12px">
+        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${V7.esc(a.title||'')}">${V7.esc((a.title||'缺失').slice(0,28))}</span>
+        <span style="width:52px;text-align:right;font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums">${a.reads30d}</span>
+        <span style="width:70px;text-align:right;color:var(--text-3);font-size:10px">${V7.esc(V7.miss(a.publishDate))}</span></div>`).join('')}</div>`
+        :V7.empty("数据不足","暂无带阅读数据的文章记录")}</div>`;
     // 发布趋势 + 渠道
     const ph=Data.get("publishHistory")||[];
     const pubByDate={}; ph.forEach(x=>{pubByDate[x.date]=(pubByDate[x.date]||0)+1;});
@@ -32,17 +38,25 @@ const ModuleAnalytics = {
     work.innerHTML+=`<div class="grid cols-2">${V7.card("周度经营","真实周数据","",this.weekCard())} ${V7.card("月度经营","真实月汇总（按 publishDate）","",this.monthCard())}</div>`;
   },
   _readsChart(wr,n){
-    const d=wr.filter(x=>V7.num(x.reads)!=null).slice(0,n).reverse();
+    // 阅读历史真实来源是 dailyBriefs.overview.yesterdayReads；dailyBrief(date=D) 的值属于 D-1 天，横轴按数据所属日期标注
+    const src=Data.get("dailyBriefs")||[];
+    const d=src.filter(x=>V7.num(x.overview?.yesterdayReads)!=null).slice(0,n).reverse();
     if(!d.length)return V7.empty("数据不足","暂无阅读历史，不伪造趋势");
-    return V7.lineChart(d.map(x=>({label:x.date||"",value:x.reads})));
+    return V7.lineChart(d.map(x=>{
+      const dt=new Date((x.date||"")+"T00:00:00Z"); const prev=new Date(dt.getTime()-86400000);
+      return {label:isNaN(dt.getTime())?"缺失":prev.toISOString().slice(0,10), value:x.overview.yesterdayReads};}));
   },
   channelCard(ov){
-    const rows=[["公众号·搜索占比",ov.searchPct!=null?ov.searchPct+"%":"待补采",ov.searchPct!=null?ov.searchPct:null],
-      ["公众号·推荐占比",ov.recommendPct!=null?ov.recommendPct+"%":"待补采",ov.recommendPct!=null?ov.recommendPct:null],
-      ["网站·已发布",Data.publishedArticles().length+" 篇",null]];
-    const hasVal=rows.some(r=>r[2]!=null);
-    if(!hasVal)return V7.empty("数据不足","渠道占比未补采，不伪造数值");
-    return V7.donut(rows.map((r,i)=>({label:r[0],value:r[2]||1,color:["var(--brand)","var(--accent)","var(--accent-2)"][i]})),{center:hasVal?"—":""})
+    // P1-10：只用真实非零占比画环图；无真实值不画环图、中心不显示"—"
+    const search=V7.num(ov.searchPct), rec=V7.num(ov.recommendPct);
+    const parts=[];
+    if(search!=null&&search>0) parts.push({label:'搜索',value:search,color:'var(--brand)'});
+    if(rec!=null&&rec>0) parts.push({label:'推荐',value:rec,color:'var(--accent)'});
+    const rows=[["公众号·搜索占比",search!=null?search+"%":'待补采'],
+      ["公众号·推荐占比",rec!=null?rec+"%":'待补采'],
+      ["网站·已发布",Data.publishedArticles().length+" 篇"]];
+    const chart=parts.length?V7.donut(parts,{center:parts.length+' 项真实占比',centerLabel:'已补采'}):'';
+    return (chart||V7.empty("数据不足","渠道占比未补采，不伪造环图"))
       + `<div style="margin-top:10px">${rows.map(r=>`<div class="dr-row"><span class="k">${r[0]}</span><span class="v">${V7.esc(r[1])}</span></div>`).join('')}
       <div class="muted" style="font-size:10px;margin-top:6px">${V7.esc(ov.channelsNote||"渠道为近30天窗口真实数据；未补采显示待补采")}</div></div>`;
   },

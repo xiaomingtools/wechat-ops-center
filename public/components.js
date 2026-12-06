@@ -7,9 +7,19 @@ const V7 = {
   el(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstElementChild; },
   esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); },
   num(v){ if(v==null||v===''||isNaN(v)) return null; return Number(v); },
-  fmtN(v){ const n=V7.num(v); if(n==null) return '—'; return n>=10000?(n/10000).toFixed(1).replace(/\.0$/,'')+'万':n.toLocaleString(); },
-  fmtDate(s){ if(!s) return '—'; const d=new Date(s); if(isNaN(d)) return s; return d.toISOString().slice(0,10); },
-  timeAgo(s){ if(!s) return '—'; const m=Math.round((Date.now()-new Date(s))/60000); if(m<1)return'刚刚';if(m<60)return m+'分钟前';const h=Math.round(m/60);if(h<24)return h+'小时前';return Math.round(h/24)+'天前'; },
+  // 缺失值统一显示"缺失"（评审要求：空值一律显示"缺失"，不显示 0）
+  miss(v){ return (v==null||v===''||(typeof v==='number'&&isNaN(v)))?'缺失':v; },
+  fmtN(v){ const n=V7.num(v); if(n==null) return '缺失'; return n>=10000?(n/10000).toFixed(1).replace(/\.0$/,'')+'万':n.toLocaleString(); },
+  // 统一按 UTC+7 显示：支持 "2026-12-05T18:38:02+0700" 与 "...Z" 两种原始格式
+  fmtDate(s){ if(!s) return '缺失'; const d=new Date(s); if(isNaN(d.getTime())) return '缺失';
+    const t=new Date(d.getTime()+7*3600*1000); return t.toISOString().slice(0,10); },
+  // UTC+7 完整时间：YYYY-MM-DD HH:MM
+  fmtTime7(s){ if(!s) return '缺失'; const d=new Date(s); if(isNaN(d.getTime())) return '缺失';
+    const t=new Date(d.getTime()+7*3600*1000); return t.toISOString().slice(0,16).replace('T',' ')+' (+07)'; },
+  // P0-5：非法/空日期不再产生 NaN，统一"缺失"
+  timeAgo(s){ if(!s) return '缺失'; const t=new Date(s).getTime(); if(!isFinite(t)) return '缺失';
+    const m=Math.round((Date.now()-t)/60000); if(!isFinite(m)) return '缺失';
+    if(m<1)return'刚刚';if(m<60)return m+'分钟前';const h=Math.round(m/60);if(h<24)return h+'小时前';return Math.round(h/24)+'天前'; },
   dot(level){ return `<span class="dot ${level}"></span>`; },
 
   // KPI 卡
@@ -29,11 +39,14 @@ const V7 = {
   badge(level,text){ return `<span class="badge ${level||'muted'}">${text}</span>`; },
   // 状态→级别映射（业务：草稿已验证/待发表/已上线等）
   statusBadge(s){ const m={'已上线':['ok','已上线'],'PUBLISHED':['ok','已发布'],'已发布':['ok','已发布'],
-    'draft_verified':['warn','草稿已验证待发表'],'DRAFT_VERIFIED':['warn','草稿已验证待发表'],
-    '已验证待发表':['warn','已验证待发表'],'UPLOADED_VERIFIED':['warn','已上传核验'],
+    'draft_verified':['warn','状态待同步'],'DRAFT_VERIFIED':['warn','状态待同步'],
+    '状态待同步':['warn','状态待同步'],'已验证待发表':['warn','状态待同步'],'UPLOADED_VERIFIED':['warn','已上传核验'],
+    'IN_DRAFTBOX':['info','在草稿箱'],'UNVERIFIED':['muted','未核验'],
+    'NOT_FOUND':['crit','公众号未发表'],
+    '未核验':['crit','未核验（缺回读证据）'],'缺失':['muted','缺失'],
     '待部署':['warn','待授权部署'],'待授权部署':['warn','待授权部署'],'pending':['muted','待处理'],'进行中':['info','进行中'],
     '待发布':['info','待发布'],'writing':['info','制作中'],'done':['ok','已交付'],'blocked':['crit','被拦截']};
-    const t=m[s]||['muted',s||'未知']; return V7.badge(t[0],t[1]); },
+    const t=m[s]||['muted',s||'缺失']; return V7.badge(t[0],t[1]); },
 
   // 表格（含列定义 + 数据 + 可选分页/排序）
   table(cols,rows,opt){ opt=opt||{}; const start=(opt.page||1); const per=opt.pageSize||rows.length;
@@ -87,7 +100,8 @@ const V7 = {
     const pts=data.map((d,i)=>`${x(i)},${y(d.value)}`).join(' ');
     const area=`${P},${H-P} ${pts} ${P+(n-1)*step},${H-P}`;
     const grid=[0,.25,.5,.75,1].map(f=>`<line class="grid" x1="${P}" y1="${P+f*(H-P*2)}" x2="${W-P}" y2="${P+f*(H-P*2)}"/>`).join('');
-    const labels=data.map((d,i)=>`<text x="${x(i)}" y="${H-8}" text-anchor="${i===0?'start':(i===n-1?'end':'middle')}">${V7.esc((d.label||'').slice(5))}</text>`).join('');
+    const shortLabel=s=>{ s=String(s||''); return s.length>5?s.slice(5):s; };
+    const labels=data.map((d,i)=>`<text x="${x(i)}" y="${H-8}" text-anchor="${i===0?'start':(i===n-1?'end':'middle')}">${V7.esc(shortLabel(d.label))}</text>`).join('');
     const dots=data.map((d,i)=>V7.num(d.value)!=null?`<circle cx="${x(i)}" cy="${y(d.value)}" r="3" fill="var(--brand)"><title>${d.label}: ${d.value}</title></circle>`:'').join('');
     return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="width:100%;height:${H}px">${grid}
       <polygon class="area" points="${area}" fill="var(--brand)"/><polyline points="${pts}" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${dots}

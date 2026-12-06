@@ -8,6 +8,9 @@ const ModuleAssets = {
   render(work){
     work.innerHTML=head("内容资产库","文章档案 · 图片素材 · 封面管理 · 版本记录",
       `<button class="btn sm" onclick="ModuleAssets.reset();ModuleAssets.render(document.getElementById('work'))">重置筛选</button>`);
+    // 口径说明（评审 Q3）：资产库 draftStatus=UPLOADED_VERIFIED 是历史上传核验记录（38篇），
+    // 与「公众号运营」7篇待发表草稿是两个不同列表：多数已上传核验文章已在网站发布，不在待发表队列。
+    work.innerHTML+=`<div class="datastale" style="margin-bottom:12px">口径：本库「公众号 UPLOADED_VERIFIED」表示文章档案里留有历史上传核验记录。「公众号运营」页的 ${(Data.get("drafts")||[]).length} 篇为后端草稿队列，经后台只读核对（2026-12-05）其公众号均<strong>已发表</strong>，显示为「状态待同步」（后端发表状态未回写，回写方案待确认），非当前待办。两列表来源不同，数量不一致不代表数据矛盾。</div>`;
     const cats=this.cats();
     work.innerHTML+=`<div class="toolbar">
       <div class="fld" style="min-width:240px"><span>🔍</span><input id="asQ" placeholder="搜索标题 / 关键词…" value="${V7.esc(this.q)}"></div>
@@ -49,10 +52,10 @@ const ModuleAssets = {
       {key:"thumb",label:"",render:a=>a.images?`<div class="imgbox" style="width:56px;height:40px" data-preview="${V7.esc(a.websiteUrl||'')}">▦</div>`:'',align:"left"},
       {key:"title",label:"标题",render:a=>`<div style="font-weight:600;max-width:280px;cursor:pointer" data-asset="${V7.esc(a.id||a.date)}">${V7.esc(a.title)}</div><div class="muted" style="font-size:11px;margin-top:2px">${V7.esc(a.category||'—')}</div>`},
       {key:"date",label:"日期"},
-      {key:"webStatus",label:"网站",render:a=>V7.statusBadge(a.webStatus==="PUBLISHED"?"PUBLISHED":(a.draftStatus==="UPLOADED_VERIFIED"?"draft_verified":"pending"))},
-      {key:"draftStatus",label:"公众号",render:a=>V7.statusBadge(a.draftStatus||"pending")},
-      {key:"images",label:"图",render:a=>V7.num(a.images)!=null?a.images:"—"},
-      {key:"reads",label:"30d阅读",render:a=>{const lc=Data.get("articleLifecycle")?.find(x=>x.publishDate===a.date);return lc&&V7.num(lc.reads30d)!=null?V7.num(lc.reads30d):"—";}}
+      {key:"webStatus",label:"网站",render:a=>V7.statusBadge(a.webStatus==="PUBLISHED"?"PUBLISHED":(a.webStatus||'缺失'))},
+      {key:"draftStatus",label:"公众号(历史核验)",render:a=>V7.statusBadge(a.draftStatus||'缺失')},
+      {key:"images",label:"图",render:a=>V7.num(a.images)!=null?a.images:'缺失'},
+      {key:"reads",label:"30d阅读",render:a=>{const lc=Data.get("articleLifecycle")?.find(x=>x.publishDate===a.date);return lc&&V7.num(lc.reads30d)!=null?V7.num(lc.reads30d):'缺失';}}
     ];
     return V7.table(cols, rows.slice(slice, slice+this.pageSize), {pageSize:this.pageSize, page:this.page});
   },

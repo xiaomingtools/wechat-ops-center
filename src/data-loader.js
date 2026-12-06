@@ -14,8 +14,13 @@ const Data = {
       const ct = r.headers.get("content-type") || "";
       if (ct.includes("json")) { this.source = "local"; return r.json(); }
     }
-    // 线上 /api/app 404 或未部署：回退已提交的业务快照（与 V6 线上同口径）
+    // 线上 /api/app 404 或未部署：① 优先读部署内同源 /data/appdata.json（数据随部署打包，步骤2）
     if (path === "app") {
+      try {
+        const rs = await fetch("/data/appdata.json", { cache: "no-store" });
+        if (rs.ok) { this.source = "packed"; return await rs.json(); }
+      } catch (e) { /* 落下方 raw 兜底 */ }
+      // ② raw 兜底（旧部署无打包数据时兼容）
       try {
         const rr = await fetch(this.RAW_DATA, { cache: "no-store" });
         if (rr.ok) { this.source = "cloud"; return await rr.json(); }
@@ -42,12 +47,19 @@ const Data = {
   get(k){ return this.cache?.[k]; },
   // 派生：已上线文章（仅真实 PUBLISHED 回执，FIX-01 口径）
   publishedArticles(){ const a=this.get("articles")||[]; return a.filter(x=>x.webStatus==="PUBLISHED"); },
-  // 派生：未来选题（thisWeekPlan.upcoming），兼容历史 today 计划作为「未来/今日」展示
+  // 派生：未来选题（P1-7 修复：按标题去重 + 已上线不再列为"未来"）
+  // 口径：只展示尚未上线（status 不含"已上线/PUBLISHED/已发布"）的排期；同一标题只保留一条。
   upcoming(){
-    const tw=this.get("thisWeekPlan")||{}; const out=[];
-    (tw.upcoming||[]).forEach(u=>out.push({date:u.date, title:u.title||"", status:u.status||""}));
-    if(tw.today && tw.today.title) out.push({date:tw.today.date||"今日", title:tw.today.title, status:tw.today.status||"", isToday:true});
-    if(tw.tomorrow && tw.tomorrow.title) out.push({date:tw.tomorrow.date||"明日", title:tw.tomorrow.title, status:tw.tomorrow.status||"待发布", isTomorrow:true});
+    const tw=this.get("thisWeekPlan")||{}; const out=[]; const seen=new Set();
+    const isDone=s=>/已上线|PUBLISHED|已发布/i.test(s||"");
+    const add=(date,title,status,extra)=>{
+      const key=(title||"").trim();
+      if(!key || seen.has(key) || isDone(status)) return;  // 去重 + 排除已上线
+      seen.add(key); out.push({date:date||"缺失", title:title, status:status||"缺失", ...(extra||{})});
+    };
+    (tw.upcoming||[]).forEach(u=>add(u.date,u.title,u.status));
+    if(tw.today && tw.today.title) add(tw.today.date||"今日",tw.today.title,tw.today.status,{isToday:true});
+    if(tw.tomorrow && tw.tomorrow.title) add(tw.tomorrow.date||"明日",tw.tomorrow.title,tw.tomorrow.status,{isTomorrow:true});
     return out;
   },
   // 派生：本地服务是否在运行（兼容历史值 "ok" 与当前值 "RUNNING"）

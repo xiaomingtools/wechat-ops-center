@@ -37,6 +37,27 @@ function isDraftVerified(draft) {
   return !!(draft && draft.status === "UPLOADED_VERIFIED" && draft.checks?.all_pass);
 }
 
+// ── 方案A（2026-12-06）：公众号发表状态，与网站回执分开判定 ──
+// 唯一来源 = wx_publish_state.json（wx_publish_collect.py 只读采集后台发表记录+草稿箱）。
+// 匹配规则：业务日期为主，标题辅助（仅作 ±0 日期内消歧）；无采集记录 → UNVERIFIED，
+// 不沿用旧状态当当前待办；每次成功核对时间见 wxPubState.lastVerifiedAt。
+function wxPubRecord(date, title) {
+  const arts = wxPubState?.articles || [];
+  const norm = s => String(s || '').replace(/[\s？?：:，,。！!（）()·]/g, '');
+  let hit = arts.find(a => a.date === date);
+  if (!hit && title) {
+    const t = norm(title).slice(0, 10);
+    if (t) hit = arts.find(a => norm(a.draft_title).slice(0, 10) === t);
+  }
+  return hit || null;
+}
+function wxStateOf(date, title) {
+  const hit = wxPubRecord(date, title);
+  if (hit) return hit.wx_state || 'UNVERIFIED';
+  return 'UNVERIFIED'; // 无采集记录：未核验，不推断
+}
+function isWxPublished(date, title) { return wxStateOf(date, title) === 'PUBLISHED'; }
+
 // ─── 数据采集 ────────────────────────────────────────────────
 // V6.1: 数据源改为每次请求实时重读（loadAll），修复历史 bug：
 //   ① 快照/粉丝/回执文件在进程启动时读一次，服务不重启则看板停留在旧快照
@@ -60,6 +81,8 @@ let wrFiles   = [];
 let latestWr  = {};
 let follower  = {};
 let wxSession = {};
+// 方案A（2026-12-06）：公众号发表状态只读采集结果（wx_publish_collect.py 产出，登录失效时立即停止不写入）
+let wxPubState = {};
 // 归档目录文件清单与文章台账：顶层占位，loadAll() 每次请求重读填充
 let dbFiles   = [];
 let wrsFiles  = [];
@@ -101,6 +124,7 @@ function loadAll() {
 
   follower  = loadJson(join(ROOT, "10_运营数据", "follower_watch.json")) || {};
   wxSession = loadJson(join(ROOT, "10_运营数据", "wx_session", "status.json")) || {};
+  wxPubState = loadJson(join(ROOT, "10_运营数据", "wx_publish_state.json")) || {};
 
   dbFiles   = listRe(dbDir,  /^\d{4}-\d{2}-\d{2}\.json$/);
   wrsFiles  = listRe(wrsDir, /^\d{4}-\d{2}-\d{2}\.json$/);
@@ -285,8 +309,11 @@ function collect() {
 
   const totalArticles = entries.length;
   const publishedCount = entries.filter(e => isPublished(webRec[e.business_date], draftMap[e.business_date])).length;
+  // 方案A：pendingDrafts = 公众号草稿队列（见下方 drafts 定义：已上传核验 且 公众号未发表 且 网站未发布）
   const pendingDrafts  = Object.entries(draftMap).filter(([date, d]) =>
-    d.status === "UPLOADED_VERIFIED" && !isPublished(webRec[date], d)
+    d.status === "UPLOADED_VERIFIED"
+    && !(webRec[date]?.outcome === 'PUBLISHED')
+    && !isWxPublished(date, d.title)
   ).length;
 
   const followers      = follower.total || 0;
@@ -346,16 +373,23 @@ function collect() {
     rate: s.total > 0 ? Math.round(s.published / s.total * 100) : 0,
   })).sort((a, b) => b.total - a.total);
 
-  // 文章列表
+  // 文章列表（方案A：articleId 运行时生成（art-<业务日期>-<当日序号>，唯一ID，标题仅辅助）；
+  // wxStatus 公众号状态与 webStatus 网站状态分列，无采集记录标 UNVERIFIED 不推断）
+  const _idSeq = {};
   const articles = entries.map(e => {
     const wr  = webRec[e.business_date] || {};
     const dr  = draftMap[e.business_date] || {};
     const pub = isPublished(wr, dr);
     const perfRow = perfRows.find(r => r.publish_date_site === e.business_date || (e.title && r.title && r.title.includes(e.title.slice(0, 6))));
+    _idSeq[e.business_date] = (_idSeq[e.business_date] || 0) + 1;
+    const hit = wxPubRecord(e.business_date, e.title) || wxPubRecord(e.business_date, dr?.title);
     return {
-      id: e.guide_id ?? '', date: e.business_date, title: e.title,
+      id: e.guide_id ?? '', articleId: `art-${e.business_date}-${String(_idSeq[e.business_date]).padStart(2, '0')}`,
+      date: e.business_date, title: e.title,
       category: e.category_code || '',
       webStatus: wr.outcome === 'PUBLISHED' ? 'PUBLISHED' : (pub ? 'VERIFIED' : 'PENDING'),
+      wxStatus: hit ? (hit.wx_state || 'UNVERIFIED') : 'UNVERIFIED',
+      wxPublishedAt: hit?.wx_published_at || null,
       draftStatus: dr?.status || 'pending',
       websiteUrl: `https://aitoolyan.com/guides/ai-tutorial-${e.business_date}`,
       sitePV: numv(perfRow?.site_pv),
@@ -367,15 +401,24 @@ function collect() {
     };
   }).reverse();
 
-  // 待发布草稿
+  // 待发布草稿（方案A：公众号草稿队列 = 已上传核验 且 公众号未发表 且 网站未发布；两路独立判定）
   const drafts = Object.entries(draftMap)
-    .filter(([date, d]) => d.status === "UPLOADED_VERIFIED" && !isPublished(webRec[date], d))
-    .map(([date, d]) => ({
-      date, title: d.title || '未命名', sha256: d.sha256?.slice(0, 8) || '',
-      expectedImages: d.expected_images || 0,
-      actualImages: d.checks?.readback_image_urls?.length || 0,
-      verifiedAt: d.verified_at || '',
-    })).reverse();
+    .filter(([date, d]) => d.status === "UPLOADED_VERIFIED"
+      && !(webRec[date]?.outcome === 'PUBLISHED')
+      && !isWxPublished(date, d.title))
+    .map(([date, d]) => {
+      const hit = wxPubRecord(date, d.title);
+      return {
+        date, title: d.title || '未命名', sha256: d.sha256?.slice(0, 8) || '',
+        expectedImages: d.expected_images || 0,
+        actualImages: d.checks?.readback_image_urls?.length || 0,
+        verifiedAt: d.verified_at || '',
+        wxState: wxStateOf(date, d.title),
+        wxPublishedAt: hit?.wx_published_at || null,
+        wxVerifiedAt: wxPubState?.lastVerifiedAt || null,
+        articleId: `art-${date}-01`,
+      };
+    }).reverse();
 
   // 发布历史
   const publishHistory = entries.slice(-20).reverse().map(e => {
@@ -1103,7 +1146,7 @@ function collect() {
       dataBrief,
       // V6.1 统计口径说明（§4：明确数字含义，避免总览/监控/目标互相误读）
       statsNote: {
-        articles: `总 ${totalArticles} 篇 = 已发布 ${publishedCount} + 待发布/进行中 ${totalArticles - publishedCount}；待发布草稿 ${pendingDrafts} 篇（已上传核验、等用户人工发表）。已发布判定基于真实回执（web_tutorials outcome=PUBLISHED 或 daily_drafts 全检通过）。`,
+        articles: `总 ${totalArticles} 篇 = 网站已发布 ${publishedCount} + 网站待部署/进行中 ${totalArticles - publishedCount}；公众号草稿队列 ${pendingDrafts} 篇（wx_publish_state 只读采集为准，与网站状态分开判定）。公众号已发表但网站待部署的文章仍属待办（见网站待部署队列）。`,
         alerts: `「告警 ${blocked.length}」= 发布被拦截记录（daily_drafts 中 _blocked_/_site_down/category-rejection 未解决项）；与「风险预警」相互独立——风险预警是系统对数据/状态的健康诊断（当前 ${risks.length} 项），二者口径不同，不互相替代。`,
         channels: `搜索/推荐占比 = 后台内容分析「近30天流量来源」真实值；${hasChannelData ? `来源快照 ${snapFiles[snapFiles.length - 1] || '未知'}` : '最近快照无渠道数据 → 显示"待补采"，不参与占比目标完成度计算'}。占比随 30 天窗口滑动，非固定值。`,
         freshness: `「数据新鲜度 正常/过期」仅指后台快照的采集时效（>48h=过期），≠ 今日所有数据类别都已更新；各类别独立状态见「数据更新状态」卡与「数据状态分级」表。`,
@@ -1122,6 +1165,15 @@ function collect() {
     },
     trend: trendDays, trendSource, userTrend, topics: derivedTopics, kanban, articles, drafts,
     publishHistory, categories, alerts: blocked.slice(-5),
+    // 方案A：公众号发表状态采集同步信息（只读采集，登录失效时页面显示"未核验（上次核验 …）"）
+    wxSync: {
+      loginState: wxPubState?.loginState || 'UNKNOWN',
+      collectedAt: wxPubState?.collectedAt || null,
+      lastVerifiedAt: wxPubState?.lastVerifiedAt || null,
+      collectedCount: (wxPubState?.records || []).length,
+      checkedArticles: (wxPubState?.articles || []).length,
+      stopped: wxPubState?.stopped || null,
+    },
     assets: { names: assetNames, lastDraft },
     topArticles, diagnostics: { findings, severity, summary: `发现 ${severity.critical} 个关键问题、${severity.warning} 个警告、${severity.info} 条信息` },
     strategies, annualPlan, wrChannels,
