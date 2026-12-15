@@ -45,6 +45,8 @@ const Data = {
     return { stale: h>48, hours:h, latest: d.overview?.latestCheck, label: d.overview?.dataBrief?.latestDataDate };
   },
   get(k){ return this.cache?.[k]; },
+  // V6.2 派生：今日应发题。与 auto_schedule_materialize.py 取题规则一致（approved && !produced 最早一条）
+  nextTask(){ return ((this.get("topicPipeline")||{}).queue||{}).next || null; },
   // 派生：已上线文章（仅真实 PUBLISHED 回执，FIX-01 口径）
   publishedArticles(){ const a=this.get("articles")||[]; return a.filter(x=>x.webStatus==="PUBLISHED"); },
   // 派生：未来选题（P1-7 修复：按标题去重 + 已上线不再列为"未来"）

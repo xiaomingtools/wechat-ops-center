@@ -4,6 +4,7 @@
 //         + V5.2 每日简报 / 周度决议 / 内容计划 / 数据更新台账
 //         + V6.0 经营日历 / 文章生命周期 / 经营实验 / 经验沉淀 / 经营目标追踪
 //         + V6.1 数据实时重读(loadAll) / 渠道真实映射 / 统计口径说明 / 目标 null 语义
+//         + V6.2 选题流水线（topic_decisions / auto_schedule / seven_day_review → topicPipeline，只读）
 // ============================================================
 import http from "node:http";
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
@@ -67,6 +68,10 @@ function isWxPublished(date, title) { return wxStateOf(date, title) === 'PUBLISH
 // 顶层仅保留路径常量与空初值；全部加载在 loadAll() 内完成。
 const snapDir = join(ROOT, "10_运营数据", "wechat_backend");
 const wrDir   = join(ROOT, "10_运营数据", "weekly_review");
+// V6.2 选题流水线三类真源（只读；看板不反向写回任何文件）
+const topicGateDir = join(ROOT, "10_运营数据", "topic_decisions");
+const queuePath    = join(ROOT, "10_运营数据", "auto_schedule", "production_queue.json");
+const weightPath   = join(ROOT, "10_运营数据", "seven_day_review", "topic_weight_latest.json");
 let man       = {};
 let entries   = [];
 let webRec    = {};
@@ -89,6 +94,10 @@ let wrsFiles  = [];
 let cpFiles   = [];
 let dulFiles  = [];
 let perfRows  = [];
+// V6.2 选题流水线占位（loadAll() 每次请求重读填充）
+let topicGate   = {};
+let prodQueue   = {};
+let topicWeight = {};
 
 function loadAll() {
   man      = loadJson(join(ROOT, "00_总控", "WEBSITE_TUTORIAL_MANIFEST.json")) || {};
@@ -142,6 +151,13 @@ function loadAll() {
       return row;
     });
   } catch {}
+
+  // V6.2 选题流水线：门禁取最新一份 topic_gate_*.json（文件名末尾日期最大即最新），
+  // 队列与复盘权重直读单一真源文件；缺失即空对象，不虚构、不沿用旧值。
+  const gateFiles = listRe(topicGateDir, /^topic_gate_\d{4}-\d{2}-\d{2}\.json$/);
+  topicGate   = gateFiles.length > 0 ? loadJson(join(topicGateDir, gateFiles[gateFiles.length - 1])) || {} : {};
+  prodQueue   = loadJson(queuePath) || {};
+  topicWeight = loadJson(weightPath) || {};
 }
 
 // ── 重新授权（登录态过期时看板发起）────────────────────────
@@ -1154,6 +1170,55 @@ function collect() {
   }
   // 其余情况（会话非LOGGED_IN 且 探测非LOGGED_IN）：保留会话态（如 WAITING_SCAN=扫码进行中，是真实中间态）
   const loginLabelOf = (s) => s === 'LOGGED_IN' ? '● 登录正常' : s === 'NEEDS_REFRESH' ? '● 需重新扫码' : s === 'LOGIN_EXPIRED' ? '● 登录已过期' : s === 'WAITING_SCAN' ? '● 扫码进行中' : '● 状态未知';
+  // ── V6.2 选题流水线（只读）────────────────────────────────
+  // 数据来自 topic_gate / production_queue / topic_weight；看板只展示，不审批、不改队列、不建稿、不发表。
+  // next 取题规则与 automation/auto_schedule_materialize.py 保持一致：
+  //   status=approved 且 produced=false 的最早一条（按 produce_date 升序），
+  //   保证面板显示"今日应发"与 18:05 自动化实际会产的那篇是同一条。
+  const queueRows = Array.isArray(prodQueue.queue) ? prodQueue.queue.slice() : [];
+  const pendingQueueRows = queueRows
+    .filter(q => q.status === "approved" && q.produced === false)
+    .sort((a, b) => String(a.produce_date).localeCompare(String(b.produce_date)));
+  const topicPipeline = {
+    gate: {
+      generated_at: topicGate.generated_at || null,
+      recommended: topicGate.recommended || null,
+      passed_count: Array.isArray(topicGate.passed) ? topicGate.passed.length : 0,
+      pending_prove_count: Array.isArray(topicGate.pending_prove) ? topicGate.pending_prove.length : 0,
+      top10_signals: ((topicGate.data_checkup && topicGate.data_checkup.top10) || [])
+        .slice(0, 5)
+        .map(t => ({ title: t.title || null, reads: t.reads ?? null, pct: t.pct || null })),
+      channels: (topicGate.data_checkup && topicGate.data_checkup.channels) || {},
+      caveat: (topicGate.data_checkup && topicGate.data_checkup.caveat) || null,
+    },
+    queue: {
+      total: queueRows.length,
+      remaining: pendingQueueRows.length,
+      next: pendingQueueRows.length > 0 ? {
+        seq: pendingQueueRows[0].seq ?? null,
+        produce_date: pendingQueueRows[0].produce_date || null,
+        weekday: pendingQueueRows[0].weekday || null,
+        topic_title: pendingQueueRows[0].topic_title || null,
+      } : null,
+      rows: queueRows.map(q => ({
+        seq: q.seq ?? null,
+        produce_date: q.produce_date || null,
+        weekday: q.weekday || null,
+        topic_title: q.topic_title || null,
+        status: q.status || null,
+        produced: q.produced === true,
+      })),
+      updated_at: prodQueue.updated_at || null,
+    },
+    review: {
+      as_of: topicWeight.as_of || null,
+      real_sample_count: topicWeight.real_sample_count ?? null,
+      weights: topicWeight.weights || {},
+      note: topicWeight.note || null,
+    },
+    boundary: '看板只读展示：不审批、不改队列、不建稿、不发表；UNKNOWN 不判表现差，小样本只作弱信号',
+  };
+
   appData = {
     generated_at: nowIso,
     account: man.account || "AI工具研究所",
@@ -1191,6 +1256,8 @@ function collect() {
       })),
     },
     trend: trendDays, trendSource, userTrend, topics: derivedTopics, kanban, articles, drafts,
+    // V6.2 选题流水线（只读；数据来自 10_运营数据/ 三类真源文件）
+    topicPipeline,
     publishHistory, categories, alerts: blocked.slice(-5),
     // 方案A：公众号发表状态采集同步信息（只读采集，登录失效时页面显示"未核验（上次核验 …）"）
     wxSync: {
@@ -1228,7 +1295,7 @@ function collect() {
     experiments,
     experiences,
     businessGoals,
-    meta: { phase: 'V6.1 数据质量与经营监督管理中心', version: 'V6.1', dataSources: [lastSnapFile, 'follower_watch.json', 'article-performance.csv', 'weekly_review/', 'daily_brief/', 'weekly_resolution/', 'content_plan/', 'data_update_log/'] },
+    meta: { phase: 'V6.1 数据质量与经营监督管理中心', version: 'V6.1', dataSources: [lastSnapFile, 'follower_watch.json', 'article-performance.csv', 'weekly_review/', 'daily_brief/', 'weekly_resolution/', 'content_plan/', 'data_update_log/', 'topic_decisions/', 'auto_schedule/production_queue.json', 'seven_day_review/topic_weight_latest.json'] },
     // §七 指挥中心授权监督（每次请求实时读取，缺失字段为 null，不虚构有效期）
     authSupervision: authSupervision(),
   };
@@ -1253,6 +1320,8 @@ const server = http.createServer((req, res) => {
   if (url.pathname === "/api/articles") { if (!appData.articles) collect(); res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ articles: appData.articles, categories: appData.categories, topArticles: appData.topArticles })); return; }
   if (url.pathname === "/api/diagnostic") { if (!appData.diagnostics) collect(); res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ diagnostics: appData.diagnostics, strategies: appData.strategies, annualPlan: appData.annualPlan })); return; }
   if (url.pathname === "/api/topics") { if (!appData.topics) collect(); res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ topics: appData.topics })); return; }
+  // V6.2 选题流水线独立只读端点（单载荷 /api/app 亦含同名字段；此端点便于单独核验）
+  if (url.pathname === "/api/topic-pipeline") { if (!appData.topicPipeline) collect(); res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ topicPipeline: appData.topicPipeline })); return; }
   if (url.pathname === "/api/drafts") { if (!appData.drafts) collect(); res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ drafts: appData.drafts, kanban: appData.kanban, assets: appData.assets })); return; }
   if (url.pathname === "/api/publish-history") { if (!appData.publishHistory) collect(); res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ history: appData.publishHistory, categories: appData.categories })); return; }
   if (url.pathname === "/api/alerts") { if (!appData.alerts) collect(); res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ alerts: appData.alerts })); return; }
@@ -1291,6 +1360,31 @@ const server = http.createServer((req, res) => {
     if (!existsSync(QR_LATEST)) { res.writeHead(404, { "content-type": "application/json" }); res.end(JSON.stringify({ error: "QR_NOT_READY" })); return; }
     res.writeHead(200, { "content-type": "image/png", "cache-control": "no-store" });
     res.end(readFileSync(QR_LATEST));
+    return;
+  }
+
+  // ── 智能联动（只读）：模板/Skill/血缘真实执行记录，由 11_智能联动/engine.py 聚合写出 ──
+  if (url.pathname === "/api/linkage") {
+    const lp = join(__dirname, "..", "data", "linkage.json");
+    if (!existsSync(lp)) { res.writeHead(404, { "content-type": "application/json" }); res.end(JSON.stringify({ error: "LINKAGE_NOT_BUILT", hint: "运行 11_智能联动/run_daily.py" })); return; }
+    res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+    res.end(readFileSync(lp));
+    return;
+  }
+  // ── 本地网站预览（只读）：/preview/ 列表 与 /preview/<contentId> 正文 ──
+  if (url.pathname === "/preview" || url.pathname === "/preview/") {
+    const ip = join(__dirname, "..", "..", "11_智能联动", "site_preview", "index.html");
+    if (!existsSync(ip)) { res.writeHead(404); res.end("preview not built"); return; }
+    res.writeHead(200, { "content-type": "text/html" });
+    res.end(readFileSync(ip));
+    return;
+  }
+  if (url.pathname.startsWith("/preview/")) {
+    const cid = decodeURIComponent(url.pathname.slice("/preview/".length)).replace(/[^A-Za-z0-9_\-]/g, "");
+    const hp = join(__dirname, "..", "..", "11_智能联动", "out", cid, "web.html");
+    if (!existsSync(hp)) { res.writeHead(404); res.end("content not found"); return; }
+    res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+    res.end(readFileSync(hp));
     return;
   }
 

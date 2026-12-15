@@ -9,9 +9,36 @@ const ModulePlanning = {
     work.innerHTML=head("选题策划中心","月历 / 周历 / 列表 · 未来选题真实读取",
       `<div class="seg"><button data-v="month" class="${this.view==='month'?'on':''}">月历</button><button data-v="week" class="${this.view==='week'?'on':''}">周历</button><button data-v="list" class="${this.view==='list'?'on':''}">列表</button></div>`);
     work.querySelector(".seg").querySelectorAll("button").forEach(b=>b.onclick=()=>{this.view=b.dataset.v;this.render(work);});
+    work.innerHTML+=this.pipelinePanel();
     if(this.view==="month") work.innerHTML+=this.month();
     else if(this.view==="week") work.innerHTML+=this.week();
     else work.innerHTML+=this.list();
+  },
+  // V6.2 选题流水线面板：只读展示门禁 / 排产队列 / 复盘权重，不提供任何审批或改队列入口
+  pipelinePanel(){
+    const p=Data.get("topicPipeline");
+    if(!p) return `<div class="card" style="margin-bottom:14px"><div class="ch"><h3>选题流水线</h3><span class="sub">数据未接入</span></div>${V7.empty("未接入选题门禁数据","请确认数据服务已加载 topicPipeline 字段")}</div>`;
+    const g=p.gate||{}, q=p.queue||{}, r=p.review||{};
+    const n=v=>(v===null||v===undefined||v==="")?"—":String(v);
+    const strip=s=>s?s.replace("T"," ").slice(0,16):"—";
+    const next=Data.nextTask()||q.next;
+    const rows=(q.rows||[]).filter(x=>x.status==="approved"&&!x.produced);
+    const box=(label,big,sub)=>`<div style="border:1px solid var(--line);border-radius:9px;padding:12px;background:var(--card-2)"><div class="muted" style="font-size:11px">${label}</div><div style="font-weight:500;font-size:19px;margin-top:6px">${big}</div><div style="font-size:11px;margin-top:6px;color:var(--muted-foreground)">${sub}</div></div>`;
+    return `<div class="card" style="margin-bottom:14px"><div class="ch"><h3>选题流水线</h3><span class="sub">门禁 · 排产队列 · 复盘权重（只读）</span></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px">
+        ${box("今日应发",next?`<span style="font-size:13px">${V7.esc(n(next.produce_date))} · ${V7.esc(n(next.weekday))}</span>`:"—",next?V7.esc(n(next.topic_title)):"队列无待产题")}
+        ${box("队列剩余",n(q.remaining)+`<span style="font-size:12px;color:var(--muted-foreground)"> / ${n(q.total)}</span>`,`更新 ${strip(q.updated_at)}`)}
+        ${box("门禁 PASS / 待实证",n(g.passed_count)+`<span style="font-size:12px;color:var(--muted-foreground)"> / ${n(g.pending_prove_count)}</span>`,`生成 ${strip(g.generated_at)}`)}
+        ${box("复盘真实样本",n(r.real_sample_count),(r.real_sample_count||0)===0?"弱信号 · UNKNOWN 不参与":`截至 ${V7.esc(n(r.as_of))}`)}
+      </div>
+      <div style="font-size:12px;line-height:1.6;color:var(--muted-foreground);border-top:1px solid var(--line);padding-top:10px">
+        <div><span style="color:var(--foreground)">门禁推荐：</span>${g.recommended?V7.esc(g.recommended):"—"}</div>
+        ${(g.top10_signals||[]).length?`<div style="margin-top:6px">Top5 信号：${g.top10_signals.map(s=>`${V7.esc(n(s.title))}（${n(s.reads)} 读 / ${V7.esc(n(s.pct))}）`).join(" · ")}</div>`:""}
+        ${g.caveat?`<div style="margin-top:6px">${V7.esc(g.caveat)}</div>`:""}
+        <div style="margin-top:8px">${V7.esc(p.boundary||"")}</div>
+      </div>
+      ${rows.length?`<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12px;color:var(--muted-foreground)">展开剩余队列 ${rows.length} 篇</summary><div style="margin-top:8px">${rows.map(x=>`<div class="dr-row" style="border-bottom:1px solid var(--line);padding:7px 0"><span style="font-weight:500;color:var(--brand);min-width:82px">${V7.esc(n(x.produce_date))}</span><div style="flex:1;font-size:12.5px">${V7.esc(n(x.topic_title))}</div>${V7.badge("info","待产")}</div>`).join("")}</div></details>`:""}
+    </div>`;
   },
   // 汇总所有选题（manifest 日期 + upcoming + publishHistory）
   _allTopics(){
