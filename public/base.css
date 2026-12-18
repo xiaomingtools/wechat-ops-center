@@ -196,6 +196,13 @@ table.t tbody tr:hover{background:var(--card-hover)}
 .dd .dh{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
 
 /* ── 响应式 ── */
+/* 桌面/平板（>600px）：隐藏"更多"按钮与抽屉，保持原 11 Tab 侧栏布局 */
+@media(min-width:601px){
+  .nav-row{display:block}
+  .nav-more,.nav-more-list{display:none!important}
+}
+
+/* 平板 / 窄桌面（≤1080px）：导航收图标，网格降列 */
 @media(max-width:1080px){
   .app{grid-template-columns:var(--nav-w-collapsed) 1fr}
   .nav-logo .t,.nav-group-title,.nav-item .lbl,.nav-item .badge,.nav-collapse span{display:none}
@@ -203,37 +210,80 @@ table.t tbody tr:hover{background:var(--card-hover)}
   .grid.cols-4{grid-template-columns:repeat(2,1fr)!important}
   .grid.cols-3{grid-template-columns:repeat(2,1fr)!important}
 }
+
+/* 移动端（≤720px）：单列 + 表格卡片化 + 顶部精简 */
 @media(max-width:720px){
   .app{grid-template-columns:64px 1fr}
   .search{display:none}
   .work{padding:12px}
-  .grid.cols-4,.grid.cols-3,.grid.cols-2{grid-template-columns:1fr!important}
-  .page-head{flex-direction:column}
+  .grid{gap:12px}
+  .grid.cols-4{grid-template-columns:repeat(2,1fr)!important}
+  .grid.cols-3{grid-template-columns:repeat(2,1fr)!important}
+  .grid.cols-2{grid-template-columns:1fr!important}
+  .page-head{flex-direction:column;gap:8px}
+  .page-head h1{font-size:17px}
+  .page-head p{font-size:11.5px}
   .drawer{width:100vw;right:-100vw}
-  .kpi .val{font-size:22px}
+  .drawer .dh{padding:12px 14px}
+  .drawer .db{padding:14px}
+  .kpi .val{font-size:20px}
+  .kpi{padding:13px}
   .dd{right:8px;left:8px;width:auto}
+  /* 表格卡片化 */
+  .tbl-wrap{overflow:visible;border:none;background:none}
+  .tbl-wrap table thead{display:none}
+  .tbl-wrap table tbody tr{display:block;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;padding:9px 11px;background:var(--card-2)}
+  .tbl-wrap table tbody td{display:flex;justify-content:space-between;align-items:center;gap:10px;border:none;padding:4px 0;font-size:12px}
+  .tbl-wrap table tbody td>div{max-width:62%;text-align:right}
+  /* 顶部精简 */
+  .topbar{padding:0 14px;gap:8px}
+  .topbar .crumb{font-size:12px;flex:1;white-space:normal}
+  .sys-pill{font-size:10.5px;padding:3px 8px}
+  .icon-btn{width:30px;height:30px}
+  .avatar{width:30px;height:30px;font-size:12px}
+  .tb-right{gap:6px}
+  /* 图表高度自适应 */
+  .chart{max-height:240px}
 }
 
-/* -- 阶段3.4 移动端适配（600px 以下：底部导航 + 表格卡片化，390px 无横向滚动） -- */
+/* 手机（≤600px）：底部导航 = 5 列 grid（前 5 个主 Tab + 第 6 格"更多"按钮），点开"更多"向下展开剩余 Tab */
 @media(max-width:600px){
   .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
   .nav{position:fixed;bottom:0;left:0;right:0;height:auto;border-right:none;border-top:1px solid var(--line);z-index:60;box-shadow:0 -4px 16px rgba(0,0,0,.25)}
   .nav-logo,.nav-collapse,.nav-group-title{display:none}
-  .nav-scroll{display:flex;flex-direction:row;overflow-x:auto;width:100%;padding:4px}
-  .nav-group{display:flex;flex:none;align-items:center}
-  .nav-item{flex:none;flex-direction:column;justify-content:center;padding:7px 11px;gap:3px;font-size:10.5px}
-  .nav-item .lbl{display:block;max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nav-scroll{display:block;width:100%;padding:0}
+  /* 主 Tab 行：外层 .nav-row = 6 列 grid（5 主 Tab + 1 更多按钮） */
+  .nav-row{display:grid;grid-template-columns:repeat(6,1fr);gap:0}
+  .nav-row .nav-item{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:9px 2px;gap:4px;font-size:10px;text-align:center;min-width:0}
+  .nav-row .nav-item .ic{width:20px;height:20px}
+  .nav-row .nav-item .lbl{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px}
+  .nav-row .nav-item.active{background:var(--grad-soft);color:var(--text)}
+  /* "更多"按钮：占第 6 格 */
+  .nav-more{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:9px 2px;gap:4px;font-size:10px;text-align:center}
+  .nav-more.on{background:var(--grad-soft);color:var(--text)}
+  /* "更多"列表：默认收起，点击"更多"后向下展开 */
+  .nav-more-list{display:block;max-height:0;overflow:hidden;transition:max-height .3s ease;background:var(--panel-2);border-top:1px solid var(--line)}
+  .nav-more-list[hidden]{display:none}
+  .nav-more-list:not([hidden]){max-height:600px;padding:6px}
+  .nav-more-list .nav-item{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px 4px;gap:3px;font-size:10px;text-align:center}
   .main{height:auto;min-height:100vh}
-  .work{padding:12px 12px 92px}
-  .topbar{flex-wrap:wrap;height:auto;min-height:var(--topbar-h);padding:8px 12px}
-  .tbl-wrap{overflow:visible}
-  .tbl-wrap table thead{display:none}
-  .tbl-wrap table tbody tr{display:block;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;padding:8px 10px;background:var(--card-2)}
-  .tbl-wrap table tbody td{display:flex;justify-content:space-between;align-items:center;gap:10px;border:none;padding:4px 0;font-size:12px}
-  .tbl-wrap table tbody td>div{max-width:70%}
+  .work{padding:10px 10px 96px}
+  .topbar{flex-wrap:wrap;height:auto;min-height:52px;padding:8px 12px;gap:6px}
+  .grid{gap:10px}
   .grid.cols-4,.grid.cols-3,.grid.cols-2{grid-template-columns:1fr!important}
+  .card{padding:13px;border-radius:12px}
+  .card .ch{margin-bottom:10px}
+  .card .ch h3{font-size:14px}
+  .kpi{padding:12px;border-radius:12px}
+  .kpi .val{font-size:22px}
+  .kpi .lab{font-size:11px}
+  .kpi .ic{width:30px;height:30px;font-size:14px}
+  .kpi .delta{font-size:10.5px}
+  .btn{padding:10px 14px;font-size:13px}
+  .btn.sm{padding:7px 10px;font-size:12px}
   .drawer{width:100vw;right:-100vw}
-  .card .ch h3{font-size:15px}
-  .kpi .val{font-size:24px}
-  .kpi .sub{font-size:11px}
+  .modal{width:100%;max-width:100%;border-radius:14px}
+  .modal .mb{font-size:12.5px}
+  .toast{max-width:calc(100vw - 32px);font-size:12.5px}
+  .chart{max-height:200px}
 }

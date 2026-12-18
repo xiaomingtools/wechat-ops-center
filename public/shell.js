@@ -24,13 +24,39 @@ async function renderNav(){
   const sc=document.getElementById("navScroll");
   const hid=NavLayout.hidden(); const order=NavLayout.order();
   const groups=GROUP_ORDER.filter(g=>MODULES.some(m=>m.group===g && !hid[m.id]));
-  sc.innerHTML=groups.map(g=>`<div class="nav-group"><div class="nav-group-title">${g}</div>${
+  // 移动端（≤600px）只显示前 5 个 Tab，其余收进"更多"抽屉（由 CSS 控制显示，JS 全部渲染）
+  const mobilePrimary = 5;
+  let allItems = [];
+  groups.forEach(g=>{
     MODULES.filter(m=>m.group===g && !hid[m.id] && m.nav!==false)
       .sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))
-      .map(m=>`<div class="nav-item" data-m="${m.id}">
+      .forEach(m=>allItems.push({group:g, m}));
+  });
+  const primary = allItems.slice(0, mobilePrimary);
+  const extra   = allItems.slice(mobilePrimary);
+  const renderTab = ({m}) => `<div class="nav-item" data-m="${m.id}">
       <span class="ic">${m.icon}</span><span class="lbl">${m.name}</span>
-      ${m.badge?`<span class="badge" data-badge="${m.id}">${m.badge()}</span>`:''}</div>`).join('')}</div>`).join('');
-  sc.querySelectorAll(".nav-item").forEach(el=>el.onclick=()=>location.hash="#"+el.dataset.m);
+      ${m.badge?`<span class="badge" data-badge="${m.id}">${m.badge()}</span>`:''}</div>`;
+  const moreBtn = extra.length ? `<div class="nav-item nav-more" id="navMoreBtn"><span class="ic">⋯</span><span class="lbl">更多</span></div>` : "";
+  // 主 Tab 行：一个外层 grid，6 格（5 主 Tab + 1 更多）
+  sc.innerHTML =
+    `<div class="nav-row" id="navRow">` + primary.map(renderTab).join("") + moreBtn + `</div>` +
+    `<div class="nav-more-list" id="navMoreList" hidden>${extra.map(renderTab).join("")}</div>`;
+  sc.querySelectorAll(".nav-item").forEach(el=>{
+    el.onclick=()=>{
+      if(el.classList.contains("nav-more")){ toggleMore(); return; }
+      location.hash="#"+el.dataset.m;
+    };
+  });
+  function toggleMore(){
+    const list=document.getElementById("navMoreList");
+    const btn=document.getElementById("navMoreBtn");
+    const show=list.hidden;
+    list.hidden=!show; btn.classList.toggle("on",show);
+    if(show){ list.querySelectorAll(".nav-item").forEach(el=>{
+      el.onclick=()=>{ location.hash="#"+el.dataset.m; list.hidden=true; btn.classList.remove("on"); };
+    }); }
+  }
 }
 function syncNav(){ const cur=currentModule().id;
   document.querySelectorAll(".nav-item").forEach(el=>el.classList.toggle("active",el.dataset.m===cur));
