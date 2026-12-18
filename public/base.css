@@ -254,18 +254,21 @@ table.t tbody tr:hover{background:var(--card-hover)}
   .nav-scroll{display:block;width:100%;padding:0}
   /* 主 Tab 行：外层 .nav-row = 6 列 grid（5 主 Tab + 1 更多按钮） */
   .nav-row{display:grid;grid-template-columns:repeat(6,1fr);gap:0}
-  .nav-row .nav-item{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:9px 2px;gap:4px;font-size:10px;text-align:center;min-width:0}
+  .nav-row .nav-item{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:9px 2px;gap:4px;font-size:9.5px;text-align:center;min-width:0}
   .nav-row .nav-item .ic{width:20px;height:20px}
-  .nav-row .nav-item .lbl{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px}
+  .nav-row .nav-item .lbl{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9.5px}
   .nav-row .nav-item.active{background:var(--grad-soft);color:var(--text)}
   /* "更多"按钮：占第 6 格 */
   .nav-more{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:9px 2px;gap:4px;font-size:10px;text-align:center}
   .nav-more.on{background:var(--grad-soft);color:var(--text)}
-  /* "更多"列表：默认收起，点击"更多"后向下展开 */
-  .nav-more-list{display:block;max-height:0;overflow:hidden;transition:max-height .3s ease;background:var(--panel-2);border-top:1px solid var(--line)}
+  /* "更多"弹层：2×2 网格，4 个 Tab 一眼全见，无需滚动 */
+  .nav-more-list{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;background:var(--panel-2);border-top:1px solid var(--line);max-height:0;overflow:hidden;transition:max-height .25s ease}
   .nav-more-list[hidden]{display:none}
-  .nav-more-list:not([hidden]){max-height:600px;padding:6px}
-  .nav-more-list .nav-item{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px 4px;gap:3px;font-size:10px;text-align:center}
+  .nav-more-list:not([hidden]){max-height:260px;padding:4px}
+  .nav-more-list .nav-item{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;padding:12px 14px;font-size:12px;text-align:left;min-width:0}
+  .nav-more-list .nav-item .ic{width:22px;height:22px;flex:none}
+  .nav-more-list .nav-item .lbl{display:block;width:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+  .nav-more-list .nav-item.active{background:var(--grad-soft);color:var(--text)}
   .main{height:auto;min-height:100vh}
   .work{padding:10px 10px 96px}
   .topbar{flex-wrap:wrap;height:auto;min-height:52px;padding:8px 12px;gap:6px}
