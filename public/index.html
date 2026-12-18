@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AI 内容运营中心 · V7.0</title>
+<!-- PWA · manifest + iOS 全屏（2026-12-18 owner 批准扩展，守 V6.1 冻结的"平台兼容"豁免） -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1424">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="运营中心">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="base.css">
 </head>
@@ -53,6 +62,16 @@
 <script src="modules/automation.js"></script>
 <script src="modules/settings.js"></script>
 <script src="modules/template-designer.js"></script>
+<script src="modules/linkage.js"></script>
 <script src="shell.js"></script>
+<script>
+// PWA service worker 注册（仅生产/同源支持 SW 时生效，本地 http 也可用；失败静默不影响主流程）
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js', { scope: '/' })
+      .catch(() => {});
+  });
+}
+</script>
 </body>
 </html>

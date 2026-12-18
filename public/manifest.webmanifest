@@ -1,0 +1,21 @@
+{
+  "name": "AI 内容运营中心",
+  "short_name": "运营中心",
+  "description": "公众号与网站内容的多端经营指挥中心：KPI、生产监控、网站运营、数据复盘。",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d1424",
+  "theme_color": "#0d1424",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/apple-touch-icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "经营驾驶舱", "url": "/#dashboard", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "网站运营", "url": "/#website", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
