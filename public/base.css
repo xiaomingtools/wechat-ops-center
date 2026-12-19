@@ -3,11 +3,11 @@
    统一布局/组件/交互/状态反馈；响应式；不含业务数据
    ============================================================ */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html,body{height:100%;overflow:hidden}
 body{
   font-family:var(--font-zh);font-size:var(--fs-base);line-height:var(--line-height);
   color:var(--text);background:var(--bg);background-image:var(--bg-grad);
-  background-attachment:fixed;overflow:hidden;
+  background-attachment:fixed;overflow:hidden;position:fixed;inset:0;overscroll-behavior:none;touch-action:manipulation;
 }
 :root{--nav-collapsed:0}
 button{font-family:inherit;cursor:pointer}
@@ -16,7 +16,7 @@ button{font-family:inherit;cursor:pointer}
 ::-webkit-scrollbar-track{background:transparent}
 
 /* ── 全局框架 ── */
-.app{display:grid;grid-template-columns:var(--nav-w) 1fr;height:100vh}
+.app{display:grid;grid-template-columns:var(--nav-w) 1fr;height:100vh;height:100dvh}
 .app.nav-collapsed{grid-template-columns:var(--nav-w-collapsed) 1fr}
 body[data-theme="dark-hc"] .app{--nav-w:248px}
 

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>AI 内容运营中心 · V7.0</title>
 <!-- PWA · manifest + iOS 全屏（2026-12-18 owner 批准扩展，守 V6.1 冻结的"平台兼容"豁免） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -72,6 +72,8 @@ if ('serviceWorker' in navigator) {
       .catch(() => {});
   });
 }
+// 移动端：禁双指缩放（双指 gesture 拦截），单指触摸不阻止（保留内部滚动）
+document.addEventListener('gesturestart', e => e.preventDefault());
 </script>
 </body>
 </html>
