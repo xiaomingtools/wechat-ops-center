@@ -72,8 +72,27 @@ if ('serviceWorker' in navigator) {
       .catch(() => {});
   });
 }
-// 移动端：禁双指缩放（双指 gesture 拦截），单指触摸不阻止（保留内部滚动）
+// 移动端：禁双指缩放（iOS Safari gesture 拦截）
 document.addEventListener('gesturestart', e => e.preventDefault());
+// 安卓/Chrome：禁双击放大（单指双 tap 300ms）+ 双指落下（200ms 内两指同时 touchstart）
+(function(){
+  let lastTap = 0;
+  let touchStarts = [];
+  document.addEventListener('touchend', function(e) {
+    const now = Date.now();
+    if (now - lastTap < 300 && e.touches.length === 0) {
+      e.preventDefault();
+    }
+    lastTap = now;
+  }, { passive: false });
+  document.addEventListener('touchstart', function(e) {
+    const now = Date.now();
+    touchStarts = touchStarts.filter(t => now - t < 200);
+    touchStarts.push(now);
+    // 200ms 内两指先后落下 → 双指缩放起手
+    if (e.touches.length >= 2) e.preventDefault();
+  }, { passive: false });
+})();
 </script>
 </body>
 </html>
