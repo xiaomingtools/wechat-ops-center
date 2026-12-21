@@ -17,6 +17,8 @@ const ModuleDashboard = {
       + this.statusStrip(ov, db, sys, stale)
       // ── ② 待我处理 ──
       + this.actionCard()
+      // ── ②b 智能运营联动（真实执行记录驱动；无记录显示暂无）──
+      + (typeof ModuleLinkage!=="undefined" ? `<div style="margin-bottom:14px">${ModuleLinkage.block()}</div>` : "")
       // ── ③ WorkBuddy 今日工作统计 ──
       + this.workStatsCard()
       // ── ④ 4项核心指标带环比 ──
@@ -78,14 +80,18 @@ const ModuleDashboard = {
     const tw=Data.get("thisWeekPlan")||{};
     if(tw.today) items.push({t:tw.today.title, tag:"今日计划 · "+(tw.today.status||""), lv:"info", d:0, go:"#production", id:null});
     items.sort((a,b)=>b.d-a.d);
-    const body=items.length?`<div style="display:flex;flex-direction:column;gap:8px">${items.slice(0,8).map(i=>
-      `<div class="dr-row" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer" onclick="location.hash='${i.go}'">
+    // 分区：<=7 天=当前待办；>7 天=历史积压（不占今日待办，避免旧任务长期霸屏）
+    const fresh=items.filter(i=>i.d<=7), backlog=items.filter(i=>i.d>7);
+    const rowOf=i=>`<div class="dr-row" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer" onclick="location.hash='${i.go}'">
         <div style="flex:1"><div style="font-weight:600;font-size:13px">${V7.esc(i.t)}</div>
         <div class="muted" style="font-size:11px;margin-top:2px">${V7.esc(i.tag)}${i.id?` · <span style="font-family:monospace">${V7.esc(i.id)}</span>`:''}</div></div>
         <div style="text-align:right"><div style="font-weight:800;font-size:16px;color:${i.lv==='crit'?'var(--crit)':(i.lv==='warn'?'var(--warn)':'var(--text-2)')}">${i.d===0?'今天':'等 '+i.d+' 天'}</div></div>
-      </div>`).join('')}</div>`
-      : `<div class="empty" style="padding:16px"><div class="em-ic">✅</div><div class="em-t">无待 OWNER 处理事项</div><div class="muted" style="font-size:11px">草稿队列空 · 无待部署 · 无公众号未发表</div></div>`;
-    return V7.card("待我处理", items.length?`${items.length} 项需 OWNER 人工执行`:"当前无待办", `<button class="btn sm ghost" onclick="location.hash='#wechat'">公众号 →</button>`, body);
+      </div>`;
+    const body=(fresh.length?`<div style="display:flex;flex-direction:column;gap:8px">${fresh.slice(0,8).map(rowOf).join('')}</div>`
+        : `<div class="empty" style="padding:16px"><div class="em-ic">✅</div><div class="em-t">今日无待 OWNER 处理事项</div><div class="muted" style="font-size:11px">草稿队列空 · 无待部署 · 无公众号未发表</div></div>`)
+      + (backlog.length?`<details style="margin-top:12px"><summary style="cursor:pointer;font-size:12px;color:var(--warn)">历史积压 ${backlog.length} 项（超过 7 天，不计入今日待办，点击展开）</summary>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;opacity:.85">${backlog.slice(0,10).map(rowOf).join('')}</div></details>`:"");
+    return V7.card("待我处理", fresh.length?`今日 ${fresh.length} 项 · 另有积压 ${backlog.length} 项`:"今日无待办"+(backlog.length?` · 积压 ${backlog.length} 项`:""), `<button class="btn sm ghost" onclick="location.hash='#wechat'">公众号 →</button>`, body);
   },
 
   // ③ WorkBuddy 今日工作统计
