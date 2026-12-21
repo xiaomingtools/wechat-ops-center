@@ -6,6 +6,7 @@ const MODULES = [
   { id:"dashboard",  name:"经营驾驶舱", group:"总览", icon:"◈", badge:()=>Data.get("overview")?.alertCount||0, render:()=>ModuleDashboard.render(document.getElementById("work")) },
   { id:"production", name:"内容生产中心", group:"内容", icon:"⚙", render:()=>ModuleProduction.render(document.getElementById("work")) },
   { id:"planning",   name:"选题策划中心", group:"内容", icon:"▦", render:()=>ModulePlanning.render(document.getElementById("work")) },
+  { id:"loop",       name:"生产闭环",     group:"内容", icon:"⟲", render:()=>ModuleLoop.render(document.getElementById("work")) },
   { id:"assets",     name:"内容资产库",   group:"内容", icon:"▤", badge:()=>(Data.get("articles")||[]).length, render:()=>ModuleAssets.render(document.getElementById("work")) },
   { id:"wechat",     name:"公众号运营",   group:"渠道", icon:"◉", render:()=>ModuleWechat.render(document.getElementById("work")) },
   { id:"website",    name:"网站运营",     group:"渠道", icon:"◍", render:()=>ModuleWebsite.render(document.getElementById("work")) },
