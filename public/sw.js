@@ -5,7 +5,7 @@
    - 静态壳（html/css/js/manifest/icons）cache-first + 网络回退，保证断网也能打开界面。
    - 不缓存任何图片资产（看板图量大，避免脏缓存）。
 */
-const VERSION = "v1-20261218";
+const VERSION = "v3-20261221-auth";
 const STATIC = ["./", "index.html", "base.css", "tokens.css", "components.js", "template-storage.js", "data-loader.js", "shell.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon-180.png"];
 const DATA_CACHE = "pwa-data-" + VERSION;
 const STATIC_CACHE = "pwa-static-" + VERSION;

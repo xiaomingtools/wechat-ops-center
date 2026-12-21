@@ -39,6 +39,7 @@
     </header>
     <!-- 通知/异常下拉 -->
     <div class="dd" id="alertDd"><div class="dh"><span>异常与通知</span><button class="btn sm ghost" id="ddClose">关闭</button></div><div id="ddBody" style="max-height:60vh;overflow:auto"></div></div>
+    <div id="wx-auth-home" style="margin-left:16px;margin-right:16px"></div>
     <div class="work" id="work"><!-- 模块渲染区 --></div>
   </div>
 </div>
@@ -64,6 +65,7 @@
 <script src="modules/template-designer.js"></script>
 <script src="modules/linkage.js"></script>
 <script src="shell.js"></script>
+<script src="/wechat-auth-status.js?v=20261221.2"></script>
 <script>
 // PWA service worker 注册（仅生产/同源支持 SW 时生效，本地 http 也可用；失败静默不影响主流程）
 if ('serviceWorker' in navigator) {
