@@ -10,6 +10,7 @@ const ModulePlanning = {
       `<div class="seg"><button data-v="month" class="${this.view==='month'?'on':''}">月历</button><button data-v="week" class="${this.view==='week'?'on':''}">周历</button><button data-v="list" class="${this.view==='list'?'on':''}">列表</button></div>`);
     work.querySelector(".seg").querySelectorAll("button").forEach(b=>b.onclick=()=>{this.view=b.dataset.v;this.render(work);});
     work.innerHTML+=this.pipelinePanel();
+    work.innerHTML+=this.weeklyTopicsPanel();
     if(this.view==="month") work.innerHTML+=this.month();
     else if(this.view==="week") work.innerHTML+=this.week();
     else work.innerHTML+=this.list();
@@ -38,6 +39,34 @@ const ModulePlanning = {
         <div style="margin-top:8px">${V7.esc(p.boundary||"")}</div>
       </div>
       ${rows.length?`<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12px;color:var(--muted-foreground)">展开剩余队列 ${rows.length} 篇</summary><div style="margin-top:8px">${rows.map(x=>`<div class="dr-row" style="border-bottom:1px solid var(--line);padding:7px 0"><span style="font-weight:500;color:var(--brand);min-width:82px">${V7.esc(n(x.produce_date))}</span><div style="flex:1;font-size:12.5px">${V7.esc(n(x.topic_title))}</div>${V7.badge("info","待产")}</div>`).join("")}</div></details>`:""}
+    </div>`;
+  },
+  // V7 每周动态选题：周排期 + 周候选池（只读，来自 10_运营数据/weekly_topics/latest.json）
+  weeklyTopicsPanel(){
+    const w=Data.get("weeklyTopics");
+    if(!w||!w.week) return `<div class="card" style="margin-bottom:14px"><div class="ch"><h3>每周动态选题</h3><span class="sub">数据未接入</span></div>${V7.empty("未接入每周选题快照","请运行 automation/weekly_topics_snapshot.py 生成 latest.json")}</div>`;
+    const nk=v=>(v===null||v===undefined||v==="")?"—":String(v);
+    const wk=w.week||{}, pl=w.pool||{};
+    const items=wk.items||[], poolItems=pl.items||[], rounds=pl.rounds||[];
+    const box=(label,big,sub)=>`<div style="border:1px solid var(--line);border-radius:9px;padding:12px;background:var(--card-2)"><div class="muted" style="font-size:11px">${label}</div><div style="font-weight:500;font-size:19px;margin-top:6px">${big}</div><div style="font-size:11px;margin-top:6px;color:var(--muted-foreground)">${sub}</div></div>`;
+    const byRank=pl.by_rank||{};
+    const newItems=poolItems.filter(x=>x.is_new);
+    return `<div class="card" style="margin-bottom:14px"><div class="ch"><h3>每周动态选题</h3><span class="sub">周排期 ${nk(wk.start)} ~ ${nk(wk.end)} · 候选池 ${nk(pl.latest_round)}（${nk(pl.latest_round_date)}）</span></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px">
+        ${box("本周排期",nk(items.length)+`<span style="font-size:12px;color:var(--muted-foreground)"> 条</span>`,wk.is_current?`当周生效 · 第 ${nk(wk.days_since_start)} 天`:"历史周排期归档")}
+        ${box("候选池总量",nk(pl.total)+`<span style="font-size:12px;color:var(--muted-foreground)"> 条</span>`,`A ${nk(byRank.A)} / B ${nk(byRank.B)} / C ${nk(byRank.C)}`)}
+        ${box("最新轮次",nk(pl.latest_round),`共 ${nk(rounds.length)} 轮收集 · ${nk(pl.mtime).slice(0,10)}`)}
+        ${box("本轮新增",nk(newItems.length)+`<span style="font-size:12px;color:var(--muted-foreground)"> 条</span>`,newItems.length?newItems.map(x=>x.id).join(" · "):"本轮无新增")}
+      </div>
+      <div style="font-size:12px;color:var(--muted-foreground);border-top:1px solid var(--line);padding-top:10px;margin-bottom:8px">周排期明细（${nk(wk.file)}）</div>
+      ${items.length?items.map(it=>`<div style="border-bottom:1px solid var(--line);padding:8px 0">
+        <div class="dr-row" style="gap:8px;align-items:center"><span style="font-weight:700;color:var(--brand);min-width:92px;font-size:12px">${V7.esc(nk(it.date))} ${V7.esc(nk(it.weekday))}</span>${it.column?V7.badge("ok",V7.esc(it.column)):""}${V7.badge(it.priority==="P0"?"warn":"info",V7.esc(nk(it.priority)))}<div style="flex:1;font-weight:600;font-size:12.5px">${V7.esc(nk(it.news))}</div>${it.in_progress?V7.badge("ok","已排产"):""}</div>
+        <div style="font-size:11.5px;color:var(--muted-foreground);margin-top:4px;line-height:1.55">痛点：${V7.esc(nk(it.pain))}</div>
+        <div style="font-size:11.5px;color:var(--muted-foreground);margin-top:2px">贴图：${V7.esc(nk(it.newspic))} ｜ SEO：${V7.esc(nk(it.seo))}</div>
+      </div>`).join(""):V7.empty("本周排期为空")}
+      ${rounds.length?`<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12px;color:var(--muted-foreground)">候选池轮次记录 ${rounds.length} 轮</summary><div style="margin-top:8px">${rounds.map(r=>`<div style="border-bottom:1px solid var(--line);padding:7px 0;font-size:12px"><b style="color:var(--brand)">${V7.esc(nk(r.round))}</b> <span class="muted">${V7.esc(nk(r.date))}</span><div style="margin-top:3px;color:var(--muted-foreground);line-height:1.55">${V7.esc(nk(r.action))}</div></div>`).join("")}</div></details>`:""}
+      ${poolItems.length?`<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12px;color:var(--muted-foreground)">展开候选池全部 ${poolItems.length} 条</summary><div style="margin-top:8px">${poolItems.map(x=>`<div class="dr-row" style="border-bottom:1px solid var(--line);padding:7px 0;align-items:center"><span style="font-weight:600;color:var(--brand);min-width:64px;font-size:12px">${V7.esc(nk(x.id))}</span>${V7.badge(x.rank==="A"?"ok":(x.rank==="B"?"info":"warn"),V7.esc(nk(x.rank)))}<div style="flex:1;font-size:12.5px">${V7.esc(nk(x.title))}</div>${x.is_new?V7.badge("ok","新"):""}<span class="muted" style="font-size:11px;min-width:20px;text-align:right">${V7.esc(nk(x.score))}</span></div>`).join("")}</div></details>`:""}
+      <div style="margin-top:10px;font-size:11.5px;color:var(--muted-foreground);border-top:1px solid var(--line);padding-top:8px">快照生成 ${V7.esc(nk(w.generated_at).replace("T"," ").slice(0,16))} · 只读留档，作为后续选题复盘依据</div>
     </div>`;
   },
   // 汇总所有选题（manifest 日期 + upcoming + publishHistory）
