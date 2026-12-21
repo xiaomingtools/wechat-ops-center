@@ -5,7 +5,7 @@
    - 静态壳（html/css/js/manifest/icons）cache-first + 网络回退，保证断网也能打开界面。
    - 不缓存任何图片资产（看板图量大，避免脏缓存）。
 */
-const VERSION = "v3-20261221-auth";
+const VERSION = "v4-20261221-auth";
 const STATIC = ["./", "index.html", "base.css", "tokens.css", "components.js", "template-storage.js", "data-loader.js", "shell.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon-180.png"];
 const DATA_CACHE = "pwa-data-" + VERSION;
 const STATIC_CACHE = "pwa-static-" + VERSION;
@@ -29,6 +29,7 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   const isData = DATA_KEYS.some((k) => url.pathname.endsWith(k) || url.pathname === k);
+  const isNavigation = url.origin === self.location.origin && (req.mode === "navigate" || /\.html$/.test(url.pathname));
   const isStatic = url.origin === self.location.origin && !isData;
   if (isData) {
     // 网络优先；成功后更新缓存；失败用上次缓存兜底（UI 标注离线快照）
@@ -49,6 +50,15 @@ self.addEventListener("fetch", (e) => {
         }
       })()
     );
+    return;
+  }
+  // HTML always attempts the network first so refresh can receive a new live release.
+  if (isNavigation) {
+    e.respondWith((async () => {
+      const c = await caches.open(STATIC_CACHE);
+      try { const net = await fetch(req); if (net.ok) c.put(req, net.clone()); return net; }
+      catch (err) { return await c.match(req) || new Response("offline", {status:503}); }
+    })());
     return;
   }
   if (isStatic) {
