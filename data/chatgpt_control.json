@@ -1,6 +1,6 @@
 {
   "schema": "chatgpt_control_v1",
-  "updated_at": "2026-12-21T14:27:43.530Z",
+  "updated_at": "2026-12-21T15:14:47.946Z",
   "timezone": "Asia/Bangkok",
   "owner": "chatgpt",
   "topics": {
@@ -53,7 +53,9 @@
     "github": "WRITE_AUTHORIZED",
     "draft": {
       "date": "2026-12-21",
-      "result": "HTTP_429"
+      "result": "VERIFIED",
+      "checked_at": "2026-12-21T15:14:47.946Z",
+      "check": "read_only_draft_list"
     }
   },
   "data_policy": "aggregate_and_approved_minimum_metadata_only"
