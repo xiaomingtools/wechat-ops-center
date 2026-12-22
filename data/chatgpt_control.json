@@ -1,6 +1,6 @@
 {
   "schema": "chatgpt_control_v1",
-  "updated_at": "2026-12-22T01:30:56Z",
+  "updated_at": "2026-12-22T02:26:06.884Z",
   "timezone": "Asia/Bangkok",
   "owner": "chatgpt",
   "topics": {
@@ -52,9 +52,9 @@
       "date": "2026-12-22",
       "edition": "网站原文",
       "category_major": "高效办公",
-      "category_minor": "PDF文档",
-      "template_id": null,
-      "production_status": "BLOCKED",
+      "category_minor": "Excel",
+      "template_id": "T08",
+      "production_status": "PREPARED",
       "draft_status": "NOT_CREATED",
       "website_status": "NOT_PUBLISHED"
     },
@@ -62,20 +62,20 @@
       "date": "2026-12-22",
       "edition": "公众号文章",
       "category_major": "高效办公",
-      "category_minor": "PDF文档",
-      "template_id": null,
-      "production_status": "BLOCKED",
-      "draft_status": "NOT_CREATED",
+      "category_minor": "Excel",
+      "template_id": "T08",
+      "production_status": "PREPARED",
+      "draft_status": "DRAFT_VERIFIED",
       "website_status": "NOT_PUBLISHED"
     },
     {
       "date": "2026-12-22",
       "edition": "公众号贴图",
       "category_major": "高效办公",
-      "category_minor": "PDF文档",
-      "template_id": null,
-      "production_status": "BLOCKED",
-      "draft_status": "NOT_CREATED",
+      "category_minor": "Excel",
+      "template_id": "T08",
+      "production_status": "PREPARED",
+      "draft_status": "DRAFT_VERIFIED",
       "website_status": "NOT_PUBLISHED"
     }
   ],
@@ -84,9 +84,9 @@
     "github": "WRITE_AUTHORIZED",
     "draft": {
       "date": "2026-12-22",
-      "result": "LIST_VERIFIED_EMPTY",
-      "checked_at": "2026-12-22T01:30:56Z",
-      "check": "read_only_draft_list"
+      "result": "DRAFT_VERIFIED",
+      "checked_at": "2026-12-22T02:26:06.884Z",
+      "check": "official_get_draft_news_and_newspic"
     }
   },
   "data_policy": "aggregate_and_approved_minimum_metadata_only"
