@@ -1,6 +1,6 @@
 {
   "schema": "wechat_cloud_health_v1",
-  "checked_at": "2026-12-22T12:31:29Z",
+  "checked_at": "2026-12-22T13:31:10Z",
   "site": "READY",
   "gateway": "RATE_LIMITED",
   "draft": "UNKNOWN",
