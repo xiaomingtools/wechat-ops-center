@@ -211,6 +211,51 @@ function startReauth(force = false) {
   }
 }
 
+// Local V7 explicit verification: reuse the original login-check script only.
+const AUTH_CHECK_SCRIPT = join(ROOT, "automation", "wx_auth_check.py");
+let authVerificationRunning = false;
+let authVerificationLastStart = 0;
+function localVerificationAllowed(req) {
+  const address = req.socket?.remoteAddress || "";
+  return ["127.0.0.1","::1","::ffff:127.0.0.1"].includes(address)
+    && req.headers.host === "localhost:3001"
+    && req.headers.origin === "http://localhost:3001"
+    && String(req.headers["content-type"] || "").startsWith("application/json")
+    && (!req.headers["sec-fetch-site"] || req.headers["sec-fetch-site"] === "same-origin");
+}
+function requestAuthVerification() {
+  // Do not terminate or compete with the original login process or collector.
+  if (authVerificationRunning || (reauthProc && reauthProc.exitCode === null))
+    return {phase:"BUSY"};
+  if (Date.now()-authVerificationLastStart < 60000) return {phase:"BACKOFF"};
+  const py = PY_CANDIDATES.find(p => existsSync(p));
+  if (process.platform !== "win32" || !py || !existsSync(AUTH_CHECK_SCRIPT)) return {phase:"UNAVAILABLE"};
+  authVerificationRunning = true;
+  const finish = () => { authVerificationRunning=false; };
+  const launch = () => {
+    if (reauthProc && reauthProc.exitCode === null) { finish(); return; }
+    authVerificationLastStart = Date.now();
+    try {
+      const child = spawn(py,[AUTH_CHECK_SCRIPT],{cwd:ROOT,windowsHide:true,stdio:"ignore",
+        env:{...process.env,PYTHONIOENCODING:"utf-8"}});
+      child.once("error",finish); child.once("exit",finish);
+      child.unref();
+    } catch { finish(); }
+  };
+  try {
+    // Match the existing watchdog lock check. No process command line/output is returned by HTTP.
+    const check = spawn("powershell.exe",["-NoProfile","-NonInteractive","-Command",
+      "$ErrorActionPreference='Stop'; $p=Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^python(w)?(\\.exe)?$' -and $_.CommandLine -match 'wx_(auth_check|login_session_v2|observation_check|[^ ]*collect[^ ]*|[^ ]*snapshot[^ ]*)\\.py' }; if($p){'BUSY'}else{'IDLE'}"],
+      {windowsHide:true,stdio:["ignore","pipe","ignore"]});
+    let result="", done=false;
+    const timeout=setTimeout(()=>{if(!done){done=true;try{check.kill()}catch{}finish();}},8000);
+    check.stdout?.on("data",d=>{if(result.length<200)result+=String(d)});
+    check.once("error",()=>{if(!done){done=true;clearTimeout(timeout);finish()}});
+    check.once("exit",code=>{if(done)return;done=true;clearTimeout(timeout);if(code===0&&result.trim()==="IDLE")launch();else finish()});
+    return {phase:"CHECK_REQUESTED"};
+  } catch {finish();return {phase:"UNAVAILABLE"};}
+}
+
 function reauthStatus() {
   const running = !!(reauthProc && reauthProc.exitCode === null);
   const st = loadJson(WX_STATUS) || {};
@@ -1343,6 +1388,13 @@ const server = http.createServer((req, res) => {
   // ── 重新授权端点（登录态过期时，看板发起/查看扫码流程）──
   // GET  /api/reauthorize → 当前登录态 + 重新授权状态 + 二维码信息
   // POST /api/reauthorize?force=1 → 发起/强制刷新有头 Playwright 扫码（force 时杀掉旧进程重起拿新码）
+  if (url.pathname === "/api/reauthorize/verify") {
+    const permitted = req.method === "POST" && localVerificationAllowed(req);
+    const result = permitted ? requestAuthVerification() : {phase:"LOCAL_ONLY"};
+    res.writeHead(permitted ? (result.phase==="UNAVAILABLE"?503:202) : 403,
+      {"content-type":"application/json","cache-control":"no-store"});
+    res.end(JSON.stringify(result)); return;
+  }
   if (url.pathname === "/api/reauthorize") {
     if (req.method === "POST") {
       const force = new URL(req.url, "http://localhost").searchParams.get("force") === "1";
