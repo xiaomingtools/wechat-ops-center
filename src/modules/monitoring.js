@@ -46,6 +46,18 @@ const V7LocalWechatRecovery = (() => {
         loginState:d.login.state, loginAt:time(d.login.at), startedAt:time(d.reauthorize.startedAt), error:!!d.reauthorize.lastErr};
     } finally { clearTimeout(timeout); }
   }
+  async function verify(fetcher = fetch, isLocal = local()) {
+    if(!isLocal) throw Error("LOCAL_ONLY");
+    const c=new AbortController(), timeout=setTimeout(()=>c.abort(),8000);
+    try {
+      const r=await fetcher("/api/reauthorize/verify",{method:"POST",cache:"no-store",credentials:"omit",redirect:"error",signal:c.signal,
+        headers:{"Accept":"application/json","Content-Type":"application/json"},body:"{}"});
+      if(!r.ok||!(r.headers.get("content-type")||"").includes("application/json"))throw Error("VERIFY_UNAVAILABLE");
+      const v=await r.json();
+      if(!["CHECK_REQUESTED","BUSY","BACKOFF"].includes(v?.phase))throw Error("VERIFY_UNAVAILABLE");
+      return v.phase;
+    } finally {clearTimeout(timeout);}
+  }
   function mount(work, snapshot = {}) {
     if (active) { active.stop(); active=null; }
     const box=work.querySelector("#wxLocalRecovery"); if(!box)return;
@@ -57,7 +69,7 @@ const V7LocalWechatRecovery = (() => {
       message.textContent="登录状态仅以 Windows 本机真实浏览器探测为准。草稿接口与后台登录是不同状态。";
       return;
     }
-    let disposed=false, busy=false, timer=null, until=0, attemptedAt=0, last=null, available=false, lastMessage="", lastProbe=probe(snapshot);
+    let disposed=false, busy=false, timer=null, until=0, attemptedAt=0, last=null, available=false, lastMessage="", lastProbe=probe(snapshot), verifiedAfter=0, verificationPending=false, autoVerifySent=false;
     const alive=()=>!disposed&&box.isConnected;
     const stop=()=>{disposed=true;clearTimeout(timer);};
     active={stop};
@@ -66,27 +78,48 @@ const V7LocalWechatRecovery = (() => {
       status.textContent=label;
       status.style.color=kind==="ok"?"var(--ok)":kind==="crit"?"var(--danger,var(--crit,#c13c48))":kind==="warn"?"var(--warn)":"var(--text-2)";
       message.textContent=detail;
-      start.disabled=busy||!available||!!last?.running||!!(lastProbe.state==="LOGGED_IN"&&(!attemptedAt||lastProbe.at>=attemptedAt));
+      start.disabled=busy||!available||!!last?.running||!!(lastProbe.state==="LOGGED_IN"&&lastProbe.at>=Math.max(attemptedAt,verifiedAfter));
       check.disabled=busy;
     }
     function schedule(delay){clearTimeout(timer);if(alive()&&until>Date.now())timer=setTimeout(()=>refresh(),delay);}
-    async function refresh(method="GET"){
+    async function refresh(method="GET", manuallyVerify=false){
       if(!alive()||busy)return;
       busy=true;start.disabled=true;check.disabled=true;
-      if(method==="POST"){attemptedAt=Date.now();until=attemptedAt+MAX_WAIT;display("正在打开扫码浏览器","请等待原有微信官方登录窗口打开。","warn");}
+      if(method==="POST"){attemptedAt=Date.now();autoVerifySent=false;verificationPending=false;verifiedAfter=0;until=attemptedAt+MAX_WAIT;display("正在打开扫码浏览器","请等待原有微信官方登录窗口打开。","warn");}
       try{
         last=await request(method);available=true;
         // Refresh only existing read-only dashboard data. Do not invoke a separate login or collect task.
         try{await Data.fresh(true);lastProbe=Data.source==="local"&&Data.upstreamOk?probe(Data.get("authSupervision")||{}):probe({});}catch{lastProbe=probe({});}
         if(!alive())return;
+        // A new scan confirmation is not equivalent to a verified browser session.
+        // Run the existing auth check once, after the login process has released the profile.
+        const newScan=attemptedAt&&last.loginState==="LOGGED_IN"&&last.loginAt>=attemptedAt;
+        const alreadyVerified=lastProbe.state==="LOGGED_IN"&&lastProbe.at>=attemptedAt;
+        if(!last.running&&(manuallyVerify||(newScan&&!alreadyVerified&&!autoVerifySent))){
+          if(newScan)autoVerifySent=true;
+          verifiedAfter=Date.now();verificationPending=true;
+          until=Math.max(until,Date.now()+5*60000);
+          try{await verify();}
+          catch{
+            verificationPending=false;verifiedAfter=0;
+            display("未能发起真实核验","本地服务尚未接入核验入口，或原有检测脚本不可用。请确认本机更新已安装。","warn");
+            until=0;return;
+          }
+          if(!alive())return;
+        }
         if(last.running){
           if(last.startedAt>0&&!attemptedAt)attemptedAt=last.startedAt;
           if(!until)until=Date.now()+MAX_WAIT;
           lastMessage="请在自动打开的原有采集浏览器中，用手机微信完成扫码。";
           display(last.phase==="WAITING_SCAN"?"等待扫码":"扫码浏览器已启动",lastMessage,"warn");
-        } else if(lastProbe.state==="LOGGED_IN"&&(!attemptedAt||lastProbe.at>=attemptedAt)){
-          until=0;
+        } else if(lastProbe.state==="LOGGED_IN"&&lastProbe.at>=Math.max(attemptedAt,verifiedAfter)){
+          until=0;verificationPending=false;
           display("浏览器登录已核验","原采集会话已通过近期真实探测。数据采集及云端同步由现有自动化继续执行。","ok");
+        } else if(verificationPending&&until>Date.now()){
+          display("正在等待真实登录核验","已请求原有浏览器检测；若扫码或采集进程尚未结束，将不并发启动。请稍候，或稍后手动核验。","warn");
+        } else if(verificationPending){
+          verificationPending=false;
+          display("真实登录核验尚未完成","暂不能判定恢复成功。可再次点击核验登录状态。","warn");
         } else if(attemptedAt&&last.loginState==="LOGGED_IN"&&last.loginAt>=attemptedAt){
           display("扫码会话已更新，等待采集核验","正在等待原有登录检测记录更新，暂不判定为恢复成功。","warn");
         } else if(last.phase==="TIMED_OUT"||last.error){
@@ -105,18 +138,18 @@ const V7LocalWechatRecovery = (() => {
       }finally{
         busy=false;
         if(alive()){
-          start.disabled=!available||!!last?.running||!!(lastProbe.state==="LOGGED_IN"&&(!attemptedAt||lastProbe.at>=attemptedAt));
+          start.disabled=!available||!!last?.running||!!(lastProbe.state==="LOGGED_IN"&&lastProbe.at>=Math.max(attemptedAt,verifiedAfter));
           check.disabled=false;
           schedule(15000);
         }
       }
     }
     start.addEventListener("click",()=>{if(!busy&&available&&!last?.running)refresh("POST");});
-    check.addEventListener("click",()=>refresh());
+    check.addEventListener("click",()=>refresh("GET",true));
     display("正在核验本地登录状态","正在读取原有扫码接口和真实登录探测记录。");
     refresh();
   }
-  return {local,probe,token,panel,request,mount};
+  return {local,probe,token,panel,request,verify,mount};
 })();
 
 /* ============================================================
