@@ -1,6 +1,6 @@
 {
   "schema": "chatgpt_control_v1",
-  "updated_at": "2026-12-22T02:26:06.884Z",
+  "updated_at": "2026-12-22T03:05:50.968Z",
   "timezone": "Asia/Bangkok",
   "owner": "chatgpt",
   "topics": {
@@ -56,7 +56,7 @@
       "template_id": "T08",
       "production_status": "PREPARED",
       "draft_status": "NOT_CREATED",
-      "website_status": "NOT_PUBLISHED"
+      "website_status": "PUBLISHED"
     },
     {
       "date": "2026-12-22",
