@@ -1,6 +1,6 @@
 {
   "schema": "chatgpt_control_v1",
-  "updated_at": "2026-12-21T15:14:47.946Z",
+  "updated_at": "2026-12-22T01:30:56Z",
   "timezone": "Asia/Bangkok",
   "owner": "chatgpt",
   "topics": {
@@ -47,14 +47,45 @@
     ],
     "registry_kind": "design_ids_only"
   },
-  "receipts": [],
+  "receipts": [
+    {
+      "date": "2026-12-22",
+      "edition": "网站原文",
+      "category_major": "高效办公",
+      "category_minor": "PDF文档",
+      "template_id": null,
+      "production_status": "BLOCKED",
+      "draft_status": "NOT_CREATED",
+      "website_status": "NOT_PUBLISHED"
+    },
+    {
+      "date": "2026-12-22",
+      "edition": "公众号文章",
+      "category_major": "高效办公",
+      "category_minor": "PDF文档",
+      "template_id": null,
+      "production_status": "BLOCKED",
+      "draft_status": "NOT_CREATED",
+      "website_status": "NOT_PUBLISHED"
+    },
+    {
+      "date": "2026-12-22",
+      "edition": "公众号贴图",
+      "category_major": "高效办公",
+      "category_minor": "PDF文档",
+      "template_id": null,
+      "production_status": "BLOCKED",
+      "draft_status": "NOT_CREATED",
+      "website_status": "NOT_PUBLISHED"
+    }
+  ],
   "connections": {
     "vercel": "CONNECTED",
     "github": "WRITE_AUTHORIZED",
     "draft": {
-      "date": "2026-12-21",
-      "result": "VERIFIED",
-      "checked_at": "2026-12-21T15:14:47.946Z",
+      "date": "2026-12-22",
+      "result": "LIST_VERIFIED_EMPTY",
+      "checked_at": "2026-12-22T01:30:56Z",
       "check": "read_only_draft_list"
     }
   },
