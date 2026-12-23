@@ -1,6 +1,6 @@
 {
   "schema": "chatgpt_control_v1",
-  "updated_at": "2026-12-22T11:51:37Z",
+  "updated_at": "2026-12-23T06:12:14.159Z",
   "timezone": "Asia/Bangkok",
   "owner": "chatgpt",
   "topics": {
@@ -77,15 +77,45 @@
       "production_status": "PREPARED",
       "draft_status": "DRAFT_VERIFIED",
       "website_status": "NOT_PUBLISHED"
+    },
+    {
+      "date": "2026-12-23",
+      "edition": "网站原文",
+      "category_major": "电脑与Windows",
+      "category_minor": "系统技巧",
+      "template_id": "T22",
+      "production_status": "PREPARED",
+      "draft_status": "NOT_CREATED",
+      "website_status": "PUBLISHED"
+    },
+    {
+      "date": "2026-12-23",
+      "edition": "公众号文章",
+      "category_major": "电脑与Windows",
+      "category_minor": "系统技巧",
+      "template_id": "T22",
+      "production_status": "PREPARED",
+      "draft_status": "BLOCKED",
+      "website_status": "NOT_PUBLISHED"
+    },
+    {
+      "date": "2026-12-23",
+      "edition": "公众号贴图",
+      "category_major": "电脑与Windows",
+      "category_minor": "系统技巧",
+      "template_id": "T22",
+      "production_status": "PREPARED",
+      "draft_status": "BLOCKED",
+      "website_status": "NOT_PUBLISHED"
     }
   ],
   "connections": {
     "vercel": "CONNECTED",
     "github": "WRITE_AUTHORIZED",
     "draft": {
-      "date": "2026-12-22",
-      "result": "LIST_EMPTY_HISTORY_CONFLICT",
-      "checked_at": "2026-12-22T11:51:37Z",
+      "date": "2026-12-23",
+      "result": "INVALID_ARGUMENT",
+      "checked_at": "2026-12-23T06:12:14.159Z",
       "check": "read_only_draft_list"
     }
   },
