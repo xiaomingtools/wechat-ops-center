@@ -1,9 +1,9 @@
 {
   "schema": "wechat_cloud_health_v1",
-  "checked_at": "2026-12-23T03:33:54.752Z",
+  "checked_at": "2026-12-23T04:32:18.252Z",
   "site": "READY",
   "gateway": "ONLINE",
-  "draft": "UNKNOWN",
+  "draft": "VERIFIED",
   "admin_web_session": "UNVERIFIED",
   "recovery": "NONE"
 }
