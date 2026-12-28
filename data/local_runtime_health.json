@@ -1,9 +1,9 @@
 {
   "schema": "wechat_local_runtime_v1",
-  "reported_at": "2026-12-28T17:20:00.594Z",
-  "local_checked_at": "2026-12-28T17:20:00.594Z",
+  "reported_at": "2026-12-28T18:21:01.075Z",
+  "local_checked_at": "2026-12-28T18:21:01.075Z",
   "wechat_backend_login": "LOGGED_IN",
-  "auth_checked_at": "2026-12-28T16:53:09.000Z",
+  "auth_checked_at": "2026-12-28T17:52:57.000Z",
   "local_service": "ONLINE",
   "recovery": "NONE",
   "last_recovery_at": "2026-12-28T02:05:03.656Z"
