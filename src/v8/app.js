@@ -60,8 +60,9 @@ function production(){
 function content(){
  const d=data;
  const all=d.articles.filter(r=>!search||r.title.includes(search)||r.date.includes(search)).filter(r=>filter==='all'||(filter==='pending'&&r.news==='DRAFT_VERIFIED'&&r.published!=='PUBLISHED')||(filter==='web'&&r.web==='PUBLISHED')||(filter==='wx'&&r.published==='PUBLISHED'));
- const body=all.length?'<div class="tablewrap"><table><thead><tr><th>内容日</th><th>文章</th><th>网站</th><th>长图文</th><th>贴图</th><th>公众号发表</th></tr></thead><tbody>'+all.map(r=>'<tr><td>'+h(r.date)+'</td><td class="title">'+h(r.title)+(r.url?'<br><a class="source" href="'+h(r.url)+'" target="_blank" rel="noopener noreferrer">查看网站原文</a>':'')+'</td><td>'+pill(r.web)+'</td><td>'+pill(r.news)+'</td><td>'+pill(r.pic)+'</td><td>'+wxPub(r)+'</td></tr>').join('')+'</tbody></table></div>':empty('没有匹配的已读取记录。');
- return page('内容台账','同一内容按日期和完整标题合并；三端、发表各自验收。')+
+ const cell=(s,label,at)=>pill(s,label)+(at?'<br><span class="source">核定 '+time(at)+'</span>':'');
+ const body=all.length?'<div class="tablewrap"><table><thead><tr><th>内容日</th><th>文章</th><th>网站</th><th>长图文</th><th>贴图</th><th>公众号发表</th></tr></thead><tbody>'+all.map(r=>'<tr><td>'+h(r.date)+'</td><td class="title">'+h(r.title)+(r.url?'<br><a class="source" href="'+h(r.url)+'" target="_blank" rel="noopener noreferrer">查看网站原文</a>':'')+'</td><td>'+cell(r.web,r.uploadWebAt?'上线已核定':null,r.uploadWebAt)+'</td><td>'+cell(r.news,r.uploadNewsAt?'上传已核定':null,r.uploadNewsAt)+'</td><td>'+cell(r.pic,r.uploadPicAt?'上传已核定':null,r.uploadPicAt)+'</td><td>'+wxPub(r)+'</td></tr>').join('')+'</tbody></table></div>':empty('没有匹配的已读取记录。');
+ return page('内容台账','上传完成即刻核定并留痕（显示核定时间）；公众号发表由 23:00 独立检测。')+
  (d.coverage.publicationFresh?'':'<div class="notice">公众号发表状态近期未核验。历史已发表记录仍保留，其他记录不能推断为已发表或未发表。最近核验：'+h(time(d.coverage.publicationCheckedAt))+'</div>')+
  card('内容记录 · '+all.length+' 项','<div class="toolbar"><input id="search" type="search" placeholder="搜索标题或日期" value="'+h(search)+'"><select id="filter" aria-label="筛选内容">'+[['all','全部内容'],['pending','待确认发表'],['web','网站已上线'],['wx','公众号已发表']].map(([x,t])=>'<option value="'+x+'" '+(x===filter?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+body);
 }

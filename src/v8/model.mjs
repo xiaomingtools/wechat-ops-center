@@ -61,6 +61,9 @@ export function buildState(root,project,{now=Date.now(),cloud=null,scan={}}={}){
  // 三端全核实测（ledger_recalibrate.py）：无网站回执但已 HTTP 404 实测的日期 = 未上线，不显示含糊的「未核验」
  const calib=d.json(base+'ledger_recalibration/report_'+today+'.json',{optional:true});
  const webLive404=new Set(arr(calib?.web_http_non_200).filter(x=>x.status===404).map(x=>x.date));
+ // 上传完成即刻核定的留痕（upload_post_verify.py 在上传同一条指令内写入）：网站直接展示「已核定上传」
+ const uvFiles=d.files(base+'upload_verify',/^ledger_\d{4}-\d{2}-\d{2}\.json$/);
+ const uv=new Map((uvFiles||[]).map(f=>[f.slice(7,17),d.json(base+'upload_verify/'+f)]).filter(([,v])=>v));
  const taxonomy=d.json(base+'_shared/topic_taxonomy_v1.json',{optional:true}), templates=d.json(base+'_shared/visual_templates_30.json',{optional:true});
  const registry=Array.isArray(templates)?templates:arr(templates?.templates||templates?.items); const templateSet=new Set(registry.map(t=>str(t.template_id||t.id)).filter(x=>/^T(0[1-9]|[12][0-9]|30)$/.test(x)));
  const rows=new Map();
@@ -107,12 +110,12 @@ export function buildState(root,project,{now=Date.now(),cloud=null,scan={}}={}){
  const articles=[...rows.values()].map(x=>{
  // 同一天三端按日期归到一行：每列直接取该日对应来源回执，不按各端不同标题硬匹配
  const w=web.records.get(x.date)||null, dr=draft.records.get(x.date)||null, pr=pic.records.get(x.date)||null,
-  p=exactPub(pub?.articles,x.date,x.title,true)||arr(pub?.articles).find(a=>a.date===x.date&&a.wx_state==='PUBLISHED')||null, r=x.receipt;
- const ws=w?.outcome==='PUBLISHED'?'PUBLISHED':(w||webLive404.has(x.date))?'PENDING':r?stage(r.site,'web'):'UNKNOWN';
-  const ns=r&&stage(r.wechat_news_draft,'draft')==='DRAFT_VERIFIED'?'DRAFT_VERIFIED':verifiedDraft(dr)?'DRAFT_VERIFIED':r?stage(r.wechat_news_draft,'draft'):'UNKNOWN';
-  const ps=r&&stage(r.wechat_newspic_draft,'draft')==='DRAFT_VERIFIED'?'DRAFT_VERIFIED':verifiedDraft(pr)?'DRAFT_VERIFIED':r?stage(r.wechat_newspic_draft,'draft'):'UNKNOWN';
+  p=exactPub(pub?.articles,x.date,x.title,true)||arr(pub?.articles).find(a=>a.date===x.date&&a.wx_state==='PUBLISHED')||null, r=x.receipt, u=uv.get(x.date)||null;
+ const ws=u?.web?.ok?'PUBLISHED':w?.outcome==='PUBLISHED'?'PUBLISHED':(w||webLive404.has(x.date))?'PENDING':r?stage(r.site,'web'):'UNKNOWN';
+  const ns=u?.news?.ok?'DRAFT_VERIFIED':r&&stage(r.wechat_news_draft,'draft')==='DRAFT_VERIFIED'?'DRAFT_VERIFIED':verifiedDraft(dr)?'DRAFT_VERIFIED':r?stage(r.wechat_news_draft,'draft'):'UNKNOWN';
+  const ps=u?.newspic?.ok?'DRAFT_VERIFIED':r&&stage(r.wechat_newspic_draft,'draft')==='DRAFT_VERIFIED'?'DRAFT_VERIFIED':verifiedDraft(pr)?'DRAFT_VERIFIED':r?stage(r.wechat_newspic_draft,'draft'):'UNKNOWN';
   const wx=pubLabel(p,pubNow);
-  return {date:x.date,title:x.title,category:x.category,source:x.source,web:ws,news:ns,pic:ps,published:wx,webAt:timestamp(w?.checked_at||r?.site?.verified_at),newsAt:timestamp(dr?.verified_at||r?.wechat_news_draft?.verified_at),wxAt:timestamp(p?.wx_published_at),url:safeUrl(w?.url||w?.website_url||r?.site?.url),template:str(r?.template?.template_id)};
+  return {date:x.date,title:x.title,category:x.category,source:x.source,web:ws,news:ns,pic:ps,published:wx,webAt:timestamp(w?.checked_at||r?.site?.verified_at),newsAt:timestamp(dr?.verified_at||r?.wechat_news_draft?.verified_at),wxAt:timestamp(p?.wx_published_at),uploadWebAt:timestamp(u?.web?.at),uploadNewsAt:timestamp(u?.news?.at),uploadPicAt:timestamp(u?.newspic?.at),uploadVerifiedAt:timestamp(u?.updated_at),url:safeUrl(w?.url||w?.website_url||r?.site?.url),template:str(r?.template?.template_id)};
  }).sort((a,b)=>b.date.localeCompare(a.date)||a.title.localeCompare(b.title));
  const pending=articles.filter(r=>r.news==='DRAFT_VERIFIED'&&r.published!=='PUBLISHED');
  const qrows=Array.isArray(queue)?queue:arr(queue?.rows||queue?.queue||queue?.items||queue?.tasks);
