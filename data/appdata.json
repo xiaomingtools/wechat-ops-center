@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-30T12:01:20+07:00",
+ "generated_at": "2026-12-30T18:00:45+07:00",
  "account": "AI工具研究所",
  "overview": {
   "totalArticles": 55,
@@ -774,8 +774,12 @@
    "guideId": 303,
    "verifiedAt": "2026-12-29T19:14:31.199Z",
    "webStatus": "PUBLISHED",
-   "wxStatus": "NOT_FOUND",
-   "wxPublishedAt": null,
+   "wxStatus": "PUBLISHED",
+   "wxPublishedAt": {
+    "datetime": "12月30日",
+    "date": "2026-12-30",
+    "backend_title": "标签页开几十个卡死？先改这2个设置"
+   },
    "draftStatus": "UPLOADED_VERIFIED",
    "websiteUrl": "https://aitoolyan.com/guides/ai-tutorial-2026-12-30",
    "sitePV": null,
@@ -3629,9 +3633,9 @@
  ],
  "wxSync": {
   "loginState": "LOGGED_IN",
-  "collectedAt": "2026-12-30T12:01:17+0700",
-  "lastVerifiedAt": "2026-12-30T12:01:20+07:00",
-  "collectedCount": 167,
+  "collectedAt": "2026-12-30T18:00:39+0700",
+  "lastVerifiedAt": "2026-12-30T18:00:45+07:00",
+  "collectedCount": 176,
   "checkedArticles": 55,
   "stopped": null,
   "method": "calibrated_from_official_list_ex_log"
