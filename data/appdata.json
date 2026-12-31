@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-31T13:52:46+07:00",
+ "generated_at": "2026-12-31T18:58:02+07:00",
  "account": "AI工具研究所",
  "overview": {
   "totalArticles": 55,
@@ -3633,8 +3633,8 @@
  ],
  "wxSync": {
   "loginState": "LOGGED_IN",
-  "collectedAt": "2026-12-31T13:43:02+0700",
-  "lastVerifiedAt": "2026-12-31T13:52:46+07:00",
+  "collectedAt": "2026-12-31T18:43:13+0700",
+  "lastVerifiedAt": "2026-12-31T18:58:02+07:00",
   "collectedCount": 178,
   "checkedArticles": 55,
   "stopped": null,
