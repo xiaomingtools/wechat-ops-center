@@ -1,5 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
+const IS_CLOUD=()=>location.origin!=='http://localhost:3001'&&location.origin!=='http://127.0.0.1:3001';
 const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const a=v=>Array.isArray(v)?v:[];
 const value=v=>v===null||v===undefined?'—':typeof v==='number'?v.toLocaleString('zh-CN'):h(v);
@@ -103,11 +104,60 @@ async function api(path,opts={}){
 }
 async function load(){
  if(loading)return;loading=true;$('refresh').disabled=true;
- try{const r=await api('/api/v8/state?read='+Date.now());if(!r.ok||r.json.schema!=='wechat_ops_v8')throw Error('BAD_STATE');data=r.json;disconnected=false;}
- catch{disconnected=true;}
+ let ok=true;
+ try{
+  if(IS_CLOUD()){const r=await fetch('/data/appdata.json',{cache:'no-store'});if(!r.ok)throw Error('BAD_APPDATA');const app=await r.json();data=buildStateCloud(app);disconnected=false;}
+  else{const r=await api('/api/v8/state?read='+Date.now());if(!r.ok||r.json.schema!=='wechat_ops_v8')throw Error('BAD_STATE');data=r.json;disconnected=false;}
+ }catch{disconnected=true;ok=false;}
  finally{loading=false;$('refresh').disabled=false;render();}
 }
+function businessDayCloud(){const n=Date.now();return new Date(n+7*3600000).toISOString().slice(0,10);}
+function buildStateCloud(app){
+ const a=app;
+ const ts=a.generated_at||new Date().toISOString();
+ const metrics={
+  follower:{value:typeof a.overview?.followers==='number'?a.overview.followers:null,source:'appdata overview',at:ts},
+  reader30:{value:typeof a.overview?.totalReaders30d==='number'?a.overview.totalReaders30d:null,source:'appdata overview',at:ts},
+  yesterday:{value:typeof a.overview?.yesterdayReads==='number'?a.overview.yesterdayReads:null,source:'appdata overview',at:ts},
+  weekly:{value:typeof a.overview?.wrThisWeek==='number'?a.overview.wrThisWeek:null,source:'appdata overview',at:ts},
+  snapshotDate:null,
+  trend:(a.userTrend||[]).map(x=>({day:String(x.date||''),value:typeof x.total==='number'?x.total:null})).filter(x=>x.day&&x.value!==null).slice(-14),
+  channels:Object.entries(a.wrChannels||{}).map(([label,v])=>({label:String(label),value:typeof v==='string'?Number(v.replace('%','')):Number(v)||0})).filter(x=>x.label&&x.value>=0&&x.value<=100),
+ };
+ const artDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||''))?String(x):null;
+ const cloudArticles=(a.articles||[]).filter(x=>artDate(x.date)&&String(x.title||'').trim()).map(x=>({
+  date:x.date,title:String(x.title).slice(0,600),category:String(x.category||''),source:['appdata'],
+  web:x.webStatus==='PUBLISHED'?'PUBLISHED':String(x.webStatus||'UNKNOWN').toUpperCase(),
+  news:String(x.draftStatus||'UNKNOWN').toUpperCase(),pic:String(x.draftStatus||'UNKNOWN').toUpperCase(),
+  published:String(x.wxStatus||'UNKNOWN').toUpperCase(),
+  webAt:x.verifiedAt||null,wxAt:x.wxPublishedAt||null,url:x.websiteUrl||null,
+ }));
+ cloudArticles.sort((p,q)=>q.date.localeCompare(p.date)||p.title.localeCompare(q.title));
+ const cloudPending=cloudArticles.filter(r=>r.news==='DRAFT_VERIFIED'&&r.published!=='PUBLISHED');
+ const loop=a.productionLoop||{};
+ const tasks=(loop.today_tasks||[]).map(t=>{
+  const r=t.receipt||{};
+  const bd=r.business_date||t.business_date||String(r.task_key||t.task_key||'').split('#')[0];
+  const pd=t.produce_date||loop.today;
+  const stage=(x,kind)=>{if(!x)return 'UNKNOWN';if(kind==='web')return (x.status==='PUBLISHED'&&x.verified_at)?'PUBLISHED':String(x.status||'UNKNOWN').toUpperCase();return ['UPLOADED_VERIFIED','DRAFT_VERIFIED'].includes(x.status)?'DRAFT_VERIFIED':String(x.status||'UNKNOWN').toUpperCase();};
+  return {productionDate:pd,businessDate:bd,title:String(r.title||t.topic_title||'').slice(0,600),template:String((r.template&&r.template.template_id)||''),web:stage(r.site,'web'),news:stage(r.wechat_news_draft,'draft'),pic:stage(r.wechat_newspic_draft,'draft'),url:null};
+ }).filter(x=>x.title);
+ return {
+  schema:'wechat_ops_v8',server:'ONLINE',checkedAt:ts,today:businessDayCloud(),
+  auth:{state:String((a.authSupervision&&a.authSupervision.wechatBackendAuth)||'UNKNOWN').toUpperCase(),checkedAt:(a.authSupervision&&a.authSupervision.lastAuthCheckAt)||null},
+  scan:{phase:'IDLE',running:false},
+  cloud:{state:'UNKNOWN',site:'UNKNOWN',draft:'UNKNOWN',checkedAt:null},
+  metrics:metrics,articles:cloudArticles,pending:cloudPending,
+  coverage:{manifest:false,web:!!(a.publishHistory||[]).length,draft:false,pic:false,publish:false,publicationCheckedAt:(a.wxSync&&a.wxSync.lastVerifiedAt)||null,publicationFresh:false},
+  production:{date:loop.today,generatedAt:loop.generated_at,tasks,schedules:(loop.schedule_7d||[]).map(q=>({date:q.date,title:String(q.title||q.topic_title||'').slice(0,600),state:q.status==='approved'?'QUEUED':'UNKNOWN'})).filter(x=>x.date&&x.title),queueAvailable:!!a.topicPipeline,templateCount:null,taxonomyAvailable:false,errors:(loop.exceptions||[]).map(x=>({level:x.level||'info',code:String(x.code||'')})),summary:{total:Number((loop.summary&&loop.summary.receipts_total)||null)||null,verified:Number((loop.summary&&loop.summary.receipts_verified)||null)||null},lastSync:loop.sync&&loop.sync.finished_at},
+  review:{week:null,period:(a.latestResolution&&a.latestResolution.period)||null,nextPeriod:(a.latestResolution&&a.latestResolution.next_period)||null,generatedAt:(a.latestResolution&&a.latestResolution.generated_at)||null,decisions:((a.latestResolution&&a.latestResolution.resolutions)||[]).map(x=>({name:String(x.name||''),action:String(x.action||''),acceptance:String(x.acceptanceMetric||''),priority:String(x.priority||''),status:String(x.status||'')})),plan:(((a.latestContentPlan||{}).plan||{}).schedule||[]).map(x=>({day:String(x.day||''),title:String(x.title||x.topic||'').slice(0,600),metric:String(x.verifyMetric||'')}))},
+  health:{sources:[{source:'appdata.json',status:'OK'}],latestUpdate:a.generated_at||null,latestCollectResult:null,lastDataCapture:(a.authSupervision&&a.authSupervision.lastSuccessCollectAt)||null},
+  revenue:{trafficMaster:'UNKNOWN',quarkPullNew:'UNKNOWN',income:null},
+  cloudMode:true,
+ };
+}
 async function authAction(kind){
+ if(IS_CLOUD()){actionMessage='云端快照不含本机扫码与登录会话；请回本机操作并手动刷新数据。';actionBusy=true;render();actionBusy=false;return;}
  if(actionBusy||disconnected||location.origin!=='http://localhost:3001'||window.top!==window.self)return;
  actionBusy=true;actionMessage='已请求本机原有流程，正在等待回应。';render();
  try{const r=await api('/api/v8/auth/'+kind,{method:'POST',headers:{'content-type':'application/json'},body:'{}'});const status=r.json.phase;actionMessage=({STARTED:'本机流程已开始，请等待真实探测结果。',BUSY:'已有采集、扫码或检测进程，未重复启动。',BACKOFF:'请等待60秒后再尝试。',UNAVAILABLE:'原有 Python、脚本或接口不可用，请检查本机安装。'})[status]||'请求未获确认，不视为登录成功。';}

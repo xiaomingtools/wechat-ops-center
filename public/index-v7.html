@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>AI 内容运营中心 · V7.0</title>
+<!-- PWA · manifest + iOS 全屏（2026-12-18 owner 批准扩展，守 V6.1 冻结的"平台兼容"豁免） -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1424">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="运营中心">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+</head>
+<body data-theme="dark-tech">
+<div class="app" id="app">
+  <!-- ── 左侧导航 ── -->
+  <nav class="nav" id="nav">
+    <div class="nav-logo"><div class="mark">V7</div><div class="t">AI 内容运营中心<small>OPERATIONS CENTER V7</small></div></div>
+    <div class="nav-scroll" id="navScroll"><!-- JS 注入分组导航 --></div>
+    <div class="nav-foot"><a class="nav-collapse" href="/data-center.html" style="display:block;text-decoration:none;margin-bottom:6px"><span>◫ 数据中心</span></a><div class="nav-collapse" id="navCollapse"><span>⬌ 折叠导航</span></div></div>
+  </nav>
+
+  <!-- ── 主区 ── -->
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb" id="crumb">运营中心 · <b>经营驾驶舱</b></div>
+      <div class="search"><span>🔍</span><input id="globalSearch" placeholder="搜索内容 / 选题 / 文章…（回车搜索）"></div>
+      <div class="tb-right">
+        <div class="sys-pill" id="sysPill"><span class="dot ok">●</span> 加载中</div>
+        <button class="icon-btn" id="alertBtn" title="异常通知">🔔<span class="bdg" id="alertBdg" style="display:none">0</span></button>
+        <button class="icon-btn" id="themeBtn" title="切换主题模板">🎨</button>
+        <a class="avatar" href="/data-center.html#profile" title="个人中心" aria-label="打开个人运营数据中心" style="text-decoration:none;flex:none">我</a>
+      </div>
+    </header>
+    <!-- 通知/异常下拉 -->
+    <div class="dd" id="alertDd"><div class="dh"><span>异常与通知</span><button class="btn sm ghost" id="ddClose">关闭</button></div><div id="ddBody" style="max-height:60vh;overflow:auto"></div></div>
+    <div id="wx-auth-home" style="margin-left:16px;margin-right:16px"></div>
+    <div class="work" id="work"><!-- 模块渲染区 --></div>
+  </div>
+</div>
+
+<!-- 抽屉 / 弹窗 / Toast 容器 -->
+<div class="drawer-mask" id="dwMask"></div>
+<div class="drawer" id="drawer"></div>
+<div class="modal-mask" id="modalMask"></div>
+
+<script src="components.js"></script>
+<script src="template-storage.js"></script>
+<script src="data-loader.js"></script>
+<script src="modules/dashboard.js"></script>
+<script src="modules/production.js"></script>
+<script src="modules/planning.js"></script>
+<script src="modules/loop.js"></script>
+<script src="modules/assets.js"></script>
+<script src="modules/wechat.js"></script>
+<script src="modules/website.js"></script>
+<script src="modules/analytics.js"></script>
+<script src="modules/monitoring.js"></script>
+<script src="modules/automation.js"></script>
+<script src="modules/settings.js"></script>
+<script src="modules/template-designer.js"></script>
+<script src="modules/linkage.js"></script>
+<script src="shell.js"></script>
+<script src="/wechat-auth-status.js?v=20261221.5"></script>
+<script>
+// PWA service worker 注册（仅生产/同源支持 SW 时生效，本地 http 也可用；失败静默不影响主流程）
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js', { scope: '/' })
+      .catch(() => {});
+  });
+}
+// 移动端：禁双指缩放（iOS Safari gesture 拦截）
+document.addEventListener('gesturestart', e => e.preventDefault());
+// 安卓/Chrome：禁双击放大（单指双 tap 300ms）+ 双指落下（200ms 内两指同时 touchstart）
+(function(){
+  let lastTap = 0;
+  let touchStarts = [];
+  document.addEventListener('touchend', function(e) {
+    const now = Date.now();
+    if (now - lastTap < 300 && e.touches.length === 0) {
+      e.preventDefault();
+    }
+    lastTap = now;
+  }, { passive: false });
+  document.addEventListener('touchstart', function(e) {
+    const now = Date.now();
+    touchStarts = touchStarts.filter(t => now - t < 200);
+    touchStarts.push(now);
+    // 200ms 内两指先后落下 → 双指缩放起手
+    if (e.touches.length >= 2) e.preventDefault();
+  }, { passive: false });
+})();
+</script>
+</body>
+</html>

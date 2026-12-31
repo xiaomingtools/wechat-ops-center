@@ -49,7 +49,41 @@ function stage(x,kind){if(!x)return 'UNKNOWN';if(kind==='web')return x.status===
 function safeUrl(v){try{const u=new URL(v);return u.protocol==='https:'&&['aitoolyan.com','www.aitoolyan.com','tool-archive.pages.dev'].includes(u.hostname)&&!u.username&&!u.password?u.origin+u.pathname:null;}catch{return null;}}
 const metric=(value,source,at)=>({value:num(value),source,at:timestamp(at)||date(at)||null});
 function channelMap(data){return Object.entries(obj(data)).map(([label,v])=>({label:str(label),value:num(typeof v==='string'?v.replace('%',''):v)})).filter(x=>x.label&&x.value!==null&&x.value>=0&&x.value<=100);}
-export function buildState(root,project,{now=Date.now(),cloud=null,scan={}}={}){
+export function buildState(root,project,{now=Date.now(),cloud=null,scan={},app=null}={}){
+ // 云端模式：无本地 10_运营数据，用推送快照 appdata.json 同源映射出本地目录数据。
+ if(app&&typeof app==='object'&&app.overview){
+  const a=app;
+  const pub={articles:(a.articles||[]).map(x=>({date:x.date,title:x.title,draft_title:x.title,wx_state:x.wxStatus||'UNVERIFIED',wx_published_at:x.wxPublishedAt})),lastVerifiedAt:a.wxSync?.lastVerifiedAt||null};
+  const authRaw={state:(a.authSupervision?.wechatBackendAuth||'').toUpperCase()};
+  const homeHome={};
+  if(a.overview&&Number.isFinite(a.overview.yesterdayReads))homeHome['昨日阅读人数']=a.overview.yesterdayReads;
+  const snap={home:homeHome,user_analysis_daily:a.userTrend,content_analysis_30d:{readers_total:a.overview?.totalReaders30d,channels:a.wrChannels}};
+  const week={data:{reads:{this_week:a.overview?.wrThisWeek},generated_at:a.latestResolution?.generated_at},name:(a.latestDailyBrief?.date||'').slice(0,10)};
+  const resolution={data:a.latestResolution};
+  const contentPlan={data:a.latestContentPlan};
+  const loop=a.productionLoop;
+  const web={records:new Map((a.publishHistory||[]).filter(x=>x.outcome==='PUBLISHED').map(x=>[x.date,{title:x.title,outcome:'PUBLISHED',url:x.websiteUrl,checked_at:x.generated_at||x.date}])),available:(a.publishHistory||[]).length>0};
+  const draft={records:new Map(),available:true};
+  const pic={records:new Map(),available:true};
+  const follower=null,sd=snap,snapDate=null;
+  const uv=new Map(),calib=null,webLive404=new Set();
+  const tasks=arr(loop?.today_tasks).map(t=>{
+   const r=obj(t.receipt);
+   return {productionDate:date(t.produce_date||loop.today),businessDate:date(r.business_date||t.business_date),title:str(r.title||t.topic_title),template:str(r.template?.template_id),web:stage(r.site,'web'),news:stage(r.wechat_news_draft,'draft'),pic:stage(r.wechat_newspic_draft,'draft'),url:null};
+  }).filter(x=>x.title);
+  const metrics={follower:{value:typeof a.overview?.followers==='number'?a.overview.followers:null,source:'appdata overview',at:timestamp(a.generated_at)},reader30:{value:typeof a.overview?.totalReaders30d==='number'?a.overview.totalReaders30d:null,source:'appdata overview',at:timestamp(a.generated_at)},yesterday:{value:typeof a.overview?.yesterdayReads==='number'?a.overview.yesterdayReads:null,source:'appdata overview',at:timestamp(a.generated_at)},weekly:{value:typeof a.overview?.wrThisWeek==='number'?a.overview.wrThisWeek:null,source:'appdata overview',at:timestamp(a.generated_at)},snapshotDate:null,trend:arr(a.userTrend).map(x=>({day:str(x.date),value:num(x.total)})).filter(x=>x.day&&x.value!==null).slice(-14),channels:channelMap(snap.content_analysis_30d?.channels||{})};
+  const pubNow=fresh(pub?.lastVerifiedAt,now)&&authRaw.state==='LOGGED_IN';
+  const browser={state:inSet(authRaw.state,['LOGGED_IN','WAITING_SCAN','NETWORK_ERROR','PLATFORM_LIMITED','BROWSER_ERROR']),checkedAt:timestamp(a.authSupervision?.lastAuthCheckAt)};
+  // 云端内容台账：一天一期一行，三端（网站/长图文/贴图）与公众号发表各自一列，与本地口径一致
+  const cloudArticles=arr(a.articles).filter(x=>date(x.date)&&norm(x.title)).map(x=>{
+    const day=x.date;
+    const webSt=x.webStatus==='PUBLISHED'?'PUBLISHED':(x.webStatus||'UNKNOWN').toUpperCase();
+    const pubLabel=pubNow&&x.wxStatus==='PUBLISHED'?'PUBLISHED':(x.wxStatus==='PUBLISHED'?'PUBLISHED':(x.wxStatus||'UNKNOWN').toUpperCase());
+    return {date:day,title:str(x.title),category:str(x.category),source:['appdata'],web:webSt,news:(x.draftStatus||'UNKNOWN').toUpperCase(),pic:(x.draftStatus||'UNKNOWN').toUpperCase(),published:pubLabel,webAt:timestamp(x.verifiedAt),newsAt:timestamp(x.verifiedAt),wxAt:timestamp(x.wxPublishedAt),url:safeUrl(x.websiteUrl),template:str(x.articleId||x.id)};
+  }).sort((p,q)=>q.date.localeCompare(p.date)||p.title.localeCompare(q.title));
+  const cloudPending=cloudArticles.filter(r=>r.news==='DRAFT_VERIFIED'&&r.published!=='PUBLISHED');
+  return {schema:'wechat_ops_v8',server:'ONLINE',checkedAt:new Date(now).toISOString(),today:businessDay(now),auth:browser,scan:{phase:str(scan.phase)||'IDLE',running:!!scan.running},cloud:cloud&&fresh(cloud.checked_at,now,130)&&cloud.schema==='wechat_cloud_health_v1'?{state:inSet(cloud.gateway,['ONLINE','OFFLINE','RATE_LIMITED']),site:inSet(cloud.site,['READY','OFFLINE']),draft:inSet(cloud.draft,['VERIFIED','RATE_LIMITED','UNAUTHORIZED']),checkedAt:timestamp(cloud.checked_at)}:{state:'UNKNOWN',site:'UNKNOWN',draft:'UNKNOWN',checkedAt:null},metrics:metrics,articles:cloudArticles,pending:cloudPending,coverage:{manifest:false,web:web.available,draft:draft.available,pic:pic.available,publish:!!pub,publicationCheckedAt:timestamp(pub?.lastVerifiedAt),publicationFresh:pubNow},production:{date:date(loop?.today),generatedAt:timestamp(loop?.generated_at),tasks,schedules:arr(loop?.schedule_7d).map(q=>({date:date(q.date),title:str(q.title||q.topic_title),state:q.status==='approved'?'QUEUED':'UNKNOWN'})).filter(x=>x.date&&x.title),queueAvailable:!!a.topicPipeline,templateCount:null,taxonomyAvailable:false,errors:arr(loop?.exceptions).map(x=>({level:inSet(x.level,['crit','warn','info']),code:str(x.code)})),summary:{total:num(loop?.summary?.receipts_total),verified:num(loop?.summary?.receipts_verified)},lastSync:timestamp(loop?.sync?.finished_at)},review:{week:week.name,period:str(resolution.data?.period),nextPeriod:str(resolution.data?.next_period),generatedAt:timestamp(resolution.data?.generated_at),decisions:arr(resolution.data?.resolutions).map(x=>({name:str(x.name),action:str(x.action),acceptance:str(x.acceptanceMetric),priority:str(x.priority),status:str(x.status)})),plan:arr(contentPlan.data?.plan?.schedule).map(x=>({day:str(x.day),title:str(x.title||x.topic),metric:str(x.verifyMetric)}))},health:{sources:[{source:'appdata.json',status:'OK'}],latestUpdate:timestamp(a.generated_at),latestCollectResult:null,lastDataCapture:timestamp(a.authSupervision?.lastSuccessCollectAt)},revenue:{trafficMaster:'UNKNOWN',quarkPullNew:'UNKNOWN',income:null}};
+ }
  const d=reader(root), base='10_运营数据/', today=businessDay(now);
  const man=d.json('00_总控/WEBSITE_TUTORIAL_MANIFEST.json'), web=d.dated(base+'web_tutorials'), draft=d.dated(base+'daily_drafts'), pic=d.dated(base+'daily_drafts',/^\d{4}-\d{2}-\d{2}_newspic\.json$/);
  const pub=d.json(base+'wx_publish_state.json'), auth=d.json(base+'wx_session/auth_status.json'), session=d.json(base+'wx_session/status.json');
